@@ -90,6 +90,54 @@
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-navy-700 selection:text-white">
 
+  <!-- 4-Digit PIN Lock Screen Overlay -->
+  <div id="pin-lock-screen" class="fixed inset-0 z-[100] hidden items-center justify-center bg-navy-900/95 backdrop-blur-md p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 max-w-sm w-full p-7 text-center space-y-5">
+      <div class="mx-auto w-14 h-14 rounded-2xl bg-navy-700 text-white flex items-center justify-center shadow-md">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+        </svg>
+      </div>
+      <div>
+        <h2 id="pin-screen-title" class="text-xl font-extrabold text-navy-700 tracking-tight">DhanSetu Locked</h2>
+        <p id="pin-screen-subtitle" class="text-xs text-slate-500 mt-1">Enter your 4-digit PIN to unlock your ledger</p>
+      </div>
+
+      <!-- 4 PIN Dot Indicators -->
+      <div id="pin-dots" class="flex items-center justify-center gap-3.5 py-1">
+        <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-navy-700 bg-transparent transition-all"></span>
+        <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-navy-700 bg-transparent transition-all"></span>
+        <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-navy-700 bg-transparent transition-all"></span>
+        <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-navy-700 bg-transparent transition-all"></span>
+      </div>
+
+      <p id="pin-error-msg" class="text-xs font-semibold text-rose-600 min-h-[1rem]"></p>
+
+      <!-- Numeric Keypad -->
+      <div class="grid grid-cols-3 gap-2.5 max-w-[240px] mx-auto select-none">
+        <button type="button" onclick="handlePinKey('1')" class="h-12 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-lg font-bold text-slate-800 transition">1</button>
+        <button type="button" onclick="handlePinKey('2')" class="h-12 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-lg font-bold text-slate-800 transition">2</button>
+        <button type="button" onclick="handlePinKey('3')" class="h-12 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-lg font-bold text-slate-800 transition">3</button>
+        <button type="button" onclick="handlePinKey('4')" class="h-12 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-lg font-bold text-slate-800 transition">4</button>
+        <button type="button" onclick="handlePinKey('5')" class="h-12 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-lg font-bold text-slate-800 transition">5</button>
+        <button type="button" onclick="handlePinKey('6')" class="h-12 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-lg font-bold text-slate-800 transition">6</button>
+        <button type="button" onclick="handlePinKey('7')" class="h-12 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-lg font-bold text-slate-800 transition">7</button>
+        <button type="button" onclick="handlePinKey('8')" class="h-12 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-lg font-bold text-slate-800 transition">8</button>
+        <button type="button" onclick="handlePinKey('9')" class="h-12 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-lg font-bold text-slate-800 transition">9</button>
+        <button type="button" onclick="clearPinEntry()" class="h-12 rounded-2xl bg-slate-50 hover:bg-slate-100 active:scale-95 text-xs font-bold text-slate-500 transition">Clear</button>
+        <button type="button" onclick="handlePinKey('0')" class="h-12 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-lg font-bold text-slate-800 transition">0</button>
+        <button type="button" onclick="backspacePinEntry()" aria-label="Backspace" class="h-12 rounded-2xl bg-slate-50 hover:bg-slate-100 active:scale-95 text-slate-600 flex items-center justify-center transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9.75L14.25 12m0 0l2.25 2.25M14.25 12l2.25-2.25M14.25 12L12 14.25m-2.58 4.92l-6.375-6.375a1.125 1.125 0 010-1.59L9.42 4.83c.211-.211.498-.33.796-.33H19.5a2.25 2.25 0 012.25 2.25v10.5a2.25 2.25 0 01-2.25 2.25h-9.284c-.298 0-.585-.119-.796-.33z"/></svg>
+        </button>
+      </div>
+
+      <div id="pin-skip-wrap" class="hidden pt-1">
+        <button type="button" onclick="skipInitialPinSetup()" class="text-xs font-semibold text-slate-500 hover:text-navy-700 underline">Skip for now (set later in Settings)</button>
+      </div>
+    </div>
+  </div>
+
+
   <!-- Toast Notification Container -->
   <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
 
@@ -273,6 +321,10 @@
         <button type="button" onclick="switchTab('settings')" title="Edit Baseline Floor Rate" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-navy-800 hover:bg-navy-900 border border-white/10 text-xs transition">
           <span class="text-navy-200">Floor:</span>
           <span class="font-bold text-emerald-300 tabular-nums">1 AUD = <span id="header-baseline-rate">95.00</span> NPR</span>
+        </button>
+        <button type="button" id="header-lock-btn" onclick="lockAppNow()" title="Lock App Now" class="hidden items-center gap-1.5 px-2.5 py-2 rounded-xl bg-navy-800 hover:bg-navy-900 border border-white/10 text-xs font-semibold text-navy-100 hover:text-white transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/></svg>
+          <span class="hidden lg:inline">Lock</span>
         </button>
         <button type="button" onclick="openTxModal()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-tealx-600 hover:bg-tealx-500 text-white text-xs sm:text-sm font-semibold shadow-sm border border-white/15 transition active:scale-95">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
@@ -783,6 +835,45 @@
         </div>
       </div>
 
+      <!-- App PIN Security Card -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl bg-navy-50 text-navy-700 flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/></svg>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 class="text-base font-bold text-navy-700">4-Digit Startup PIN Lock</h2>
+                <span id="pin-status-badge" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 text-slate-600">Disabled</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">Require a 4-digit PIN whenever DhanSetu opens or refreshes on this browser.</p>
+            </div>
+          </div>
+
+          <form id="pin-settings-form" class="flex flex-wrap items-end gap-2.5">
+            <div id="pin-current-wrap" class="hidden">
+              <label for="pin-current-input" class="block text-[11px] font-semibold text-slate-600 mb-1">Current PIN</label>
+              <input type="password" inputmode="numeric" pattern="\d{4}" maxlength="4" id="pin-current-input" placeholder="••••" class="w-24 rounded-xl border border-slate-300 px-3 py-2 text-sm text-center font-bold tracking-widest focus:outline-none focus:ring-2 focus:ring-navy-700" />
+            </div>
+            <div>
+              <label for="pin-new-input" id="pin-new-label" class="block text-[11px] font-semibold text-slate-600 mb-1">New 4-Digit PIN</label>
+              <input type="password" inputmode="numeric" pattern="\d{4}" maxlength="4" id="pin-new-input" placeholder="••••" class="w-24 rounded-xl border border-slate-300 px-3 py-2 text-sm text-center font-bold tracking-widest focus:outline-none focus:ring-2 focus:ring-navy-700" />
+            </div>
+            <div>
+              <label for="pin-confirm-input" class="block text-[11px] font-semibold text-slate-600 mb-1">Confirm PIN</label>
+              <input type="password" inputmode="numeric" pattern="\d{4}" maxlength="4" id="pin-confirm-input" placeholder="••••" class="w-24 rounded-xl border border-slate-300 px-3 py-2 text-sm text-center font-bold tracking-widest focus:outline-none focus:ring-2 focus:ring-navy-700" />
+            </div>
+            <button type="submit" id="pin-save-btn" class="px-4 py-2 rounded-xl bg-navy-700 hover:bg-navy-800 text-white text-xs sm:text-sm font-semibold shadow-xs transition">
+              Enable PIN
+            </button>
+            <button type="button" id="pin-disable-btn" onclick="disableAppPin()" class="hidden px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs sm:text-sm font-semibold transition">
+              Disable PIN
+            </button>
+          </form>
+        </div>
+      </div>
+
       <!-- Editable Lists: Income Categories, Expense Categories, Payment Accounts -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
         <!-- Income Categories -->
@@ -913,6 +1004,285 @@
         console.warn('PWA setup skipped in sandboxed frame:', err);
       }
     })();
+
+    /**
+     * =========================================================================
+     * 1B. 4-DIGIT STARTUP PIN LOCK & SETTINGS MANAGEMENT
+     * =========================================================================
+     */
+    const PIN_STORAGE_KEY = 'dhansetu_pin_config_v1';
+    let pinEntryBuffer = '';
+    let pinModalMode = 'unlock'; // 'unlock' | 'setup' | 'setup-confirm'
+    let pinSetupFirstEntry = '';
+
+    async function hashPin(pin) {
+      if (window.crypto && window.crypto.subtle) {
+        const enc = new TextEncoder().encode('dhansetu_salt_' + pin);
+        const buf = await crypto.subtle.digest('SHA-256', enc);
+        return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+      }
+      // Fallback hash if crypto.subtle is unavailable in non-HTTPS context
+      let h = 2166136261;
+      const str = 'dhansetu_salt_' + pin;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return 'fb_' + (h >>> 0).toString(16);
+    }
+
+    function getPinConfig() {
+      try {
+        const raw = localStorage.getItem(PIN_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : { enabled: false, hash: '', skippedPrompt: false };
+      } catch (e) {
+        return { enabled: false, hash: '', skippedPrompt: false };
+      }
+    }
+
+    function savePinConfig(cfg) {
+      localStorage.setItem(PIN_STORAGE_KEY, JSON.stringify(cfg));
+      updatePinSettingsUI();
+    }
+
+    function updatePinDots() {
+      const dots = document.querySelectorAll('#pin-dots .pin-dot');
+      dots.forEach((dot, idx) => {
+        if (idx < pinEntryBuffer.length) {
+          dot.classList.remove('bg-transparent');
+          dot.classList.add('bg-navy-700', 'scale-110');
+        } else {
+          dot.classList.add('bg-transparent');
+          dot.classList.remove('bg-navy-700', 'scale-110');
+        }
+      });
+    }
+
+    function showPinOverlay(mode = 'unlock') {
+      pinModalMode = mode;
+      pinEntryBuffer = '';
+      pinSetupFirstEntry = '';
+      updatePinDots();
+      document.getElementById('pin-error-msg').textContent = '';
+
+      const titleEl = document.getElementById('pin-screen-title');
+      const subEl = document.getElementById('pin-screen-subtitle');
+      const skipWrap = document.getElementById('pin-skip-wrap');
+
+      if (mode === 'setup') {
+        titleEl.textContent = 'Create 4-Digit PIN';
+        subEl.textContent = 'Set a 4-digit passcode to protect your tracker on startup';
+        skipWrap.classList.remove('hidden');
+      } else {
+        titleEl.textContent = 'DhanSetu Locked';
+        subEl.textContent = 'Enter your 4-digit PIN to unlock your ledger';
+        skipWrap.classList.add('hidden');
+      }
+
+      const screen = document.getElementById('pin-lock-screen');
+      screen.classList.remove('hidden');
+      screen.classList.add('flex');
+    }
+
+    function hidePinOverlay() {
+      const screen = document.getElementById('pin-lock-screen');
+      screen.classList.add('hidden');
+      screen.classList.remove('flex');
+      pinEntryBuffer = '';
+      updatePinDots();
+    }
+
+    function skipInitialPinSetup() {
+      const cfg = getPinConfig();
+      cfg.skippedPrompt = true;
+      savePinConfig(cfg);
+      hidePinOverlay();
+      showToast('PIN skipped. You can enable it anytime in Settings.', 'info');
+    }
+
+    function lockAppNow() {
+      const cfg = getPinConfig();
+      if (!cfg.enabled) {
+        showToast('Enable a PIN in Settings first.', 'info');
+        return;
+      }
+      showPinOverlay('unlock');
+    }
+
+    function clearPinEntry() {
+      pinEntryBuffer = '';
+      document.getElementById('pin-error-msg').textContent = '';
+      updatePinDots();
+    }
+
+    function backspacePinEntry() {
+      if (pinEntryBuffer.length > 0) {
+        pinEntryBuffer = pinEntryBuffer.slice(0, -1);
+        document.getElementById('pin-error-msg').textContent = '';
+        updatePinDots();
+      }
+    }
+
+    async function handlePinKey(digit) {
+      if (pinEntryBuffer.length >= 4) return;
+      pinEntryBuffer += String(digit);
+      document.getElementById('pin-error-msg').textContent = '';
+      updatePinDots();
+
+      if (pinEntryBuffer.length === 4) {
+        const entered = pinEntryBuffer;
+        setTimeout(async () => {
+          if (pinModalMode === 'unlock') {
+            const cfg = getPinConfig();
+            const enteredHash = await hashPin(entered);
+            if (enteredHash === cfg.hash) {
+              hidePinOverlay();
+            } else {
+              document.getElementById('pin-error-msg').textContent = 'Incorrect PIN. Please try again.';
+              pinEntryBuffer = '';
+              updatePinDots();
+            }
+          } else if (pinModalMode === 'setup') {
+            pinSetupFirstEntry = entered;
+            pinModalMode = 'setup-confirm';
+            pinEntryBuffer = '';
+            updatePinDots();
+            document.getElementById('pin-screen-title').textContent = 'Confirm 4-Digit PIN';
+            document.getElementById('pin-screen-subtitle').textContent = 'Re-enter your 4-digit PIN to confirm';
+          } else if (pinModalMode === 'setup-confirm') {
+            if (entered === pinSetupFirstEntry) {
+              const hashed = await hashPin(entered);
+              savePinConfig({ enabled: true, hash: hashed, skippedPrompt: true });
+              hidePinOverlay();
+              showToast('4-digit startup PIN enabled!');
+            } else {
+              document.getElementById('pin-error-msg').textContent = 'PINs did not match. Start over.';
+              pinModalMode = 'setup';
+              pinSetupFirstEntry = '';
+              pinEntryBuffer = '';
+              updatePinDots();
+              document.getElementById('pin-screen-title').textContent = 'Create 4-Digit PIN';
+              document.getElementById('pin-screen-subtitle').textContent = 'Set a 4-digit passcode to protect your tracker on startup';
+            }
+          }
+        }, 120);
+      }
+    }
+
+    // Physical keyboard support when PIN screen is open
+    document.addEventListener('keydown', (e) => {
+      const screen = document.getElementById('pin-lock-screen');
+      if (!screen || screen.classList.contains('hidden')) return;
+      if (/^[0-9]$/.test(e.key)) {
+        e.preventDefault();
+        handlePinKey(e.key);
+      } else if (e.key === 'Backspace') {
+        e.preventDefault();
+        backspacePinEntry();
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        clearPinEntry();
+      }
+    });
+
+    function updatePinSettingsUI() {
+      const cfg = getPinConfig();
+      const badge = document.getElementById('pin-status-badge');
+      const currentWrap = document.getElementById('pin-current-wrap');
+      const newLabel = document.getElementById('pin-new-label');
+      const saveBtn = document.getElementById('pin-save-btn');
+      const disableBtn = document.getElementById('pin-disable-btn');
+      const headerLockBtn = document.getElementById('header-lock-btn');
+
+      if (!badge) return;
+
+      if (cfg.enabled) {
+        badge.textContent = 'Active';
+        badge.className = 'px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
+        currentWrap.classList.remove('hidden');
+        newLabel.textContent = 'Change PIN';
+        saveBtn.textContent = 'Update PIN';
+        disableBtn.classList.remove('hidden');
+        if (headerLockBtn) {
+          headerLockBtn.classList.remove('hidden');
+          headerLockBtn.classList.add('flex');
+        }
+      } else {
+        badge.textContent = 'Disabled';
+        badge.className = 'px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 text-slate-600';
+        currentWrap.classList.add('hidden');
+        newLabel.textContent = 'New 4-Digit PIN';
+        saveBtn.textContent = 'Enable PIN';
+        disableBtn.classList.add('hidden');
+        if (headerLockBtn) {
+          headerLockBtn.classList.add('hidden');
+          headerLockBtn.classList.remove('flex');
+        }
+      }
+    }
+
+    document.getElementById('pin-settings-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const cfg = getPinConfig();
+      const currentVal = document.getElementById('pin-current-input').value.trim();
+      const newVal = document.getElementById('pin-new-input').value.trim();
+      const confirmVal = document.getElementById('pin-confirm-input').value.trim();
+
+      if (cfg.enabled) {
+        if (!/^\d{4}$/.test(currentVal)) {
+          showToast('Enter your current 4-digit PIN.', 'error');
+          return;
+        }
+        const currentHash = await hashPin(currentVal);
+        if (currentHash !== cfg.hash) {
+          showToast('Current PIN is incorrect.', 'error');
+          return;
+        }
+      }
+
+      if (!/^\d{4}$/.test(newVal)) {
+        showToast('New PIN must be exactly 4 digits (0–9).', 'error');
+        return;
+      }
+      if (newVal !== confirmVal) {
+        showToast('New PIN and confirmation do not match.', 'error');
+        return;
+      }
+
+      const newHash = await hashPin(newVal);
+      savePinConfig({ enabled: true, hash: newHash, skippedPrompt: true });
+      document.getElementById('pin-settings-form').reset();
+      showToast(cfg.enabled ? 'PIN updated successfully.' : '4-digit startup PIN enabled.');
+    });
+
+    async function disableAppPin() {
+      const cfg = getPinConfig();
+      if (!cfg.enabled) return;
+      const currentVal = document.getElementById('pin-current-input').value.trim();
+      if (!/^\d{4}$/.test(currentVal)) {
+        showToast('Enter your Current PIN first to disable the lock.', 'error');
+        document.getElementById('pin-current-input').focus();
+        return;
+      }
+      const currentHash = await hashPin(currentVal);
+      if (currentHash !== cfg.hash) {
+        showToast('Current PIN is incorrect.', 'error');
+        return;
+      }
+      savePinConfig({ enabled: false, hash: '', skippedPrompt: true });
+      document.getElementById('pin-settings-form').reset();
+      showToast('Startup PIN disabled.', 'info');
+    }
+
+    function initStartupPinGate() {
+      const cfg = getPinConfig();
+      updatePinSettingsUI();
+      if (cfg.enabled && cfg.hash) {
+        showPinOverlay('unlock');
+      } else if (!cfg.skippedPrompt) {
+        showPinOverlay('setup');
+      }
+    }
 
     /**
      * =========================================================================
@@ -1483,6 +1853,7 @@
     }
 
     function renderSettings() {
+      updatePinSettingsUI();
       document.getElementById('settings-baseline-input').value = appState.baselineRate.toFixed(2);
       ['incomeCategories', 'expenseCategories', 'accounts'].forEach((listKey) => {
         const ul = document.getElementById(`list-${listKey}`);
@@ -2589,6 +2960,7 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       switchTab('dashboard');
+      initStartupPinGate();
     });
   </script>
 </body>
