@@ -310,16 +310,16 @@
           Money Lent
         </button>
         <button type="button" data-tab="settings" onclick="switchTab('settings')" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-          Settings
-        </button>
-      </nav>
-
-      <!-- Right Action: Baseline Badge + Quick Add Button -->
-      <div class="flex items-center gap-2.5">
-        <button type="button" onclick="switchTab('settings')" title="Edit Baseline Floor Rate" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-navy-800 hover:bg-navy-900 border border-white/10 text-xs transition">
+      <!-- Right Action: Baseline Badge + Cloud Sync + Lock + Quick Add Button -->
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <button type="button" onclick="switchTab('settings')" title="Edit Baseline Floor Rate" class="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-navy-800 hover:bg-navy-900 border border-white/10 text-xs transition">
           <span class="text-navy-200">Floor:</span>
           <span class="font-bold text-emerald-300 tabular-nums">1 AUD = <span id="header-baseline-rate">95.00</span> NPR</span>
+        </button>
+        <button type="button" id="header-sync-btn" onclick="handleHeaderSyncClick()" title="GitHub Gist Cloud Sync" class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-navy-800 hover:bg-navy-900 border border-white/10 text-xs font-semibold text-navy-100 hover:text-white transition">
+          <span id="header-sync-dot" class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span>
+          <svg id="header-sync-icon" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z"/></svg>
+          <span id="header-sync-label" class="hidden sm:inline">Cloud Off</span>
         </button>
         <button type="button" id="header-lock-btn" onclick="lockAppNow()" title="Lock App Now" class="hidden items-center gap-1.5 px-2.5 py-2 rounded-xl bg-navy-800 hover:bg-navy-900 border border-white/10 text-xs font-semibold text-navy-100 hover:text-white transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/></svg>
@@ -765,8 +765,79 @@
     <!-- ========================================================= -->
     <section id="tab-settings" class="tab-panel hidden space-y-6">
       <div>
-        <h1 class="text-xl sm:text-2xl font-extrabold text-navy-700 tracking-tight">Settings, FX Floor Rate & Backups</h1>
-        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Configure your baseline AUD→NPR benchmark, customize categories/accounts, and export or smart-merge backups.</p>
+        <h1 class="text-xl sm:text-2xl font-extrabold text-navy-700 tracking-tight">Settings, Cloud Sync & Backups</h1>
+        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Configure automatic GitHub Gist Cloud Sync, your baseline AUD→NPR floor rate, custom categories, and local backups.</p>
+      </div>
+
+      <!-- GitHub Gist Automatic Cloud Sync Card -->
+      <div id="cloud-sync-card" class="bg-white rounded-2xl border-2 border-tealx-600/25 p-5 sm:p-6 shadow-2xs space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl bg-tealx-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z"/>
+              </svg>
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="text-base sm:text-lg font-extrabold text-navy-700">GitHub Gist Cloud Sync</h2>
+                <span id="gist-status-badge" class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 text-slate-600">Disconnected</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">Automatically syncs your ledger, debts, and borrowers across PC, laptop, and phone via a private Secret Gist in your GitHub account.</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span id="gist-last-sync-text" class="text-slate-500">Never synced</span>
+            <div id="gist-active-id-wrap" class="hidden items-center gap-1.5 bg-navy-50 text-navy-700 border border-navy-100 px-2.5 py-1 rounded-lg font-mono text-[11px]">
+              <span>Gist:</span>
+              <a id="gist-link-el" href="#" target="_blank" rel="noopener noreferrer" class="font-bold underline hover:text-tealx-600">—</a>
+              <button type="button" onclick="copyActiveGistId()" title="Copy Gist ID" class="p-0.5 text-slate-500 hover:text-navy-700">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 7.5V6.108c0-1.135.845-2.098 1.976-2.192.373-.03.748-.057 1.123-.08M15.75 18H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08M15.75 18.75v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5A3.375 3.375 0 006.375 7.5H5.25m11.9-3.664A2.251 2.251 0 0015 2.25h-1.5a2.251 2.251 0 00-2.15 1.586m5.8 0c.065.21.1.433.1.664v.75h-6V4.5c0-.231.035-.454.1-.664M6.75 7.5H4.875c-.621 0-1.125.504-1.125 1.125v12c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V16.5a9 9 0 00-9-9z"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5 pt-1">
+          <div class="md:col-span-7">
+            <label for="gist-token-input" class="block text-xs font-semibold text-slate-700 mb-1">GitHub Personal Access Token (`gist` scope) <span class="text-rose-500">*</span></label>
+            <div class="relative flex items-center">
+              <input type="password" id="gist-token-input" autocomplete="off" spellcheck="false" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx or github_pat_..." class="w-full rounded-xl border border-slate-300 pl-3.5 pr-16 py-2.5 text-xs sm:text-sm font-mono focus:outline-none focus:ring-2 focus:ring-navy-700" />
+              <button type="button" id="gist-token-toggle-btn" onclick="toggleGistTokenVisibility()" class="absolute right-2 px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Show</button>
+            </div>
+          </div>
+          <div class="md:col-span-5">
+            <label for="gist-id-input" class="block text-xs font-semibold text-slate-700 mb-1">Secret Gist ID (Optional)</label>
+            <input type="text" id="gist-id-input" autocomplete="off" spellcheck="false" placeholder="Auto-detected or auto-created if left blank" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-xs sm:text-sm font-mono focus:outline-none focus:ring-2 focus:ring-navy-700" />
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+          <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+            <input type="checkbox" id="gist-autosync-checkbox" onchange="handleAutoSyncToggle()" checked class="w-4 h-4 rounded border-slate-300 text-tealx-600 focus:ring-tealx-500" />
+            <span class="text-xs sm:text-sm font-medium text-slate-700">Auto-sync on startup, tab focus &amp; every change</span>
+          </label>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="gist-connect-btn" onclick="connectAndSyncGist()" class="px-4 py-2 rounded-xl bg-tealx-600 hover:bg-tealx-700 text-white text-xs sm:text-sm font-semibold shadow-xs transition flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
+              <span>Connect &amp; Sync Now</span>
+            </button>
+            <button type="button" id="gist-pull-btn" onclick="manualPullFromGist()" class="hidden px-3.5 py-2 rounded-xl bg-navy-50 hover:bg-navy-100 text-navy-700 border border-navy-200 text-xs sm:text-sm font-semibold transition">
+              Pull &amp; Merge
+            </button>
+            <button type="button" id="gist-force-push-btn" onclick="promptForceOverwriteCloud()" class="hidden px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs sm:text-sm font-semibold transition">
+              Force Overwrite Cloud
+            </button>
+            <button type="button" id="gist-disconnect-btn" onclick="disconnectGistSync()" class="hidden px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs sm:text-sm font-semibold transition">
+              Disconnect
+            </button>
+          </div>
+        </div>
+
+        <p class="text-[11px] text-slate-500 bg-slate-50 p-3 rounded-xl border border-slate-100 leading-relaxed">
+          <strong>Zero-Config Multi-Device Tip:</strong> Paste the exact same GitHub token on your laptop and phone and leave Gist ID blank—DhanSetu automatically finds your existing <code class="font-mono text-navy-700">dhansetu_cloud_backup.json</code> Secret Gist and merges your records. Your token stays strictly inside this browser's local storage and only talks directly to <code class="font-mono">api.github.com</code>.
+        </p>
       </div>
 
       <!-- Top Row: Baseline Floor Rate + Backup/Restore -->
@@ -819,7 +890,7 @@
               </button>
               <label class="cursor-pointer px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 border border-slate-300 transition" title="Smart-merges non-duplicate entries, categories, debts, and borrowers">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
-                Import JSON Backup
+                Import &amp; Merge JSON
                 <input type="file" id="import-json-input" accept=".json,application/json" onchange="importJSON(event)" class="hidden" />
               </label>
               <button type="button" onclick="promptClearSampleData()" class="px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition">
@@ -1344,6 +1415,9 @@
     function buildSampleData() {
       return {
         baselineRate: 95.00,
+        updatedAt: 0,
+        sampleCleared: false,
+        deletedIds: [],
         incomeCategories: [...DEFAULT_INCOME_CATEGORIES],
         expenseCategories: [...DEFAULT_EXPENSE_CATEGORIES],
         accounts: [...DEFAULT_ACCOUNTS],
@@ -1468,6 +1542,9 @@
         const parsed = JSON.parse(raw);
         return {
           baselineRate: Number(parsed.baselineRate) > 0 ? Number(parsed.baselineRate) : 95.00,
+          updatedAt: Number(parsed.updatedAt) || 0,
+          sampleCleared: Boolean(parsed.sampleCleared),
+          deletedIds: Array.isArray(parsed.deletedIds) ? parsed.deletedIds.slice(-1000) : [],
           incomeCategories: Array.isArray(parsed.incomeCategories) && parsed.incomeCategories.length ? parsed.incomeCategories : [...DEFAULT_INCOME_CATEGORIES],
           expenseCategories: Array.isArray(parsed.expenseCategories) && parsed.expenseCategories.length ? parsed.expenseCategories : [...DEFAULT_EXPENSE_CATEGORIES],
           accounts: Array.isArray(parsed.accounts) && parsed.accounts.length ? parsed.accounts : [...DEFAULT_ACCOUNTS],
@@ -1481,11 +1558,26 @@
       }
     }
 
-    function saveState() {
+    function recordDeletedIds(ids) {
+      if (!Array.isArray(appState.deletedIds)) appState.deletedIds = [];
+      const set = new Set(appState.deletedIds);
+      ids.forEach((id) => {
+        if (id) set.add(String(id));
+      });
+      appState.deletedIds = Array.from(set).slice(-1000);
+    }
+
+    function saveState(options = {}) {
+      if (!options.preserveTimestamp) {
+        appState.updatedAt = Date.now();
+      }
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
       } catch (e) {
         showToast('Storage quota warning: unable to save locally.', 'error');
+      }
+      if (!options.skipCloudSync && typeof scheduleCloudPush === 'function') {
+        scheduleCloudPush();
       }
     }
 
@@ -1648,6 +1740,13 @@
         confirmLabel: 'Clear Sample Data',
         confirmTone: 'amber',
         onConfirm: () => {
+          const sampleIds = [
+            ...appState.transactions.filter((t) => t.isSample).map((t) => t.id),
+            ...appState.debtsOwed.filter((d) => d.isSample).map((d) => d.id),
+            ...appState.loansLent.filter((l) => l.isSample).map((l) => l.id)
+          ];
+          recordDeletedIds(sampleIds);
+          appState.sampleCleared = true;
           appState.transactions = appState.transactions.filter((t) => !t.isSample);
           appState.debtsOwed = appState.debtsOwed.filter((d) => !d.isSample);
           appState.loansLent = appState.loansLent.filter((l) => !l.isSample);
@@ -1661,15 +1760,15 @@
     function promptFactoryReset() {
       openConfirmModal({
         title: 'Reset Everything to Factory Defaults?',
-        message: 'All transactions, debts, borrowers, and custom categories will be permanently erased from this browser.',
-        confirmLabel: 'Erase All Data',
+        message: 'All local transactions, debts, borrowers, and custom categories will be reset on this browser. (If Cloud Sync is active, use Force Overwrite Cloud afterwards if you also want to wipe the cloud backup.)',
+        confirmLabel: 'Erase Local Data',
         confirmTone: 'danger',
         onConfirm: () => {
           localStorage.removeItem(STORAGE_KEY);
           appState = buildSampleData();
-          saveState();
+          saveState({ skipCloudSync: true });
           refreshAllViews();
-          showToast('App reset to default state.', 'info');
+          showToast('Local app reset to default state.', 'info');
         }
       });
     }
@@ -1678,6 +1777,7 @@
       const payload = {
         exportedAt: new Date().toISOString(),
         app: 'DhanSetu AUD-NPR Tracker',
+        version: '1.2.0',
         data: appState
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -1746,6 +1846,151 @@
       ].join('|');
     }
 
+    /**
+     * Reusable Smart-Merge Engine shared by both Manual JSON Import & GitHub Gist Cloud Sync.
+     * Deduplicates categories, accounts, transactions (by ID + composite fingerprint), debts, and borrowers,
+     * while honoring cross-device deletion tombstones (`deletedIds`) and `sampleCleared`.
+     */
+    function mergeDatasetIntoState(imported, options = { honorTombstones: false, markNonSample: true }) {
+      if (!imported || !Array.isArray(imported.transactions)) {
+        throw new Error('Invalid backup format.');
+      }
+
+      const honorTombstones = Boolean(options.honorTombstones);
+      const markNonSample = options.markNonSample !== false;
+
+      // 0. Reconcile deletion tombstones, sampleCleared flag, and baselineRate timestamp
+      const combinedDeletedSet = new Set([
+        ...(Array.isArray(appState.deletedIds) ? appState.deletedIds : []),
+        ...(honorTombstones && Array.isArray(imported.deletedIds) ? imported.deletedIds : [])
+      ]);
+
+      const mergedSampleCleared = Boolean(appState.sampleCleared || (honorTombstones && imported.sampleCleared));
+
+      if (honorTombstones) {
+        appState.deletedIds = Array.from(combinedDeletedSet).slice(-1000);
+        appState.sampleCleared = mergedSampleCleared;
+
+        const remoteUpdated = Number(imported.updatedAt) || 0;
+        const localUpdated = Number(appState.updatedAt) || 0;
+        if (remoteUpdated > localUpdated && Number(imported.baselineRate) > 0) {
+          appState.baselineRate = Number(Number(imported.baselineRate).toFixed(2));
+        }
+        appState.updatedAt = Math.max(localUpdated, remoteUpdated);
+
+        // Prune local items that were deleted or sample-cleared on another synced device
+        appState.transactions = appState.transactions.filter(
+          (t) => !combinedDeletedSet.has(t.id) && !(mergedSampleCleared && t.isSample)
+        );
+        appState.debtsOwed = appState.debtsOwed.filter(
+          (d) => !combinedDeletedSet.has(d.id) && !(mergedSampleCleared && d.isSample)
+        );
+        appState.loansLent = appState.loansLent.filter(
+          (l) => !combinedDeletedSet.has(l.id) && !(mergedSampleCleared && l.isSample)
+        );
+      }
+
+      // 1. Merge Categories & Accounts without duplicates
+      const mergeStrings = (existing, incoming) => {
+        if (!Array.isArray(incoming)) return existing;
+        const seen = new Set(existing.map((s) => String(s || '').trim().toLowerCase()));
+        const merged = [...existing];
+        incoming.forEach((item) => {
+          const clean = String(item || '').trim();
+          if (clean && !seen.has(clean.toLowerCase())) {
+            seen.add(clean.toLowerCase());
+            merged.push(clean);
+          }
+        });
+        return merged;
+      };
+
+      appState.incomeCategories = mergeStrings(appState.incomeCategories, imported.incomeCategories);
+      appState.expenseCategories = mergeStrings(appState.expenseCategories, imported.expenseCategories);
+      appState.accounts = mergeStrings(appState.accounts, imported.accounts);
+
+      // 2. Smart-Merge Transactions (Keep existing + add only non-duplicates)
+      const existingIds = new Set(appState.transactions.map((t) => t.id));
+      const existingFingerprints = new Set(appState.transactions.map(buildTxFingerprint));
+
+      let addedTxCount = 0;
+      let skippedTxCount = 0;
+
+      imported.transactions.forEach((tx) => {
+        if (!tx || typeof tx !== 'object') return;
+        if (honorTombstones && ((tx.id && combinedDeletedSet.has(tx.id)) || (mergedSampleCleared && tx.isSample))) {
+          return;
+        }
+        const fp = buildTxFingerprint(tx);
+        if ((tx.id && existingIds.has(tx.id)) || existingFingerprints.has(fp)) {
+          // If syncing an updated edit of an existing transaction ID from a newer remote state, adopt edits
+          if (honorTombstones && tx.id && existingIds.has(tx.id) && (Number(imported.updatedAt) || 0) > (Number(appState.updatedAt) || 0)) {
+            const idx = appState.transactions.findIndex((item) => item.id === tx.id);
+            if (idx !== -1) appState.transactions[idx] = { ...tx };
+          }
+          skippedTxCount += 1;
+          return;
+        }
+        const cleanTx = {
+          ...tx,
+          id: tx.id || ('tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+          isSample: markNonSample ? false : Boolean(tx.isSample)
+        };
+        appState.transactions.push(cleanTx);
+        existingIds.add(cleanTx.id);
+        existingFingerprints.add(fp);
+        addedTxCount += 1;
+      });
+
+      // 3. Smart-Merge Debts Owed (by ID or case-insensitive name)
+      let addedDebtCount = 0;
+      if (Array.isArray(imported.debtsOwed)) {
+        const debtIds = new Set(appState.debtsOwed.map((d) => d.id));
+        const debtNames = new Set(appState.debtsOwed.map((d) => String(d.name || '').trim().toLowerCase()));
+        imported.debtsOwed.forEach((d) => {
+          if (!d || !d.name) return;
+          if (honorTombstones && ((d.id && combinedDeletedSet.has(d.id)) || (mergedSampleCleared && d.isSample))) return;
+          const lowerName = d.name.trim().toLowerCase();
+          if (!debtIds.has(d.id) && !debtNames.has(lowerName)) {
+            const cleanDebt = {
+              ...d,
+              id: d.id || ('debt_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5)),
+              isSample: markNonSample ? false : Boolean(d.isSample)
+            };
+            appState.debtsOwed.push(cleanDebt);
+            debtIds.add(cleanDebt.id);
+            debtNames.add(lowerName);
+            addedDebtCount += 1;
+          }
+        });
+      }
+
+      // 4. Smart-Merge Money Lent (by ID or case-insensitive borrower name)
+      let addedLentCount = 0;
+      if (Array.isArray(imported.loansLent)) {
+        const lentIds = new Set(appState.loansLent.map((l) => l.id));
+        const lentNames = new Set(appState.loansLent.map((l) => String(l.name || '').trim().toLowerCase()));
+        imported.loansLent.forEach((l) => {
+          if (!l || !l.name) return;
+          if (honorTombstones && ((l.id && combinedDeletedSet.has(l.id)) || (mergedSampleCleared && l.isSample))) return;
+          const lowerName = l.name.trim().toLowerCase();
+          if (!lentIds.has(l.id) && !lentNames.has(lowerName)) {
+            const cleanLent = {
+              ...l,
+              id: l.id || ('lent_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5)),
+              isSample: markNonSample ? false : Boolean(l.isSample)
+            };
+            appState.loansLent.push(cleanLent);
+            lentIds.add(cleanLent.id);
+            lentNames.add(lowerName);
+            addedLentCount += 1;
+          }
+        });
+      }
+
+      return { addedTxCount, skippedTxCount, addedDebtCount, addedLentCount };
+    }
+
     function importJSON(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -1754,75 +1999,10 @@
         try {
           const parsed = JSON.parse(e.target.result);
           const imported = parsed.data ? parsed.data : parsed;
-          if (!Array.isArray(imported.transactions)) {
-            throw new Error('Invalid backup format.');
-          }
-
-          // 1. Merge Categories & Accounts without duplicates
-          const mergeStrings = (existing, incoming) => {
-            if (!Array.isArray(incoming)) return existing;
-            const seen = new Set(existing.map((s) => s.trim().toLowerCase()));
-            const merged = [...existing];
-            incoming.forEach((item) => {
-              const clean = String(item || '').trim();
-              if (clean && !seen.has(clean.toLowerCase())) {
-                seen.add(clean.toLowerCase());
-                merged.push(clean);
-              }
-            });
-            return merged;
-          };
-
-          appState.incomeCategories = mergeStrings(appState.incomeCategories, imported.incomeCategories);
-          appState.expenseCategories = mergeStrings(appState.expenseCategories, imported.expenseCategories);
-          appState.accounts = mergeStrings(appState.accounts, imported.accounts);
-
-          // 2. Smart-Merge Transactions (Keep existing + add only non-duplicates)
-          const existingIds = new Set(appState.transactions.map((t) => t.id));
-          const existingFingerprints = new Set(appState.transactions.map(buildTxFingerprint));
-
-          let addedTxCount = 0;
-          let skippedTxCount = 0;
-
-          imported.transactions.forEach((tx) => {
-            if (!tx || typeof tx !== 'object') return;
-            const fp = buildTxFingerprint(tx);
-            if ((tx.id && existingIds.has(tx.id)) || existingFingerprints.has(fp)) {
-              skippedTxCount += 1;
-              return;
-            }
-            const cleanTx = {
-              ...tx,
-              id: tx.id || ('tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
-              isSample: false
-            };
-            appState.transactions.push(cleanTx);
-            existingIds.add(cleanTx.id);
-            existingFingerprints.add(fp);
-            addedTxCount += 1;
+          const { addedTxCount, skippedTxCount } = mergeDatasetIntoState(imported, {
+            honorTombstones: false,
+            markNonSample: true
           });
-
-          // 3. Smart-Merge Debts Owed (by name)
-          if (Array.isArray(imported.debtsOwed)) {
-            const debtNames = new Set(appState.debtsOwed.map((d) => d.name.trim().toLowerCase()));
-            imported.debtsOwed.forEach((d) => {
-              if (d && d.name && !debtNames.has(d.name.trim().toLowerCase())) {
-                appState.debtsOwed.push({ ...d, isSample: false });
-                debtNames.add(d.name.trim().toLowerCase());
-              }
-            });
-          }
-
-          // 4. Smart-Merge Money Lent (by borrower name)
-          if (Array.isArray(imported.loansLent)) {
-            const lentNames = new Set(appState.loansLent.map((l) => l.name.trim().toLowerCase()));
-            imported.loansLent.forEach((l) => {
-              if (l && l.name && !lentNames.has(l.name.trim().toLowerCase())) {
-                appState.loansLent.push({ ...l, isSample: false });
-                lentNames.add(l.name.trim().toLowerCase());
-              }
-            });
-          }
 
           saveState();
           resetLedgerFilters();
@@ -1857,6 +2037,9 @@
             onConfirm: () => {
               appState = {
                 baselineRate: Number(imported.baselineRate) > 0 ? Number(imported.baselineRate) : 95.00,
+                updatedAt: Date.now(),
+                sampleCleared: Boolean(imported.sampleCleared),
+                deletedIds: Array.isArray(imported.deletedIds) ? imported.deletedIds.slice(-1000) : [],
                 incomeCategories: Array.isArray(imported.incomeCategories) && imported.incomeCategories.length ? imported.incomeCategories : [...DEFAULT_INCOME_CATEGORIES],
                 expenseCategories: Array.isArray(imported.expenseCategories) && imported.expenseCategories.length ? imported.expenseCategories : [...DEFAULT_EXPENSE_CATEGORIES],
                 accounts: Array.isArray(imported.accounts) && imported.accounts.length ? imported.accounts : [...DEFAULT_ACCOUNTS],
@@ -1877,6 +2060,468 @@
         }
       };
       reader.readAsText(file);
+    }
+
+    /**
+     * =========================================================================
+     * 5B. GITHUB GIST AUTOMATIC CLOUD SYNC ENGINE
+     * =========================================================================
+     */
+    const GIST_SYNC_STORAGE_KEY = 'dhansetu_gist_sync_v1';
+    const GIST_BACKUP_FILENAME = 'dhansetu_cloud_backup.json';
+    const GIST_DESCRIPTION = 'DhanSetu AUD-NPR Personal Finance Cloud Sync';
+
+    let gistSyncRuntimeStatus = 'disconnected'; // 'disconnected' | 'syncing' | 'synced' | 'error'
+    let gistSyncErrorMsg = '';
+    let cloudPushDebounceTimer = null;
+    let isCloudSyncInFlight = false;
+
+    function getGistConfig() {
+      try {
+        const raw = localStorage.getItem(GIST_SYNC_STORAGE_KEY);
+        if (!raw) return { token: '', gistId: '', autoSync: true, lastSyncedAt: 0 };
+        const parsed = JSON.parse(raw);
+        return {
+          token: String(parsed.token || '').trim(),
+          gistId: String(parsed.gistId || '').trim(),
+          autoSync: parsed.autoSync !== false,
+          lastSyncedAt: Number(parsed.lastSyncedAt) || 0
+        };
+      } catch (e) {
+        return { token: '', gistId: '', autoSync: true, lastSyncedAt: 0 };
+      }
+    }
+
+    function saveGistConfig(cfg) {
+      localStorage.setItem(GIST_SYNC_STORAGE_KEY, JSON.stringify(cfg));
+      updateGistSyncUI();
+    }
+
+    function formatRelativeSyncTime(ts) {
+      if (!ts) return 'Never synced';
+      const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+      if (diffSec < 15) return 'Synced just now';
+      if (diffSec < 60) return `Synced ${diffSec}s ago`;
+      const diffMin = Math.floor(diffSec / 60);
+      if (diffMin < 60) return `Synced ${diffMin}m ago`;
+      const d = new Date(ts);
+      return 'Last synced ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function updateGistSyncUI() {
+      const cfg = getGistConfig();
+      const isConfigured = Boolean(cfg.token && cfg.gistId);
+
+      // Header Sync Indicator
+      const headerDot = document.getElementById('header-sync-dot');
+      const headerLabel = document.getElementById('header-sync-label');
+      const headerIcon = document.getElementById('header-sync-icon');
+
+      if (headerDot && headerLabel && headerIcon) {
+        headerIcon.classList.remove('animate-spin');
+        if (!cfg.token) {
+          headerDot.className = 'w-2 h-2 rounded-full bg-slate-400 shrink-0';
+          headerLabel.textContent = 'Cloud Off';
+        } else if (gistSyncRuntimeStatus === 'syncing') {
+          headerDot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0';
+          headerLabel.textContent = 'Syncing...';
+        } else if (gistSyncRuntimeStatus === 'error') {
+          headerDot.className = 'w-2 h-2 rounded-full bg-rose-400 shrink-0';
+          headerLabel.textContent = 'Sync Error';
+        } else if (isConfigured) {
+          headerDot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+          headerLabel.textContent = 'Synced';
+        } else {
+          headerDot.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
+          headerLabel.textContent = 'Connect';
+        }
+      }
+
+      // Settings Card Elements
+      const badge = document.getElementById('gist-status-badge');
+      const lastSyncEl = document.getElementById('gist-last-sync-text');
+      const idWrap = document.getElementById('gist-active-id-wrap');
+      const linkEl = document.getElementById('gist-link-el');
+      const tokenInput = document.getElementById('gist-token-input');
+      const idInput = document.getElementById('gist-id-input');
+      const autoCheck = document.getElementById('gist-autosync-checkbox');
+      const pullBtn = document.getElementById('gist-pull-btn');
+      const forceBtn = document.getElementById('gist-force-push-btn');
+      const discBtn = document.getElementById('gist-disconnect-btn');
+      const connectBtn = document.getElementById('gist-connect-btn');
+
+      if (!badge) return;
+
+      // Populate inputs only if user isn't actively typing in them
+      if (document.activeElement !== tokenInput && cfg.token && !tokenInput.value) {
+        tokenInput.value = cfg.token;
+      }
+      if (document.activeElement !== idInput && cfg.gistId) {
+        idInput.value = cfg.gistId;
+      }
+      autoCheck.checked = cfg.autoSync;
+
+      if (!cfg.token) {
+        badge.textContent = 'Disconnected';
+        badge.className = 'px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 text-slate-600';
+      } else if (gistSyncRuntimeStatus === 'syncing') {
+        badge.textContent = 'Syncing...';
+        badge.className = 'px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200';
+      } else if (gistSyncRuntimeStatus === 'error') {
+        badge.textContent = gistSyncErrorMsg ? `Error: ${gistSyncErrorMsg}` : 'Sync Error';
+        badge.className = 'px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200';
+      } else if (isConfigured) {
+        badge.textContent = 'Connected • Secret Gist';
+        badge.className = 'px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
+      }
+
+      lastSyncEl.textContent = formatRelativeSyncTime(cfg.lastSyncedAt);
+
+      if (cfg.gistId) {
+        idWrap.classList.remove('hidden');
+        idWrap.classList.add('inline-flex');
+        linkEl.textContent = cfg.gistId.slice(0, 10) + '…';
+        linkEl.href = `https://gist.github.com/${encodeURIComponent(cfg.gistId)}`;
+      } else {
+        idWrap.classList.add('hidden');
+        idWrap.classList.remove('inline-flex');
+      }
+
+      if (isConfigured) {
+        pullBtn.classList.remove('hidden');
+        forceBtn.classList.remove('hidden');
+        discBtn.classList.remove('hidden');
+        connectBtn.querySelector('span').textContent = 'Sync Now';
+      } else {
+        pullBtn.classList.add('hidden');
+        forceBtn.classList.add('hidden');
+        if (cfg.token) discBtn.classList.remove('hidden');
+        else discBtn.classList.add('hidden');
+        connectBtn.querySelector('span').textContent = 'Connect & Sync Now';
+      }
+    }
+
+    function toggleGistTokenVisibility() {
+      const input = document.getElementById('gist-token-input');
+      const btn = document.getElementById('gist-token-toggle-btn');
+      if (input.type === 'password') {
+        input.type = 'text';
+        btn.textContent = 'Hide';
+      } else {
+        input.type = 'password';
+        btn.textContent = 'Show';
+      }
+    }
+
+    function copyActiveGistId() {
+      const cfg = getGistConfig();
+      if (!cfg.gistId) return;
+      const temp = document.createElement('textarea');
+      temp.value = cfg.gistId;
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        showToast('Gist ID copied to clipboard.');
+      } catch (e) {
+        showToast('Could not copy Gist ID.', 'error');
+      }
+      document.body.removeChild(temp);
+    }
+
+    function handleHeaderSyncClick() {
+      const cfg = getGistConfig();
+      if (cfg.token && cfg.gistId) {
+        syncWithGist({ silent: false, mode: 'two-way' });
+      } else {
+        switchTab('settings');
+        setTimeout(() => {
+          const card = document.getElementById('cloud-sync-card');
+          if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          document.getElementById('gist-token-input').focus();
+        }, 80);
+      }
+    }
+
+    function handleAutoSyncToggle() {
+      const cfg = getGistConfig();
+      cfg.autoSync = document.getElementById('gist-autosync-checkbox').checked;
+      saveGistConfig(cfg);
+      showToast(cfg.autoSync ? 'Automatic Cloud Sync enabled.' : 'Automatic Cloud Sync paused.', 'info');
+    }
+
+    async function githubApiFetch(url, token, options = {}) {
+      const res = await fetch(url, {
+        ...options,
+        headers: {
+          Accept: 'application/vnd.github+json',
+          Authorization: `Bearer ${token}`,
+          'X-GitHub-Api-Version': '2022-11-28',
+          ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+          ...(options.headers || {})
+        }
+      });
+      if (!res.ok) {
+        let detail = `HTTP ${res.status}`;
+        try {
+          const errJson = await res.json();
+          if (errJson && errJson.message) detail = errJson.message;
+        } catch (_) {}
+        throw new Error(detail);
+      }
+      return res.json();
+    }
+
+    async function discoverExistingDhanSetuGist(token) {
+      const gists = await githubApiFetch('https://api.github.com/gists?per_page=100', token);
+      if (!Array.isArray(gists)) return null;
+      for (const g of gists) {
+        if (g && g.files && g.files[GIST_BACKUP_FILENAME]) {
+          return g.id;
+        }
+      }
+      return null;
+    }
+
+    function buildCloudPayloadString() {
+      return JSON.stringify(
+        {
+          exportedAt: new Date().toISOString(),
+          app: 'DhanSetu AUD-NPR Tracker',
+          version: '1.2.0',
+          data: appState
+        },
+        null,
+        2
+      );
+    }
+
+    async function extractGistBackupContent(gistObj, token) {
+      const fileEntry = gistObj && gistObj.files ? gistObj.files[GIST_BACKUP_FILENAME] : null;
+      if (!fileEntry) return null;
+      let rawText = fileEntry.content;
+      if (fileEntry.truncated && fileEntry.raw_url) {
+        const rawRes = await fetch(fileEntry.raw_url, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        rawText = await rawRes.text();
+      }
+      if (!rawText) return null;
+      const parsed = JSON.parse(rawText);
+      return parsed.data ? parsed.data : parsed;
+    }
+
+    /**
+     * Core Gist Cloud Sync routine:
+     * - mode: 'two-way' (pull -> smart-merge -> push), 'pull-only', or 'force-push'
+     */
+    async function syncWithGist({ silent = false, mode = 'two-way', overrideToken = null, overrideGistId = null } = {}) {
+      if (isCloudSyncInFlight) return;
+
+      const cfg = getGistConfig();
+      const token = (overrideToken !== null ? overrideToken : cfg.token).trim();
+      let gistId = (overrideGistId !== null ? overrideGistId : cfg.gistId).trim();
+
+      if (!token) {
+        if (!silent) showToast('Enter your GitHub Personal Access Token first.', 'error');
+        return;
+      }
+
+      isCloudSyncInFlight = true;
+      gistSyncRuntimeStatus = 'syncing';
+      gistSyncErrorMsg = '';
+      updateGistSyncUI();
+
+      try {
+        // 1. Auto-discover existing DhanSetu Secret Gist if Gist ID wasn't provided
+        if (!gistId) {
+          const discoveredId = await discoverExistingDhanSetuGist(token);
+          if (discoveredId) {
+            gistId = discoveredId;
+          }
+        }
+
+        let mergedStats = { addedTxCount: 0, addedDebtCount: 0, addedLentCount: 0 };
+
+        if (!gistId) {
+          // No existing Gist found on account -> Create a brand-new Secret Gist
+          const created = await githubApiFetch('https://api.github.com/gists', token, {
+            method: 'POST',
+            body: JSON.stringify({
+              description: GIST_DESCRIPTION,
+              public: false,
+              files: {
+                [GIST_BACKUP_FILENAME]: {
+                  content: buildCloudPayloadString()
+                }
+              }
+            })
+          });
+          gistId = created.id;
+          saveGistConfig({
+            token,
+            gistId,
+            autoSync: document.getElementById('gist-autosync-checkbox')
+              ? document.getElementById('gist-autosync-checkbox').checked
+              : cfg.autoSync,
+            lastSyncedAt: Date.now()
+          });
+          gistSyncRuntimeStatus = 'synced';
+          updateGistSyncUI();
+          if (!silent) showToast('Secret GitHub Gist created & synced!');
+          return;
+        }
+
+        // 2. Existing Gist ID: Pull & Smart-Merge (unless force-pushing local state)
+        if (mode !== 'force-push') {
+          const remoteGist = await githubApiFetch(`https://api.github.com/gists/${encodeURIComponent(gistId)}`, token);
+          const remoteData = await extractGistBackupContent(remoteGist, token);
+          if (remoteData && Array.isArray(remoteData.transactions)) {
+            mergedStats = mergeDatasetIntoState(remoteData, {
+              honorTombstones: true,
+              markNonSample: false
+            });
+            saveState({ skipCloudSync: true, preserveTimestamp: true });
+          }
+        }
+
+        // 3. Push combined or forced state back to the Secret Gist
+        if (mode !== 'pull-only') {
+          await githubApiFetch(`https://api.github.com/gists/${encodeURIComponent(gistId)}`, token, {
+            method: 'PATCH',
+            body: JSON.stringify({
+              description: GIST_DESCRIPTION,
+              files: {
+                [GIST_BACKUP_FILENAME]: {
+                  content: buildCloudPayloadString()
+                }
+              }
+            })
+          });
+        }
+
+        saveGistConfig({
+          token,
+          gistId,
+          autoSync: document.getElementById('gist-autosync-checkbox')
+            ? document.getElementById('gist-autosync-checkbox').checked
+            : cfg.autoSync,
+          lastSyncedAt: Date.now()
+        });
+
+        gistSyncRuntimeStatus = 'synced';
+        refreshAllViews();
+
+        if (!silent) {
+          if (mode === 'force-push') {
+            showToast('Cloud backup overwritten with local ledger.');
+          } else if (mergedStats.addedTxCount > 0) {
+            showToast(`Cloud synced! Pulled ${mergedStats.addedTxCount} new entr${mergedStats.addedTxCount === 1 ? 'y' : 'ies'}.`);
+          } else {
+            showToast('Cloud Sync up to date across devices.');
+          }
+        } else if (mergedStats.addedTxCount > 0) {
+          showToast(`Cloud auto-synced ${mergedStats.addedTxCount} new entr${mergedStats.addedTxCount === 1 ? 'y' : 'ies'}.`, 'info');
+        }
+      } catch (err) {
+        console.error('Gist Cloud Sync error:', err);
+        gistSyncRuntimeStatus = 'error';
+        gistSyncErrorMsg = err.message || 'Connection failed';
+        updateGistSyncUI();
+        if (!silent) {
+          showToast(`Cloud Sync failed: ${gistSyncErrorMsg}`, 'error');
+        }
+      } finally {
+        isCloudSyncInFlight = false;
+        updateGistSyncUI();
+      }
+    }
+
+    function connectAndSyncGist() {
+      const tokenVal = document.getElementById('gist-token-input').value.trim();
+      const gistIdVal = document.getElementById('gist-id-input').value.trim();
+      if (!tokenVal) {
+        showToast('Paste your GitHub Personal Access Token (`gist` scope) to connect.', 'error');
+        document.getElementById('gist-token-input').focus();
+        return;
+      }
+      syncWithGist({
+        silent: false,
+        mode: 'two-way',
+        overrideToken: tokenVal,
+        overrideGistId: gistIdVal
+      });
+    }
+
+    function manualPullFromGist() {
+      syncWithGist({ silent: false, mode: 'pull-only' });
+    }
+
+    function promptForceOverwriteCloud() {
+      openConfirmModal({
+        title: 'Overwrite Cloud Backup?',
+        message: 'This will replace your Secret GitHub Gist completely with the exact records currently shown in this browser.',
+        confirmLabel: 'Overwrite Cloud',
+        confirmTone: 'amber',
+        onConfirm: () => {
+          syncWithGist({ silent: false, mode: 'force-push' });
+        }
+      });
+    }
+
+    function disconnectGistSync() {
+      openConfirmModal({
+        title: 'Disconnect GitHub Cloud Sync?',
+        message: 'This removes your saved GitHub token from this browser. Your local ledger entries and your remote GitHub Gist will remain untouched.',
+        confirmLabel: 'Disconnect',
+        confirmTone: 'danger',
+        onConfirm: () => {
+          if (cloudPushDebounceTimer) clearTimeout(cloudPushDebounceTimer);
+          localStorage.removeItem(GIST_SYNC_STORAGE_KEY);
+          gistSyncRuntimeStatus = 'disconnected';
+          gistSyncErrorMsg = '';
+          document.getElementById('gist-token-input').value = '';
+          document.getElementById('gist-id-input').value = '';
+          updateGistSyncUI();
+          showToast('Disconnected from GitHub Cloud Sync.', 'info');
+        }
+      });
+    }
+
+    function scheduleCloudPush() {
+      const cfg = getGistConfig();
+      if (!cfg.token || !cfg.gistId || !cfg.autoSync) return;
+      if (cloudPushDebounceTimer) clearTimeout(cloudPushDebounceTimer);
+      cloudPushDebounceTimer = setTimeout(() => {
+        syncWithGist({ silent: true, mode: 'two-way' });
+      }, 1500);
+    }
+
+    function initCloudAutoSyncListeners() {
+      const cfg = getGistConfig();
+      if (cfg.token && cfg.gistId) {
+        gistSyncRuntimeStatus = 'synced';
+      }
+      updateGistSyncUI();
+
+      // Auto-pull & merge on startup if configured
+      if (cfg.token && cfg.autoSync) {
+        syncWithGist({ silent: true, mode: 'two-way' });
+      }
+
+      // Auto-pull when returning to browser tab / unlocking phone (> 60s since last sync)
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          const latestCfg = getGistConfig();
+          if (latestCfg.token && latestCfg.gistId && latestCfg.autoSync) {
+            if (Date.now() - (latestCfg.lastSyncedAt || 0) > 60000) {
+              syncWithGist({ silent: true, mode: 'two-way' });
+            } else {
+              updateGistSyncUI();
+            }
+          }
+        }
+      });
     }
 
     /**
@@ -1972,6 +2617,7 @@
 
     function renderSettings() {
       updatePinSettingsUI();
+      updateGistSyncUI();
       document.getElementById('settings-baseline-input').value = appState.baselineRate.toFixed(2);
       ['incomeCategories', 'expenseCategories', 'accounts'].forEach((listKey) => {
         const ul = document.getElementById(`list-${listKey}`);
@@ -2229,6 +2875,7 @@
         message: 'Are you sure you want to delete this entry? Linked loan totals will automatically recalculate.',
         confirmLabel: 'Delete',
         onConfirm: () => {
+          recordDeletedIds([txId]);
           appState.transactions = appState.transactions.filter((t) => t.id !== txId);
           saveState();
           refreshAllViews();
@@ -2530,6 +3177,7 @@
         message: 'Remove this loan tracker card? Your ledger transactions will remain untouched.',
         confirmLabel: 'Delete',
         onConfirm: () => {
+          recordDeletedIds([id]);
           appState.debtsOwed = appState.debtsOwed.filter((d) => d.id !== id);
           saveState();
           refreshAllViews();
@@ -2739,6 +3387,7 @@
         message: 'Remove this receivable card? Your ledger transactions will remain untouched.',
         confirmLabel: 'Delete',
         onConfirm: () => {
+          recordDeletedIds([id]);
           appState.loansLent = appState.loansLent.filter((l) => l.id !== id);
           saveState();
           refreshAllViews();
@@ -3079,6 +3728,7 @@
     window.addEventListener('DOMContentLoaded', () => {
       switchTab('dashboard');
       initStartupPinGate();
+      initCloudAutoSyncListeners();
     });
   </script>
 </body>
