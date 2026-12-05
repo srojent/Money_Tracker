@@ -1,0 +1,3085 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#1B365D" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="DhanSetu FX" />
+  <title>DhanSetu — AUD ⇄ NPR Personal Finance & Loan Tracker</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              50: '#F0F4F9',
+              100: '#DCE5F2',
+              200: '#B8CBE4',
+              600: '#274B80',
+              700: '#1B365D',
+              800: '#142947',
+              900: '#0D1C31',
+            },
+            tealx: {
+              50: '#F1F6F7',
+              100: '#DCE8EB',
+              500: '#3E6E7B',
+              600: '#335C67',
+              700: '#274750',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Chart.js for Dashboard Visualizations -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+    /* Safe area bottom padding for mobile nav */
+    .pb-safe {
+      padding-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+    }
+    @media (min-width: 768px) {
+      .pb-safe {
+        padding-bottom: 2.5rem;
+      }
+    }
+    .bottom-nav-safe {
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-navy-700 selection:text-white">
+
+  <!-- 4-Digit PIN Lock Screen Overlay -->
+  <div id="pin-lock-screen" class="fixed inset-0 z-[100] hidden items-center justify-center bg-navy-900/95 backdrop-blur-md p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 max-w-sm w-full p-7 text-center space-y-5">
+      <div class="mx-auto w-14 h-14 rounded-2xl bg-navy-700 text-white flex items-center justify-center shadow-md">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+        </svg>
+      </div>
+      <div>
+        <h2 id="pin-screen-title" class="text-xl font-extrabold text-navy-700 tracking-tight">DhanSetu Locked</h2>
+        <p id="pin-screen-subtitle" class="text-xs text-slate-500 mt-1">Enter your 4-digit PIN to unlock your ledger</p>
+      </div>
+
+      <!-- 4 PIN Dot Indicators -->
+      <div id="pin-dots" class="flex items-center justify-center gap-3.5 py-1">
+        <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-navy-700 bg-transparent transition-all"></span>
+        <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-navy-700 bg-transparent transition-all"></span>
+        <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-navy-700 bg-transparent transition-all"></span>
+        <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-navy-700 bg-transparent transition-all"></span>
+      </div>
+
+      <p id="pin-error-msg" class="text-xs font-semibold text-rose-600 min-h-[1rem]"></p>
+
+      <!-- Numeric Keypad -->
+      <div class="grid grid-cols-3 gap-2.5 max-w-[240px] mx-auto select-none">
+        <button type="button" onclick="handlePinKey('1')" class="h-12 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-lg font-bold text-slate-800 transition">1</button>
+        <button type="button" onclick="handlePinKey('2')" class="h-12 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-lg font-bold text-slate-800 transition">2</button>
+        <button type="button" onclick="handlePinKey('3')" class="h-12 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-lg font-bold text-slate-800 transition">3</button>
+        <button type="button" onclick="handlePinKey('4')" class="h-12 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-lg font-bold text-slate-800 transition">4</button>
+        <button type="button" onclick="handlePinKey('5')" class="h-12 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-lg font-bold text-slate-800 transition">5</button>
+        <button type="button" onclick="handlePinKey('6')" class="h-12 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-lg font-bold text-slate-800 transition">6</button>
+        <button type="button" onclick="handlePinKey('7')" class="h-12 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-lg font-bold text-slate-800 transition">7</button>
+        <button type="button" onclick="handlePinKey('8')" class="h-12 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-lg font-bold text-slate-800 transition">8</button>
+        <button type="button" onclick="handlePinKey('9')" class="h-12 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-lg font-bold text-slate-800 transition">9</button>
+        <button type="button" onclick="clearPinEntry()" class="h-12 rounded-2xl bg-slate-50 hover:bg-slate-100 active:scale-95 text-xs font-bold text-slate-500 transition">Clear</button>
+        <button type="button" onclick="handlePinKey('0')" class="h-12 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-lg font-bold text-slate-800 transition">0</button>
+        <button type="button" onclick="backspacePinEntry()" aria-label="Backspace" class="h-12 rounded-2xl bg-slate-50 hover:bg-slate-100 active:scale-95 text-slate-600 flex items-center justify-center transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9.75L14.25 12m0 0l2.25 2.25M14.25 12l2.25-2.25M14.25 12L12 14.25m-2.58 4.92l-6.375-6.375a1.125 1.125 0 010-1.59L9.42 4.83c.211-.211.498-.33.796-.33H19.5a2.25 2.25 0 012.25 2.25v10.5a2.25 2.25 0 01-2.25 2.25h-9.284c-.298 0-.585-.119-.796-.33z"/></svg>
+        </button>
+      </div>
+
+      <div id="pin-skip-wrap" class="hidden pt-1">
+        <button type="button" onclick="skipInitialPinSetup()" class="text-xs font-semibold text-slate-500 hover:text-navy-700 underline">Skip for now (set later in Settings)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+
+  <!-- Custom Confirmation Modal (Replaces native confirm/alert) -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full p-6 transform transition-all">
+      <div class="flex items-start gap-3">
+        <div id="confirm-icon-wrap" class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/>
+          </svg>
+        </div>
+        <div class="flex-1">
+          <h3 id="confirm-title" class="text-base font-bold text-slate-900">Confirm Action</h3>
+          <p id="confirm-message" class="text-sm text-slate-600 mt-1 leading-relaxed">Are you sure you want to proceed?</p>
+        </div>
+      </div>
+      <div class="mt-6 flex items-center justify-end gap-2.5">
+        <button id="confirm-cancel-btn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 transition">Cancel</button>
+        <button id="confirm-ok-btn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 shadow-sm transition">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick-Add / Edit Transaction Modal (for fast <10s mobile/desktop logging) -->
+  <div id="tx-modal" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-xs sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl max-h-[92vh] overflow-y-auto">
+      <div class="sticky top-0 z-10 bg-white/95 backdrop-blur-sm px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 id="tx-modal-title" class="text-lg font-bold text-navy-700">Log Transaction</h3>
+          <p class="text-xs text-slate-500">Side-by-side AUD ⇄ NPR conversion & FX rate lock</p>
+        </div>
+        <button type="button" onclick="closeTxModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition" aria-label="Close modal">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="modal-tx-form" class="p-5 space-y-4">
+        <input type="hidden" id="m-tx-id" />
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Date</label>
+            <input type="date" id="m-tx-date" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy-700 focus:border-navy-700" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Type</label>
+            <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl">
+              <button type="button" id="m-type-income" onclick="setModalTxType('Income')" class="py-1.5 rounded-lg text-xs font-bold transition">Income (+)</button>
+              <button type="button" id="m-type-expense" onclick="setModalTxType('Expense')" class="py-1.5 rounded-lg text-xs font-bold transition">Expense (-)</button>
+            </div>
+            <input type="hidden" id="m-tx-type" value="Expense" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Category</label>
+            <select id="m-tx-category" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-navy-700"></select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Description / Person / Lender <span class="text-rose-500">*</span></label>
+            <input type="text" id="m-tx-desc" list="entity-suggestions" required placeholder="e.g., Salary Transfer, Nabil Home Loan, Aarav Sharma" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy-700" />
+            <p class="text-[11px] text-slate-400 mt-1">Match Lender or Borrower name to auto-sync loans</p>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Account / Payment Method</label>
+            <select id="m-tx-account" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-navy-700"></select>
+          </div>
+        </div>
+
+        <!-- Currency Conversion Box -->
+        <div class="bg-navy-50/70 border border-navy-100 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-navy-700">AUD ⇄ NPR Side-by-Side Entry</span>
+            <span class="text-xs text-tealx-600 font-medium">Baseline: 1 AUD = <span id="m-baseline-hint" class="tabular-nums font-bold">95.00</span> NPR</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">AUD Amount (Optional)</label>
+              <div class="relative">
+                <span class="absolute left-3 top-2.5 text-xs font-bold text-slate-400">A$</span>
+                <input type="number" step="0.01" min="0" id="m-tx-aud" oninput="updateModalPreview()" placeholder="0.00" class="w-full rounded-xl border border-slate-300 bg-white pl-8 pr-3 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-navy-700" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Actual Rate (1 AUD → NPR)</label>
+              <input type="number" step="0.01" min="0" id="m-tx-rate" oninput="updateModalPreview()" placeholder="Defaults to baseline" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-navy-700" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Direct NPR Amount (Optional)</label>
+              <div class="relative">
+                <span class="absolute left-3 top-2.5 text-xs font-bold text-slate-400">रू</span>
+                <input type="number" step="0.01" min="0" id="m-tx-npr" oninput="updateModalPreview()" placeholder="0.00" class="w-full rounded-xl border border-slate-300 bg-white pl-8 pr-3 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-navy-700" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Calculation Strip -->
+          <div class="pt-2 border-t border-navy-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2">
+              <span class="text-slate-600 font-medium">Actual NPR Value:</span>
+              <span id="m-preview-npr" class="text-base font-extrabold text-navy-700 tabular-nums">NPR 0.00</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-slate-600 font-medium">FX Gain / Loss vs. Baseline:</span>
+              <span id="m-preview-fx" class="px-2.5 py-0.5 rounded-lg font-bold tabular-nums bg-slate-200/70 text-slate-600">—</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Status</label>
+            <select id="m-tx-status" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-navy-700">
+              <option value="Cleared">Cleared</option>
+              <option value="Pending">Pending</option>
+              <option value="Recurring">Recurring</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Notes (Optional)</label>
+            <input type="text" id="m-tx-notes" placeholder="Transfer ref, receipt note, or memo..." class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy-700" />
+          </div>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2.5">
+          <button type="button" onclick="closeTxModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 transition">Cancel</button>
+          <button type="submit" id="m-tx-submit-btn" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-navy-700 hover:bg-navy-800 shadow-md transition">Save Transaction</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Shared Datalist for Loan/Borrower Autocomplete -->
+  <datalist id="entity-suggestions"></datalist>
+
+  <!-- Top Navigation Bar (Desktop & Mobile Header) -->
+  <header class="sticky top-0 z-30 bg-navy-700 text-white shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-tealx-600 border border-white/15 flex items-center justify-center shadow-inner">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold tracking-tight text-base sm:text-lg">DhanSetu</span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-tealx-600/90 text-teal-50 border border-white/10">AUD ⇄ NPR</span>
+          </div>
+          <p class="text-[11px] text-navy-200 hidden sm:block">Cross-Border Ledger & Two-Way Loan Tracker</p>
+        </div>
+      </div>
+
+      <!-- Desktop Navigation Links -->
+      <nav class="hidden md:flex items-center gap-1 bg-navy-800/80 p-1 rounded-xl border border-white/10" aria-label="Main navigation">
+        <button type="button" data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/></svg>
+          Dashboard
+        </button>
+        <button type="button" data-tab="transactions" onclick="switchTab('transactions')" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 12h16.5m-16.5 3.75h16.5M3.75 19.5h16.5M5.625 4.5h12.75a1.875 1.875 0 010 3.75H5.625a1.875 1.875 0 010-3.75z"/></svg>
+          Transactions
+        </button>
+        <button type="button" data-tab="debts" onclick="switchTab('debts')" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z"/></svg>
+          Debts I Owe
+        </button>
+        <button type="button" data-tab="lent" onclick="switchTab('lent')" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/></svg>
+          Money Lent
+        </button>
+        <button type="button" data-tab="settings" onclick="switchTab('settings')" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          Settings
+        </button>
+      </nav>
+
+      <!-- Right Action: Baseline Badge + Quick Add Button -->
+      <div class="flex items-center gap-2.5">
+        <button type="button" onclick="switchTab('settings')" title="Edit Baseline Floor Rate" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-navy-800 hover:bg-navy-900 border border-white/10 text-xs transition">
+          <span class="text-navy-200">Floor:</span>
+          <span class="font-bold text-emerald-300 tabular-nums">1 AUD = <span id="header-baseline-rate">95.00</span> NPR</span>
+        </button>
+        <button type="button" id="header-lock-btn" onclick="lockAppNow()" title="Lock App Now" class="hidden items-center gap-1.5 px-2.5 py-2 rounded-xl bg-navy-800 hover:bg-navy-900 border border-white/10 text-xs font-semibold text-navy-100 hover:text-white transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/></svg>
+          <span class="hidden lg:inline">Lock</span>
+        </button>
+        <button type="button" onclick="openTxModal()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-tealx-600 hover:bg-tealx-500 text-white text-xs sm:text-sm font-semibold shadow-sm border border-white/15 transition active:scale-95">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+          <span>Quick Add</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sample Data Banner (Visible when sample records exist) -->
+  <div id="sample-banner" class="hidden bg-amber-50 border-b border-amber-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+      <div class="flex items-center gap-2 text-amber-900">
+        <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-amber-200 text-amber-800 font-bold text-xs">i</span>
+        <span><strong>Demo Mode:</strong> Sample AUD→NPR remittances, expenses, and loans are pre-loaded so you can test calculations.</span>
+      </div>
+      <button type="button" onclick="promptClearSampleData()" class="px-3 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs shadow-xs transition">
+        Clear Sample Data
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-7 pb-safe">
+
+    <!-- ========================================================= -->
+    <!-- TAB 1: EXECUTIVE DASHBOARD                                -->
+    <!-- ========================================================= -->
+    <section id="tab-dashboard" class="tab-panel space-y-6">
+      <!-- Dashboard Header & Period Filter -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-extrabold text-navy-700 tracking-tight">Executive Financial Overview</h1>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Real-time AUD ⇄ NPR cash flow, FX performance vs. baseline, and two-way debt posture.</p>
+        </div>
+        <div class="flex items-center gap-2 self-start sm:self-auto">
+          <label for="dash-month-filter" class="text-xs font-semibold text-slate-600">Period:</label>
+          <select id="dash-month-filter" onchange="renderDashboard()" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 shadow-2xs focus:outline-none focus:ring-2 focus:ring-navy-700">
+            <option value="ALL">All Time</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- KPI Summary Cards (4 Primary Cards) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <!-- Card 1: Total Incoming -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Total Incoming</span>
+            <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 13.5L12 21m0 0l-7.5-7.5M12 21V3"/></svg>
+            </span>
+          </div>
+          <div class="mt-3">
+            <div id="kpi-incoming-npr" class="text-2xl font-extrabold text-slate-900 tabular-nums">NPR 0.00</div>
+            <div class="mt-1.5 flex items-center justify-between text-xs">
+              <span class="text-slate-500">AUD Sourced:</span>
+              <span id="kpi-incoming-aud" class="font-bold text-navy-700 tabular-nums">AUD 0.00</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: FX Gain/Loss & Weighted Rate -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Net FX Gain / Loss</span>
+            <span class="w-8 h-8 rounded-xl bg-navy-50 text-navy-700 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941"/></svg>
+            </span>
+          </div>
+          <div class="mt-3">
+            <div id="kpi-fx-net" class="text-2xl font-extrabold text-emerald-600 tabular-nums">+NPR 0.00</div>
+            <div class="mt-1.5 flex items-center justify-between text-xs">
+              <span class="text-slate-500">Weighted Avg Rate:</span>
+              <span id="kpi-weighted-rate" class="font-bold text-tealx-600 tabular-nums">—</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3: Outgoing & Net Cash Balance -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Net Cash Balance</span>
+            <span class="w-8 h-8 rounded-xl bg-tealx-50 text-tealx-600 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a2.25 2.25 0 00-2.25-2.25H15a3 3 0 11-6 0H5.25A2.25 2.25 0 003 12m18 0v6a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 18v-6m18 0V9M3 12V9m18 0a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 9m18 0V6a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 6v3"/></svg>
+            </span>
+          </div>
+          <div class="mt-3">
+            <div id="kpi-net-cash-npr" class="text-2xl font-extrabold text-navy-700 tabular-nums">NPR 0.00</div>
+            <div class="mt-1.5 flex items-center justify-between text-xs">
+              <span id="kpi-net-cash-aud" class="text-slate-500 tabular-nums">≈ AUD 0.00</span>
+              <span class="text-rose-600 font-semibold tabular-nums">Out: <span id="kpi-outgoing-npr">0</span></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 4: Net Two-Way Loan Position -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Net Loan Position</span>
+            <span class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </span>
+          </div>
+          <div class="mt-3">
+            <div id="kpi-net-loan" class="text-2xl font-extrabold text-slate-900 tabular-nums">NPR 0.00</div>
+            <div class="mt-1.5 flex items-center justify-between text-[11px] gap-1">
+              <span class="text-rose-600 font-semibold tabular-nums">Owe: <span id="kpi-debt-owed">0</span></span>
+              <span class="text-emerald-600 font-semibold tabular-nums">Owed Me: <span id="kpi-lent-rec">0</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Bar Chart: Cash Flow vs. Two-Way Loans -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs flex flex-col">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-base font-bold text-navy-700">Cash Flow vs. Two-Way Loan Position</h2>
+              <p class="text-xs text-slate-500">Comparison of inflows, outflows, remaining debts, and receivables (NPR)</p>
+            </div>
+          </div>
+          <div class="relative flex-1 min-h-[250px] w-full">
+            <canvas id="cashflow-loan-chart"></canvas>
+          </div>
+        </div>
+
+        <!-- Doughnut Chart: Expense Category Distribution -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs flex flex-col">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-base font-bold text-navy-700">Outflows by Category</h2>
+              <p class="text-xs text-slate-500">Share of total NPR expenditure</p>
+            </div>
+          </div>
+          <div class="relative flex-1 min-h-[250px] w-full flex items-center justify-center">
+            <canvas id="expense-doughnut-chart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Expense Category Breakdown Table -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-navy-700">Category Outflow Breakdown</h2>
+            <p class="text-xs text-slate-500">Detailed expenditure in NPR and AUD equivalent (at baseline <span id="dash-baseline-label" class="font-semibold">95.00</span>)</p>
+          </div>
+          <span id="dash-total-outflow-pill" class="px-3 py-1 rounded-full text-xs font-bold bg-navy-50 text-navy-700 tabular-nums">Total: NPR 0.00</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50/80 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <th class="py-3 px-5">Expense Category</th>
+                <th class="py-3 px-4 text-right">Entries</th>
+                <th class="py-3 px-4 text-right">Total Spent (NPR)</th>
+                <th class="py-3 px-4 text-right">AUD Equiv.</th>
+                <th class="py-3 px-5 w-44">% of Outflows</th>
+              </tr>
+            </thead>
+            <tbody id="category-breakdown-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 2: UNIFIED SIDE-BY-SIDE TRANSACTION LEDGER            -->
+    <!-- ========================================================= -->
+    <section id="tab-transactions" class="tab-panel hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-extrabold text-navy-700 tracking-tight">AUD ⇄ NPR Transaction Ledger</h1>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Track every AUD remittance, rate variance vs. baseline, and local NPR payment.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="openTxModal()" class="px-4 py-2.5 rounded-xl bg-navy-700 hover:bg-navy-800 text-white text-xs sm:text-sm font-semibold shadow-sm flex items-center gap-1.5 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+            Add Entry
+          </button>
+        </div>
+      </div>
+
+      <!-- Inline Quick-Add Strip (Desktop & Tablet Fast Entry) -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-2xs">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-bold uppercase tracking-wider text-navy-700 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-tealx-600"></span>
+            Quick-Log Entry
+          </span>
+          <span class="text-xs text-slate-500">Live NPR: <strong id="inline-preview-npr" class="text-navy-700 tabular-nums">NPR 0.00</strong> · FX: <strong id="inline-preview-fx" class="tabular-nums text-slate-500">—</strong></span>
+        </div>
+        <form id="inline-tx-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-end">
+          <div class="lg:col-span-2">
+            <label class="block text-[11px] font-semibold text-slate-500 mb-1">Date</label>
+            <input type="date" id="i-tx-date" required class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-navy-700" />
+          </div>
+          <div class="lg:col-span-2">
+            <label class="block text-[11px] font-semibold text-slate-500 mb-1">Type</label>
+            <select id="i-tx-type" onchange="syncInlineCategories()" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs sm:text-sm bg-white font-semibold focus:outline-none focus:ring-2 focus:ring-navy-700">
+              <option value="Expense">Expense (-)</option>
+              <option value="Income">Income (+)</option>
+            </select>
+          </div>
+          <div class="lg:col-span-2">
+            <label class="block text-[11px] font-semibold text-slate-500 mb-1">Category</label>
+            <select id="i-tx-category" required class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-navy-700"></select>
+          </div>
+          <div class="lg:col-span-3">
+            <label class="block text-[11px] font-semibold text-slate-500 mb-1">Description / Lender / Borrower</label>
+            <input type="text" id="i-tx-desc" list="entity-suggestions" required placeholder="e.g., Wise Remittance / Nabil EMI" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-navy-700" />
+          </div>
+          <div class="lg:col-span-1">
+            <label class="block text-[11px] font-semibold text-slate-500 mb-1">AUD</label>
+            <input type="number" step="0.01" min="0" id="i-tx-aud" oninput="updateInlinePreview()" placeholder="0.00" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs sm:text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-navy-700" />
+          </div>
+          <div class="lg:col-span-1">
+            <label class="block text-[11px] font-semibold text-slate-500 mb-1">Rate</label>
+            <input type="number" step="0.01" min="0" id="i-tx-rate" oninput="updateInlinePreview()" placeholder="95.00" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs sm:text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-navy-700" />
+          </div>
+          <div class="lg:col-span-1">
+            <label class="block text-[11px] font-semibold text-slate-500 mb-1">Direct NPR</label>
+            <input type="number" step="0.01" min="0" id="i-tx-npr" oninput="updateInlinePreview()" placeholder="0" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs sm:text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-navy-700" />
+          </div>
+          <div class="lg:col-span-3">
+            <label class="block text-[11px] font-semibold text-slate-500 mb-1">Account / Method</label>
+            <select id="i-tx-account" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-navy-700"></select>
+          </div>
+          <div class="lg:col-span-2">
+            <label class="block text-[11px] font-semibold text-slate-500 mb-1">Status</label>
+            <select id="i-tx-status" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-navy-700">
+              <option value="Cleared">Cleared</option>
+              <option value="Pending">Pending</option>
+              <option value="Recurring">Recurring</option>
+            </select>
+          </div>
+          <div class="lg:col-span-5">
+            <label class="block text-[11px] font-semibold text-slate-500 mb-1">Notes</label>
+            <input type="text" id="i-tx-notes" placeholder="Optional reference or notes..." class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-navy-700" />
+          </div>
+          <div class="lg:col-span-2">
+            <button type="submit" class="w-full py-2 px-4 rounded-xl bg-tealx-600 hover:bg-tealx-700 text-white text-xs sm:text-sm font-bold shadow-xs transition">
+              + Record
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 p-3.5 sm:p-4 shadow-2xs grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-center">
+        <div class="lg:col-span-4 relative">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
+          <input type="text" id="filter-search" oninput="renderLedger()" placeholder="Search description, person, notes, account..." class="w-full rounded-xl border border-slate-300 pl-9 pr-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-navy-700" />
+        </div>
+        <div class="lg:col-span-3">
+          <select id="filter-month" onchange="renderLedger()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-navy-700">
+            <option value="ALL">All Months</option>
+          </select>
+        </div>
+        <div class="lg:col-span-2">
+          <select id="filter-type" onchange="renderLedger()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-navy-700">
+            <option value="ALL">All Types</option>
+            <option value="Income">Income Only</option>
+            <option value="Expense">Expense Only</option>
+          </select>
+        </div>
+        <div class="lg:col-span-3 flex items-center gap-2">
+          <select id="filter-category" onchange="renderLedger()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-navy-700">
+            <option value="ALL">All Categories</option>
+          </select>
+          <button type="button" onclick="resetLedgerFilters()" title="Reset Filters" class="p-2 rounded-xl border border-slate-300 text-slate-500 hover:text-navy-700 hover:bg-slate-50 transition shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Filtered Summary Strip -->
+      <div id="ledger-summary-strip" class="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-slate-600">
+        <div>Showing <strong id="ledger-count" class="text-slate-900">0</strong> transactions</div>
+        <div class="flex flex-wrap items-center gap-4 tabular-nums">
+          <span>Filtered In: <strong id="ledger-sum-in" class="text-emerald-600">NPR 0.00</strong></span>
+          <span>Filtered Out: <strong id="ledger-sum-out" class="text-rose-600">NPR 0.00</strong></span>
+          <span>Net FX Variance: <strong id="ledger-sum-fx" class="text-navy-700">NPR 0.00</strong></span>
+        </div>
+      </div>
+
+      <!-- Desktop Ledger Table -->
+      <div class="hidden md:block bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-navy-700 text-white text-[11px] font-bold uppercase tracking-wider">
+                <th class="py-3.5 px-4">Date</th>
+                <th class="py-3.5 px-3">Type</th>
+                <th class="py-3.5 px-3">Category & Description</th>
+                <th class="py-3.5 px-3 text-right">AUD Amt</th>
+                <th class="py-3.5 px-3 text-right">Actual Rate</th>
+                <th class="py-3.5 px-3 text-right">Direct NPR</th>
+                <th class="py-3.5 px-3 text-right">Actual NPR Value</th>
+                <th class="py-3.5 px-3 text-right">FX Gain/Loss</th>
+                <th class="py-3.5 px-3">Account / Status</th>
+                <th class="py-3.5 px-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="ledger-desktop-tbody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Mobile Ledger Cards -->
+      <div id="ledger-mobile-list" class="md:hidden space-y-3"></div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 3: DEBTS I OWE (LOANS PAYABLE)                        -->
+    <!-- ========================================================= -->
+    <section id="tab-debts" class="tab-panel hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-extrabold text-navy-700 tracking-tight">Debts I Owe (Loans Payable)</h1>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Auto-syncs with any <strong>Expense</strong> transaction whose Description matches the Loan / Lender Name.</p>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-xl px-4 py-2.5 shadow-2xs flex items-center gap-4 text-xs">
+          <div>
+            <span class="text-slate-500 block">Total Remaining Debt</span>
+            <strong id="debts-total-remaining" class="text-base font-extrabold text-rose-600 tabular-nums">NPR 0.00</strong>
+          </div>
+          <div class="h-7 w-px bg-slate-200"></div>
+          <div>
+            <span class="text-slate-500 block">Overall Payoff</span>
+            <strong id="debts-overall-pct" class="text-base font-extrabold text-navy-700 tabular-nums">0%</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Add / Edit Debt Form -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs">
+        <div class="flex items-center justify-between mb-3.5">
+          <h2 id="debt-form-title" class="text-sm font-bold text-navy-700">Add New Debt / Loan Payable</h2>
+          <button type="button" id="debt-cancel-edit-btn" onclick="resetDebtForm()" class="hidden text-xs font-semibold text-slate-500 hover:text-slate-800">Cancel Edit</button>
+        </div>
+        <form id="debt-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+          <input type="hidden" id="debt-id" />
+          <div class="lg:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Loan / Lender Name <span class="text-rose-500">*</span></label>
+            <input type="text" id="debt-name" required placeholder="e.g., Nabil Home Loan" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-700" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Loan Category</label>
+            <input type="text" id="debt-category" placeholder="Home / Personal / EMI" value="Personal Loan" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-700" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Original Loan (NPR) <span class="text-rose-500">*</span></label>
+            <input type="number" step="0.01" min="0" id="debt-original" required placeholder="500000" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-navy-700" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Prior Paid Before App</label>
+            <input type="number" step="0.01" min="0" id="debt-prior" placeholder="0" value="0" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-navy-700" />
+          </div>
+          <div class="flex gap-2">
+            <div class="w-24">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Rate (%)</label>
+              <input type="number" step="0.01" min="0" id="debt-rate" placeholder="10.5" value="0" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-navy-700" />
+            </div>
+            <button type="submit" id="debt-submit-btn" class="flex-1 py-2 px-3 rounded-xl bg-navy-700 hover:bg-navy-800 text-white text-sm font-semibold shadow-xs transition self-end">
+              Save Debt
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Debts Cards List -->
+      <div id="debts-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 4: MONEY LENT TO OTHERS (LOANS RECEIVABLE)            -->
+    <!-- ========================================================= -->
+    <section id="tab-lent" class="tab-panel hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-extrabold text-navy-700 tracking-tight">Money Lent to Others (Receivable)</h1>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Auto-syncs ledger entries categorized as <strong>Loan Given</strong> & <strong>Loan Repayment Received</strong> matching Borrower Name.</p>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-xl px-4 py-2.5 shadow-2xs flex items-center gap-4 text-xs">
+          <div>
+            <span class="text-slate-500 block">Still Owed to Me</span>
+            <strong id="lent-total-owed" class="text-base font-extrabold text-emerald-600 tabular-nums">NPR 0.00</strong>
+          </div>
+          <div class="h-7 w-px bg-slate-200"></div>
+          <div>
+            <span class="text-slate-500 block">Recovery Rate</span>
+            <strong id="lent-overall-pct" class="text-base font-extrabold text-navy-700 tabular-nums">0%</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Add / Edit Receivable Form -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs">
+        <div class="flex items-center justify-between mb-3.5">
+          <h2 id="lent-form-title" class="text-sm font-bold text-navy-700">Add Borrower / Loan Receivable</h2>
+          <button type="button" id="lent-cancel-edit-btn" onclick="resetLentForm()" class="hidden text-xs font-semibold text-slate-500 hover:text-slate-800">Cancel Edit</button>
+        </div>
+        <form id="lent-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+          <input type="hidden" id="lent-id" />
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Borrower Name <span class="text-rose-500">*</span></label>
+            <input type="text" id="lent-name" required placeholder="e.g., Aarav Sharma" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-700" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Target Due Date</label>
+            <input type="date" id="lent-due" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-700" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Prior Lent Before App (NPR)</label>
+            <input type="number" step="0.01" min="0" id="lent-prior-lent" placeholder="0" value="0" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-navy-700" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Prior Repaid Before App (NPR)</label>
+            <input type="number" step="0.01" min="0" id="lent-prior-repaid" placeholder="0" value="0" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-navy-700" />
+          </div>
+          <div>
+            <button type="submit" id="lent-submit-btn" class="w-full py-2 px-4 rounded-xl bg-tealx-600 hover:bg-tealx-700 text-white text-sm font-semibold shadow-xs transition">
+              Save Borrower
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Receivables Cards List -->
+      <div id="lent-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 5: SETTINGS, FX BASELINE & BACKUP                     -->
+    <!-- ========================================================= -->
+    <section id="tab-settings" class="tab-panel hidden space-y-6">
+      <div>
+        <h1 class="text-xl sm:text-2xl font-extrabold text-navy-700 tracking-tight">Settings, FX Floor Rate & Backups</h1>
+        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Configure your baseline AUD→NPR benchmark, customize categories/accounts, and export or smart-merge backups.</p>
+      </div>
+
+      <!-- Top Row: Baseline Floor Rate + Backup/Restore -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Baseline Floor Rate Card -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs flex flex-col justify-between">
+          <div>
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-navy-50 text-navy-700 flex items-center justify-center font-extrabold text-sm">FX</div>
+              <div>
+                <h2 class="text-base font-bold text-navy-700">Baseline Floor Rate (1 AUD in NPR)</h2>
+                <p class="text-xs text-slate-500">Benchmark used for default conversions & FX Gain/Loss calculation</p>
+              </div>
+            </div>
+            <div class="mt-4 flex flex-col sm:flex-row items-stretch sm:items-end gap-3">
+              <div class="flex-1">
+                <label for="settings-baseline-input" class="block text-xs font-semibold text-slate-600 mb-1">Floor Rate (NPR per 1 AUD)</label>
+                <input type="number" step="0.01" min="1" id="settings-baseline-input" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-base font-bold tabular-nums text-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700" />
+              </div>
+              <button type="button" onclick="saveBaselineRate()" class="px-5 py-2.5 rounded-xl bg-navy-700 hover:bg-navy-800 text-white text-sm font-semibold shadow-xs transition">
+                Update Floor Rate
+              </button>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 mt-4 bg-slate-50 p-3 rounded-xl border border-slate-100">
+            Past locked transactions keep their recorded <strong>Actual Rate</strong> intact. Updating this rate updates default entries and benchmarks FX gains/losses against your new target floor.
+          </p>
+        </div>
+
+        <!-- Import / Export & Data Management Card -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs flex flex-col justify-between">
+          <div>
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-tealx-50 text-tealx-600 flex items-center justify-center">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 6.375c0 2.278-3.694 4.125-8.25 4.125S3.75 8.653 3.75 6.375m16.5 0c0-2.278-3.694-4.125-8.25-4.125S3.75 4.097 3.75 6.375m16.5 0v11.25c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125V6.375m16.5 0v3.75m-16.5-3.75v3.75m16.5 0v3.75C20.25 16.153 16.556 18 12 18s-8.25-1.847-8.25-4.125v-3.75m16.5 0c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125"/></svg>
+              </div>
+              <div>
+                <h2 class="text-base font-bold text-navy-700">Backup, Export & Offline Storage</h2>
+                <p class="text-xs text-slate-500">Smart-merge JSON backups without losing existing entries</p>
+              </div>
+            </div>
+            <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button type="button" onclick="exportJSON()" class="px-4 py-2.5 rounded-xl bg-tealx-600 hover:bg-tealx-700 text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 shadow-xs transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+                Export Full JSON
+              </button>
+              <button type="button" onclick="exportCSV()" class="px-4 py-2.5 rounded-xl bg-navy-700 hover:bg-navy-800 text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 shadow-xs transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
+                Export Ledger CSV
+              </button>
+              <label class="cursor-pointer px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 border border-slate-300 transition" title="Smart-merges non-duplicate entries, categories, debts, and borrowers">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
+                Import JSON Backup
+                <input type="file" id="import-json-input" accept=".json,application/json" onchange="importJSON(event)" class="hidden" />
+              </label>
+              <button type="button" onclick="promptClearSampleData()" class="px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition">
+                Clear Sample Data
+              </button>
+            </div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+            <span id="pwa-status-text">Offline storage active</span>
+            <div class="flex items-center gap-3">
+              <label class="cursor-pointer text-navy-700 hover:text-navy-900 font-semibold underline" title="Replace current browser state completely with a JSON backup file">
+                Overwrite Restore
+                <input type="file" id="overwrite-json-input" accept=".json,application/json" onchange="overwriteRestoreJSON(event)" class="hidden" />
+              </label>
+              <button type="button" onclick="promptFactoryReset()" class="text-rose-600 hover:text-rose-700 font-semibold underline">Reset All Data</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- App PIN Security Card -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl bg-navy-50 text-navy-700 flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/></svg>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 class="text-base font-bold text-navy-700">4-Digit Startup PIN Lock</h2>
+                <span id="pin-status-badge" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 text-slate-600">Disabled</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">Require a 4-digit PIN whenever DhanSetu opens or refreshes on this browser.</p>
+            </div>
+          </div>
+
+          <form id="pin-settings-form" class="flex flex-wrap items-end gap-2.5">
+            <div id="pin-current-wrap" class="hidden">
+              <label for="pin-current-input" class="block text-[11px] font-semibold text-slate-600 mb-1">Current PIN</label>
+              <input type="password" inputmode="numeric" pattern="\d{4}" maxlength="4" id="pin-current-input" placeholder="••••" class="w-24 rounded-xl border border-slate-300 px-3 py-2 text-sm text-center font-bold tracking-widest focus:outline-none focus:ring-2 focus:ring-navy-700" />
+            </div>
+            <div>
+              <label for="pin-new-input" id="pin-new-label" class="block text-[11px] font-semibold text-slate-600 mb-1">New 4-Digit PIN</label>
+              <input type="password" inputmode="numeric" pattern="\d{4}" maxlength="4" id="pin-new-input" placeholder="••••" class="w-24 rounded-xl border border-slate-300 px-3 py-2 text-sm text-center font-bold tracking-widest focus:outline-none focus:ring-2 focus:ring-navy-700" />
+            </div>
+            <div>
+              <label for="pin-confirm-input" class="block text-[11px] font-semibold text-slate-600 mb-1">Confirm PIN</label>
+              <input type="password" inputmode="numeric" pattern="\d{4}" maxlength="4" id="pin-confirm-input" placeholder="••••" class="w-24 rounded-xl border border-slate-300 px-3 py-2 text-sm text-center font-bold tracking-widest focus:outline-none focus:ring-2 focus:ring-navy-700" />
+            </div>
+            <button type="submit" id="pin-save-btn" class="px-4 py-2 rounded-xl bg-navy-700 hover:bg-navy-800 text-white text-xs sm:text-sm font-semibold shadow-xs transition">
+              Enable PIN
+            </button>
+            <button type="button" id="pin-disable-btn" onclick="disableAppPin()" class="hidden px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs sm:text-sm font-semibold transition">
+              Disable PIN
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Editable Lists: Income Categories, Expense Categories, Payment Accounts -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- Income Categories -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs flex flex-col">
+          <h3 class="text-sm font-bold text-navy-700">Income Categories</h3>
+          <p class="text-xs text-slate-500 mb-3">Used for incoming AUD/NPR entries</p>
+          <div class="flex gap-2 mb-3">
+            <input type="text" id="new-income-cat" placeholder="Add income category..." class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-navy-700" />
+            <button type="button" onclick="addListItem('incomeCategories', 'new-income-cat')" class="px-3.5 py-2 rounded-xl bg-navy-700 hover:bg-navy-800 text-white text-xs font-bold">Add</button>
+          </div>
+          <ul id="list-incomeCategories" class="space-y-1.5 flex-1 max-h-72 overflow-y-auto pr-1"></ul>
+        </div>
+
+        <!-- Expense Categories -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs flex flex-col">
+          <h3 class="text-sm font-bold text-navy-700">Expense Categories</h3>
+          <p class="text-xs text-slate-500 mb-3">Used for outgoing spending & loans</p>
+          <div class="flex gap-2 mb-3">
+            <input type="text" id="new-expense-cat" placeholder="Add expense category..." class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-navy-700" />
+            <button type="button" onclick="addListItem('expenseCategories', 'new-expense-cat')" class="px-3.5 py-2 rounded-xl bg-navy-700 hover:bg-navy-800 text-white text-xs font-bold">Add</button>
+          </div>
+          <ul id="list-expenseCategories" class="space-y-1.5 flex-1 max-h-72 overflow-y-auto pr-1"></ul>
+        </div>
+
+        <!-- Payment Accounts -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs flex flex-col">
+          <h3 class="text-sm font-bold text-navy-700">Payment Accounts & Wallets</h3>
+          <p class="text-xs text-slate-500 mb-3">Banks, FX apps, eSewa/Khalti, Cash</p>
+          <div class="flex gap-2 mb-3">
+            <input type="text" id="new-account-item" placeholder="Add account or wallet..." class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-navy-700" />
+            <button type="button" onclick="addListItem('accounts', 'new-account-item')" class="px-3.5 py-2 rounded-xl bg-navy-700 hover:bg-navy-800 text-white text-xs font-bold">Add</button>
+          </div>
+          <ul id="list-accounts" class="space-y-1.5 flex-1 max-h-72 overflow-y-auto pr-1"></ul>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Mobile Bottom Navigation Bar (< 768px) -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_16px_rgba(15,23,42,0.06)] bottom-nav-safe" aria-label="Mobile bottom navigation">
+    <div class="grid grid-cols-5 h-16 items-center px-1">
+      <button type="button" data-tab="dashboard" onclick="switchTab('dashboard')" class="mob-nav-btn flex flex-col items-center justify-center gap-1 py-1 text-[11px] font-semibold text-slate-500">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/></svg>
+        <span>Dashboard</span>
+      </button>
+      <button type="button" data-tab="transactions" onclick="switchTab('transactions')" class="mob-nav-btn flex flex-col items-center justify-center gap-1 py-1 text-[11px] font-semibold text-slate-500">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 12h16.5m-16.5 3.75h16.5M3.75 19.5h16.5M5.625 4.5h12.75a1.875 1.875 0 010 3.75H5.625a1.875 1.875 0 010-3.75z"/></svg>
+        <span>Ledger</span>
+      </button>
+      <button type="button" data-tab="debts" onclick="switchTab('debts')" class="mob-nav-btn flex flex-col items-center justify-center gap-1 py-1 text-[11px] font-semibold text-slate-500">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z"/></svg>
+        <span>Debts</span>
+      </button>
+      <button type="button" data-tab="lent" onclick="switchTab('lent')" class="mob-nav-btn flex flex-col items-center justify-center gap-1 py-1 text-[11px] font-semibold text-slate-500">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/></svg>
+        <span>Lent</span>
+      </button>
+      <button type="button" data-tab="settings" onclick="switchTab('settings')" class="mob-nav-btn flex flex-col items-center justify-center gap-1 py-1 text-[11px] font-semibold text-slate-500">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        <span>Settings</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. PWA MANIFEST & OFFLINE SERVICE WORKER REGISTRATION
+     * =========================================================================
+     */
+    (function setupPWA() {
+      try {
+        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#1B365D"/><circle cx="256" cy="256" r="180" fill="#335C67"/><text x="256" y="285" font-family="sans-serif" font-size="140" font-weight="bold" fill="#FFFFFF" text-anchor="middle">A⇄रू</text></svg>`;
+        const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+
+        const manifest = {
+          name: 'DhanSetu — AUD ⇄ NPR Finance & Loan Tracker',
+          short_name: 'DhanSetu FX',
+          description: 'Side-by-side AUD to NPR personal finance ledger, exchange-rate tracker, and two-way loan manager.',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#F8FAFC',
+          theme_color: '#1B365D',
+          orientation: 'any',
+          icons: [
+            { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+            { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+          ]
+        };
+
+        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const manifestURL = URL.createObjectURL(manifestBlob);
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = manifestURL;
+        document.head.appendChild(link);
+
+        // Register inline Service Worker if supported over secure/localhost context
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+          const swCode = `
+            const CACHE_NAME = 'dhansetu-fx-v1';
+            self.addEventListener('install', (e) => {
+              self.skipWaiting();
+            });
+            self.addEventListener('activate', (e) => {
+              e.waitUntil(self.clients.claim());
+            });
+            self.addEventListener('fetch', (e) => {
+              if (e.request.method !== 'GET') return;
+              e.respondWith(
+                caches.open(CACHE_NAME).then((cache) =>
+                  fetch(e.request)
+                    .then((res) => {
+                      if (res && res.status === 200) cache.put(e.request, res.clone());
+                      return res;
+                    })
+                    .catch(() => cache.match(e.request))
+                )
+              );
+            });
+          `;
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          const swUrl = URL.createObjectURL(swBlob);
+          navigator.serviceWorker.register(swUrl).catch(() => {});
+        }
+      } catch (err) {
+        console.warn('PWA setup skipped in sandboxed frame:', err);
+      }
+    })();
+
+    /**
+     * =========================================================================
+     * 1B. 4-DIGIT STARTUP PIN LOCK & SETTINGS MANAGEMENT
+     * =========================================================================
+     */
+    const PIN_STORAGE_KEY = 'dhansetu_pin_config_v1';
+    let pinEntryBuffer = '';
+    let pinModalMode = 'unlock'; // 'unlock' | 'setup' | 'setup-confirm'
+    let pinSetupFirstEntry = '';
+
+    async function hashPin(pin) {
+      if (window.crypto && window.crypto.subtle) {
+        const enc = new TextEncoder().encode('dhansetu_salt_' + pin);
+        const buf = await crypto.subtle.digest('SHA-256', enc);
+        return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+      }
+      // Fallback hash if crypto.subtle is unavailable in non-HTTPS context
+      let h = 2166136261;
+      const str = 'dhansetu_salt_' + pin;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return 'fb_' + (h >>> 0).toString(16);
+    }
+
+    function getPinConfig() {
+      try {
+        const raw = localStorage.getItem(PIN_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : { enabled: false, hash: '', skippedPrompt: false };
+      } catch (e) {
+        return { enabled: false, hash: '', skippedPrompt: false };
+      }
+    }
+
+    function savePinConfig(cfg) {
+      localStorage.setItem(PIN_STORAGE_KEY, JSON.stringify(cfg));
+      updatePinSettingsUI();
+    }
+
+    function updatePinDots() {
+      const dots = document.querySelectorAll('#pin-dots .pin-dot');
+      dots.forEach((dot, idx) => {
+        if (idx < pinEntryBuffer.length) {
+          dot.classList.remove('bg-transparent');
+          dot.classList.add('bg-navy-700', 'scale-110');
+        } else {
+          dot.classList.add('bg-transparent');
+          dot.classList.remove('bg-navy-700', 'scale-110');
+        }
+      });
+    }
+
+    function showPinOverlay(mode = 'unlock') {
+      pinModalMode = mode;
+      pinEntryBuffer = '';
+      pinSetupFirstEntry = '';
+      updatePinDots();
+      document.getElementById('pin-error-msg').textContent = '';
+
+      const titleEl = document.getElementById('pin-screen-title');
+      const subEl = document.getElementById('pin-screen-subtitle');
+      const skipWrap = document.getElementById('pin-skip-wrap');
+
+      if (mode === 'setup') {
+        titleEl.textContent = 'Create 4-Digit PIN';
+        subEl.textContent = 'Set a 4-digit passcode to protect your tracker on startup';
+        skipWrap.classList.remove('hidden');
+      } else {
+        titleEl.textContent = 'DhanSetu Locked';
+        subEl.textContent = 'Enter your 4-digit PIN to unlock your ledger';
+        skipWrap.classList.add('hidden');
+      }
+
+      const screen = document.getElementById('pin-lock-screen');
+      screen.classList.remove('hidden');
+      screen.classList.add('flex');
+    }
+
+    function hidePinOverlay() {
+      const screen = document.getElementById('pin-lock-screen');
+      screen.classList.add('hidden');
+      screen.classList.remove('flex');
+      pinEntryBuffer = '';
+      updatePinDots();
+    }
+
+    function skipInitialPinSetup() {
+      const cfg = getPinConfig();
+      cfg.skippedPrompt = true;
+      savePinConfig(cfg);
+      hidePinOverlay();
+      showToast('PIN skipped. You can enable it anytime in Settings.', 'info');
+    }
+
+    function lockAppNow() {
+      const cfg = getPinConfig();
+      if (!cfg.enabled) {
+        showToast('Enable a PIN in Settings first.', 'info');
+        return;
+      }
+      showPinOverlay('unlock');
+    }
+
+    function clearPinEntry() {
+      pinEntryBuffer = '';
+      document.getElementById('pin-error-msg').textContent = '';
+      updatePinDots();
+    }
+
+    function backspacePinEntry() {
+      if (pinEntryBuffer.length > 0) {
+        pinEntryBuffer = pinEntryBuffer.slice(0, -1);
+        document.getElementById('pin-error-msg').textContent = '';
+        updatePinDots();
+      }
+    }
+
+    async function handlePinKey(digit) {
+      if (pinEntryBuffer.length >= 4) return;
+      pinEntryBuffer += String(digit);
+      document.getElementById('pin-error-msg').textContent = '';
+      updatePinDots();
+
+      if (pinEntryBuffer.length === 4) {
+        const entered = pinEntryBuffer;
+        setTimeout(async () => {
+          if (pinModalMode === 'unlock') {
+            const cfg = getPinConfig();
+            const enteredHash = await hashPin(entered);
+            if (enteredHash === cfg.hash) {
+              hidePinOverlay();
+            } else {
+              document.getElementById('pin-error-msg').textContent = 'Incorrect PIN. Please try again.';
+              pinEntryBuffer = '';
+              updatePinDots();
+            }
+          } else if (pinModalMode === 'setup') {
+            pinSetupFirstEntry = entered;
+            pinModalMode = 'setup-confirm';
+            pinEntryBuffer = '';
+            updatePinDots();
+            document.getElementById('pin-screen-title').textContent = 'Confirm 4-Digit PIN';
+            document.getElementById('pin-screen-subtitle').textContent = 'Re-enter your 4-digit PIN to confirm';
+          } else if (pinModalMode === 'setup-confirm') {
+            if (entered === pinSetupFirstEntry) {
+              const hashed = await hashPin(entered);
+              savePinConfig({ enabled: true, hash: hashed, skippedPrompt: true });
+              hidePinOverlay();
+              showToast('4-digit startup PIN enabled!');
+            } else {
+              document.getElementById('pin-error-msg').textContent = 'PINs did not match. Start over.';
+              pinModalMode = 'setup';
+              pinSetupFirstEntry = '';
+              pinEntryBuffer = '';
+              updatePinDots();
+              document.getElementById('pin-screen-title').textContent = 'Create 4-Digit PIN';
+              document.getElementById('pin-screen-subtitle').textContent = 'Set a 4-digit passcode to protect your tracker on startup';
+            }
+          }
+        }, 120);
+      }
+    }
+
+    // Physical keyboard support when PIN screen is open
+    document.addEventListener('keydown', (e) => {
+      const screen = document.getElementById('pin-lock-screen');
+      if (!screen || screen.classList.contains('hidden')) return;
+      if (/^[0-9]$/.test(e.key)) {
+        e.preventDefault();
+        handlePinKey(e.key);
+      } else if (e.key === 'Backspace') {
+        e.preventDefault();
+        backspacePinEntry();
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        clearPinEntry();
+      }
+    });
+
+    function updatePinSettingsUI() {
+      const cfg = getPinConfig();
+      const badge = document.getElementById('pin-status-badge');
+      const currentWrap = document.getElementById('pin-current-wrap');
+      const newLabel = document.getElementById('pin-new-label');
+      const saveBtn = document.getElementById('pin-save-btn');
+      const disableBtn = document.getElementById('pin-disable-btn');
+      const headerLockBtn = document.getElementById('header-lock-btn');
+
+      if (!badge) return;
+
+      if (cfg.enabled) {
+        badge.textContent = 'Active';
+        badge.className = 'px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
+        currentWrap.classList.remove('hidden');
+        newLabel.textContent = 'Change PIN';
+        saveBtn.textContent = 'Update PIN';
+        disableBtn.classList.remove('hidden');
+        if (headerLockBtn) {
+          headerLockBtn.classList.remove('hidden');
+          headerLockBtn.classList.add('flex');
+        }
+      } else {
+        badge.textContent = 'Disabled';
+        badge.className = 'px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 text-slate-600';
+        currentWrap.classList.add('hidden');
+        newLabel.textContent = 'New 4-Digit PIN';
+        saveBtn.textContent = 'Enable PIN';
+        disableBtn.classList.add('hidden');
+        if (headerLockBtn) {
+          headerLockBtn.classList.add('hidden');
+          headerLockBtn.classList.remove('flex');
+        }
+      }
+    }
+
+    document.getElementById('pin-settings-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const cfg = getPinConfig();
+      const currentVal = document.getElementById('pin-current-input').value.trim();
+      const newVal = document.getElementById('pin-new-input').value.trim();
+      const confirmVal = document.getElementById('pin-confirm-input').value.trim();
+
+      if (cfg.enabled) {
+        if (!/^\d{4}$/.test(currentVal)) {
+          showToast('Enter your current 4-digit PIN.', 'error');
+          return;
+        }
+        const currentHash = await hashPin(currentVal);
+        if (currentHash !== cfg.hash) {
+          showToast('Current PIN is incorrect.', 'error');
+          return;
+        }
+      }
+
+      if (!/^\d{4}$/.test(newVal)) {
+        showToast('New PIN must be exactly 4 digits (0–9).', 'error');
+        return;
+      }
+      if (newVal !== confirmVal) {
+        showToast('New PIN and confirmation do not match.', 'error');
+        return;
+      }
+
+      const newHash = await hashPin(newVal);
+      savePinConfig({ enabled: true, hash: newHash, skippedPrompt: true });
+      document.getElementById('pin-settings-form').reset();
+      showToast(cfg.enabled ? 'PIN updated successfully.' : '4-digit startup PIN enabled.');
+    });
+
+    async function disableAppPin() {
+      const cfg = getPinConfig();
+      if (!cfg.enabled) return;
+      const currentVal = document.getElementById('pin-current-input').value.trim();
+      if (!/^\d{4}$/.test(currentVal)) {
+        showToast('Enter your Current PIN first to disable the lock.', 'error');
+        document.getElementById('pin-current-input').focus();
+        return;
+      }
+      const currentHash = await hashPin(currentVal);
+      if (currentHash !== cfg.hash) {
+        showToast('Current PIN is incorrect.', 'error');
+        return;
+      }
+      savePinConfig({ enabled: false, hash: '', skippedPrompt: true });
+      document.getElementById('pin-settings-form').reset();
+      showToast('Startup PIN disabled.', 'info');
+    }
+
+    function initStartupPinGate() {
+      const cfg = getPinConfig();
+      updatePinSettingsUI();
+      if (cfg.enabled && cfg.hash) {
+        showPinOverlay('unlock');
+      } else if (!cfg.skippedPrompt) {
+        showPinOverlay('setup');
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 2. APPLICATION STATE, DEFAULTS & LOCALSTORAGE PERSISTENCE
+     * =========================================================================
+     */
+    const STORAGE_KEY = 'dhansetu_aud_npr_state_v1';
+
+    const DEFAULT_INCOME_CATEGORIES = [
+      'Salary / Wages (AUD)',
+      'Remittance / FX Transfer',
+      'Freelance / Consulting',
+      'Loan Repayment Received (From Borrower)',
+      'Interest / Dividends',
+      'Other Income'
+    ];
+
+    const DEFAULT_EXPENSE_CATEGORIES = [
+      'Rent & Housing',
+      'Groceries & Dining',
+      'Utilities & Internet',
+      'Transport & Fuel',
+      'Loan & EMI Repayment',
+      'Loan Given (Money Lent Out)',
+      'Healthcare & Insurance',
+      'Shopping & Lifestyle',
+      'Family Support',
+      'Other Expense'
+    ];
+
+    const DEFAULT_ACCOUNTS = [
+      'AUD Bank Account (CommBank/ANZ)',
+      'Wise / Remitly Transfer',
+      'NPR Bank Account (Nabil/NIC)',
+      'eSewa / Khalti / ConnectIPS',
+      'NPR Cash'
+    ];
+
+    function getTodayISO() {
+      const d = new Date();
+      const offset = d.getTimezoneOffset();
+      const local = new Date(d.getTime() - offset * 60000);
+      return local.toISOString().slice(0, 10);
+    }
+
+    function getRecentDateISO(daysAgo) {
+      const d = new Date();
+      d.setDate(d.getDate() - daysAgo);
+      const offset = d.getTimezoneOffset();
+      const local = new Date(d.getTime() - offset * 60000);
+      return local.toISOString().slice(0, 10);
+    }
+
+    function buildSampleData() {
+      return {
+        baselineRate: 95.00,
+        incomeCategories: [...DEFAULT_INCOME_CATEGORIES],
+        expenseCategories: [...DEFAULT_EXPENSE_CATEGORIES],
+        accounts: [...DEFAULT_ACCOUNTS],
+        transactions: [
+          {
+            id: 'tx_sample_1',
+            date: getRecentDateISO(18),
+            type: 'Income',
+            category: 'Salary / Wages (AUD)',
+            description: 'Sydney Tech Payroll Remittance',
+            audAmount: 2400,
+            actualRate: 96.40,
+            directNprAmount: 0,
+            account: 'Wise / Remitly Transfer',
+            status: 'Cleared',
+            notes: 'Favorable FX rate (+1.40 above floor)',
+            isSample: true
+          },
+          {
+            id: 'tx_sample_2',
+            date: getRecentDateISO(12),
+            type: 'Expense',
+            category: 'Loan & EMI Repayment',
+            description: 'Nabil Home Loan',
+            audAmount: 0,
+            actualRate: 95.00,
+            directNprAmount: 45000,
+            account: 'NPR Bank Account (Nabil/NIC)',
+            status: 'Cleared',
+            notes: 'Monthly home loan installment auto-synced',
+            isSample: true
+          },
+          {
+            id: 'tx_sample_3',
+            date: getRecentDateISO(8),
+            type: 'Expense',
+            category: 'Loan Given (Money Lent Out)',
+            description: 'Aarav Sharma',
+            audAmount: 0,
+            actualRate: 95.00,
+            directNprAmount: 25000,
+            account: 'eSewa / Khalti / ConnectIPS',
+            status: 'Cleared',
+            notes: 'Short-term emergency support',
+            isSample: true
+          },
+          {
+            id: 'tx_sample_4',
+            date: getRecentDateISO(4),
+            type: 'Income',
+            category: 'Loan Repayment Received (From Borrower)',
+            description: 'Aarav Sharma',
+            audAmount: 0,
+            actualRate: 95.00,
+            directNprAmount: 15000,
+            account: 'eSewa / Khalti / ConnectIPS',
+            status: 'Cleared',
+            notes: 'First partial repayment received via ConnectIPS',
+            isSample: true
+          },
+          {
+            id: 'tx_sample_5',
+            date: getRecentDateISO(1),
+            type: 'Expense',
+            category: 'Groceries & Dining',
+            description: 'Bhat-Bhateni & Monthly Household',
+            audAmount: 120,
+            actualRate: 94.20,
+            directNprAmount: 4200,
+            account: 'AUD Bank Account (CommBank/ANZ)',
+            status: 'Cleared',
+            notes: 'International card spend + local cash topup',
+            isSample: true
+          }
+        ],
+        debtsOwed: [
+          {
+            id: 'debt_sample_1',
+            name: 'Nabil Home Loan',
+            category: 'Home Loan',
+            originalAmount: 1200000,
+            priorPaid: 320000,
+            interestRate: 10.25,
+            isSample: true
+          },
+          {
+            id: 'debt_sample_2',
+            name: 'Melbourne Study Equipment Credit',
+            category: 'Personal Loan',
+            originalAmount: 180000,
+            priorPaid: 60000,
+            interestRate: 6.5,
+            isSample: true
+          }
+        ],
+        loansLent: [
+          {
+            id: 'lent_sample_1',
+            name: 'Aarav Sharma',
+            dueDate: getRecentDateISO(-25),
+            priorLent: 10000,
+            priorRepaid: 0,
+            isSample: true
+          }
+        ]
+      };
+    }
+
+    let appState = loadState();
+    let activeTab = 'dashboard';
+    let cashflowChartInstance = null;
+    let expenseChartInstance = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          const initial = buildSampleData();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
+          return initial;
+        }
+        const parsed = JSON.parse(raw);
+        return {
+          baselineRate: Number(parsed.baselineRate) > 0 ? Number(parsed.baselineRate) : 95.00,
+          incomeCategories: Array.isArray(parsed.incomeCategories) && parsed.incomeCategories.length ? parsed.incomeCategories : [...DEFAULT_INCOME_CATEGORIES],
+          expenseCategories: Array.isArray(parsed.expenseCategories) && parsed.expenseCategories.length ? parsed.expenseCategories : [...DEFAULT_EXPENSE_CATEGORIES],
+          accounts: Array.isArray(parsed.accounts) && parsed.accounts.length ? parsed.accounts : [...DEFAULT_ACCOUNTS],
+          transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
+          debtsOwed: Array.isArray(parsed.debtsOwed) ? parsed.debtsOwed : [],
+          loansLent: Array.isArray(parsed.loansLent) ? parsed.loansLent : []
+        };
+      } catch (e) {
+        console.error('Error loading state:', e);
+        return buildSampleData();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        showToast('Storage quota warning: unable to save locally.', 'error');
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 3. CORE FINANCIAL FORMULAS & FORMATTING HELPERS
+     * =========================================================================
+     */
+    function formatNPR(val) {
+      const num = Number(val) || 0;
+      return 'NPR ' + num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function formatCompactNPR(val) {
+      const num = Number(val) || 0;
+      return num.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+    }
+
+    function formatAUD(val) {
+      const num = Number(val) || 0;
+      return 'AUD ' + num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function escapeHTML(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    /**
+     * Computes Actual NPR Value and FX Gain/Loss vs. Baseline for any transaction.
+     * Actual NPR Value = (AUD_Amount * Actual_Rate) + Direct_NPR_Amount
+     * FX Gain / Loss = AUD_Amount * (Actual_Rate - Baseline_Rate) * (Type === 'Expense' ? -1 : 1)
+     */
+    function computeTxMetrics(tx) {
+      const aud = Math.max(0, Number(tx.audAmount) || 0);
+      const directNpr = Math.max(0, Number(tx.directNprAmount) || 0);
+      const rate = (tx.actualRate !== '' && tx.actualRate !== null && tx.actualRate !== undefined && Number(tx.actualRate) > 0)
+        ? Number(tx.actualRate)
+        : appState.baselineRate;
+
+      const actualNprValue = (aud * rate) + directNpr;
+      let fxGainLoss = null;
+
+      if (aud > 0) {
+        const direction = tx.type === 'Expense' ? -1 : 1;
+        fxGainLoss = aud * (rate - appState.baselineRate) * direction;
+      }
+
+      return {
+        aud,
+        rate,
+        directNpr,
+        actualNprValue,
+        fxGainLoss
+      };
+    }
+
+    /**
+     * =========================================================================
+     * 4. UI UTILITIES: TOASTS, CUSTOM CONFIRM MODAL, NAVIGATION
+     * =========================================================================
+     */
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-navy-700 text-white border-navy-600',
+        error: 'bg-rose-600 text-white border-rose-500',
+        info: 'bg-tealx-600 text-white border-tealx-500'
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-medium flex items-center justify-between gap-3 transition-all duration-300 transform translate-y-0 opacity-100 ${colors[type] || colors.success}`;
+      toast.innerHTML = `<span>${escapeHTML(message)}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.classList.add('opacity-0', '-translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    let pendingConfirmCallback = null;
+    function openConfirmModal({ title, message, confirmLabel = 'Confirm', confirmTone = 'danger', onConfirm }) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      const okBtn = document.getElementById('confirm-ok-btn');
+      okBtn.textContent = confirmLabel;
+      okBtn.className = confirmTone === 'amber'
+        ? 'px-4 py-2 rounded-xl text-sm font-semibold text-white bg-amber-600 hover:bg-amber-700 shadow-sm transition'
+        : 'px-4 py-2 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 shadow-sm transition';
+
+      pendingConfirmCallback = onConfirm;
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      pendingConfirmCallback = null;
+    }
+
+    document.getElementById('confirm-cancel-btn').addEventListener('click', closeConfirmModal);
+    document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+      if (typeof pendingConfirmCallback === 'function') pendingConfirmCallback();
+      closeConfirmModal();
+    });
+
+    function switchTab(tabName) {
+      activeTab = tabName;
+      document.querySelectorAll('.tab-panel').forEach((el) => el.classList.add('hidden'));
+      const target = document.getElementById(`tab-${tabName}`);
+      if (target) target.classList.remove('hidden');
+
+      // Desktop nav states
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        const isCurrent = btn.dataset.tab === tabName;
+        btn.className = isCurrent
+          ? 'nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold bg-tealx-600 text-white shadow-xs transition flex items-center gap-2'
+          : 'nav-btn px-3.5 py-2 rounded-lg text-sm font-medium text-navy-100 hover:text-white hover:bg-navy-700/60 transition flex items-center gap-2';
+      });
+
+      // Mobile bottom nav states
+      document.querySelectorAll('.mob-nav-btn').forEach((btn) => {
+        const isCurrent = btn.dataset.tab === tabName;
+        btn.className = isCurrent
+          ? 'mob-nav-btn flex flex-col items-center justify-center gap-1 py-1 text-[11px] font-bold text-navy-700'
+          : 'mob-nav-btn flex flex-col items-center justify-center gap-1 py-1 text-[11px] font-medium text-slate-500 hover:text-navy-700';
+      });
+
+      refreshAllViews();
+    }
+
+    /**
+     * =========================================================================
+     * 5. SAMPLE DATA & BACKUP HANDLERS
+     * =========================================================================
+     */
+    function updateSampleBanner() {
+      const hasSamples =
+        appState.transactions.some((t) => t.isSample) ||
+        appState.debtsOwed.some((d) => d.isSample) ||
+        appState.loansLent.some((l) => l.isSample);
+      const banner = document.getElementById('sample-banner');
+      if (hasSamples) {
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    function promptClearSampleData() {
+      openConfirmModal({
+        title: 'Clear Demo Sample Data?',
+        message: 'This will remove all pre-loaded sample transactions, sample debts, and sample borrowers while keeping any real entries you have added.',
+        confirmLabel: 'Clear Sample Data',
+        confirmTone: 'amber',
+        onConfirm: () => {
+          appState.transactions = appState.transactions.filter((t) => !t.isSample);
+          appState.debtsOwed = appState.debtsOwed.filter((d) => !d.isSample);
+          appState.loansLent = appState.loansLent.filter((l) => !l.isSample);
+          saveState();
+          refreshAllViews();
+          showToast('Sample data cleared. Ready for your live records!');
+        }
+      });
+    }
+
+    function promptFactoryReset() {
+      openConfirmModal({
+        title: 'Reset Everything to Factory Defaults?',
+        message: 'All transactions, debts, borrowers, and custom categories will be permanently erased from this browser.',
+        confirmLabel: 'Erase All Data',
+        confirmTone: 'danger',
+        onConfirm: () => {
+          localStorage.removeItem(STORAGE_KEY);
+          appState = buildSampleData();
+          saveState();
+          refreshAllViews();
+          showToast('App reset to default state.', 'info');
+        }
+      });
+    }
+
+    function exportJSON() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        app: 'DhanSetu AUD-NPR Tracker',
+        data: appState
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `DhanSetu_Backup_${getTodayISO()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('JSON backup downloaded.');
+    }
+
+    function exportCSV() {
+      const headers = [
+        'Date',
+        'Type',
+        'Category',
+        'Description',
+        'AUD_Amount',
+        'Actual_Rate_NPR',
+        'Direct_NPR_Amount',
+        'Actual_NPR_Value',
+        'FX_Gain_Loss_NPR',
+        'Account',
+        'Status',
+        'Notes'
+      ];
+      const rows = appState.transactions.map((tx) => {
+        const m = computeTxMetrics(tx);
+        return [
+          tx.date,
+          tx.type,
+          tx.category,
+          tx.description,
+          m.aud.toFixed(2),
+          m.aud > 0 ? m.rate.toFixed(2) : '',
+          m.directNpr.toFixed(2),
+          m.actualNprValue.toFixed(2),
+          m.fxGainLoss !== null ? m.fxGainLoss.toFixed(2) : '',
+          tx.account,
+          tx.status,
+          tx.notes || ''
+        ].map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(',');
+      });
+
+      const csvContent = [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `DhanSetu_Ledger_${getTodayISO()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Transaction ledger exported to CSV.');
+    }
+
+    function buildTxFingerprint(tx) {
+      return [
+        (tx.date || '').trim(),
+        (tx.type || '').trim().toLowerCase(),
+        (tx.category || '').trim().toLowerCase(),
+        (tx.description || '').trim().toLowerCase(),
+        (Number(tx.audAmount) || 0).toFixed(2),
+        (Number(tx.actualRate) || 0).toFixed(2),
+        (Number(tx.directNprAmount) || 0).toFixed(2)
+      ].join('|');
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const imported = parsed.data ? parsed.data : parsed;
+          if (!Array.isArray(imported.transactions)) {
+            throw new Error('Invalid backup format.');
+          }
+
+          // 1. Merge Categories & Accounts without duplicates
+          const mergeStrings = (existing, incoming) => {
+            if (!Array.isArray(incoming)) return existing;
+            const seen = new Set(existing.map((s) => s.trim().toLowerCase()));
+            const merged = [...existing];
+            incoming.forEach((item) => {
+              const clean = String(item || '').trim();
+              if (clean && !seen.has(clean.toLowerCase())) {
+                seen.add(clean.toLowerCase());
+                merged.push(clean);
+              }
+            });
+            return merged;
+          };
+
+          appState.incomeCategories = mergeStrings(appState.incomeCategories, imported.incomeCategories);
+          appState.expenseCategories = mergeStrings(appState.expenseCategories, imported.expenseCategories);
+          appState.accounts = mergeStrings(appState.accounts, imported.accounts);
+
+          // 2. Smart-Merge Transactions (Keep existing + add only non-duplicates)
+          const existingIds = new Set(appState.transactions.map((t) => t.id));
+          const existingFingerprints = new Set(appState.transactions.map(buildTxFingerprint));
+
+          let addedTxCount = 0;
+          let skippedTxCount = 0;
+
+          imported.transactions.forEach((tx) => {
+            if (!tx || typeof tx !== 'object') return;
+            const fp = buildTxFingerprint(tx);
+            if ((tx.id && existingIds.has(tx.id)) || existingFingerprints.has(fp)) {
+              skippedTxCount += 1;
+              return;
+            }
+            const cleanTx = {
+              ...tx,
+              id: tx.id || ('tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+              isSample: false
+            };
+            appState.transactions.push(cleanTx);
+            existingIds.add(cleanTx.id);
+            existingFingerprints.add(fp);
+            addedTxCount += 1;
+          });
+
+          // 3. Smart-Merge Debts Owed (by name)
+          if (Array.isArray(imported.debtsOwed)) {
+            const debtNames = new Set(appState.debtsOwed.map((d) => d.name.trim().toLowerCase()));
+            imported.debtsOwed.forEach((d) => {
+              if (d && d.name && !debtNames.has(d.name.trim().toLowerCase())) {
+                appState.debtsOwed.push({ ...d, isSample: false });
+                debtNames.add(d.name.trim().toLowerCase());
+              }
+            });
+          }
+
+          // 4. Smart-Merge Money Lent (by borrower name)
+          if (Array.isArray(imported.loansLent)) {
+            const lentNames = new Set(appState.loansLent.map((l) => l.name.trim().toLowerCase()));
+            imported.loansLent.forEach((l) => {
+              if (l && l.name && !lentNames.has(l.name.trim().toLowerCase())) {
+                appState.loansLent.push({ ...l, isSample: false });
+                lentNames.add(l.name.trim().toLowerCase());
+              }
+            });
+          }
+
+          saveState();
+          resetLedgerFilters();
+          refreshAllViews();
+          showToast(`Merged ${addedTxCount} new entr${addedTxCount === 1 ? 'y' : 'ies'} (${skippedTxCount} duplicate${skippedTxCount === 1 ? '' : 's'} skipped).`);
+        } catch (err) {
+          showToast('Failed to import JSON: invalid file structure.', 'error');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // Secondary Full Overwrite Restore (replaces entire state after confirmation)
+    function overwriteRestoreJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const imported = parsed.data ? parsed.data : parsed;
+          if (!Array.isArray(imported.transactions)) {
+            throw new Error('Invalid backup format.');
+          }
+          openConfirmModal({
+            title: 'Overwrite Entire Ledger?',
+            message: `This will replace all current records on this browser with the ${imported.transactions.length} transactions in "${file.name}".`,
+            confirmLabel: 'Overwrite & Restore',
+            confirmTone: 'danger',
+            onConfirm: () => {
+              appState = {
+                baselineRate: Number(imported.baselineRate) > 0 ? Number(imported.baselineRate) : 95.00,
+                incomeCategories: Array.isArray(imported.incomeCategories) && imported.incomeCategories.length ? imported.incomeCategories : [...DEFAULT_INCOME_CATEGORIES],
+                expenseCategories: Array.isArray(imported.expenseCategories) && imported.expenseCategories.length ? imported.expenseCategories : [...DEFAULT_EXPENSE_CATEGORIES],
+                accounts: Array.isArray(imported.accounts) && imported.accounts.length ? imported.accounts : [...DEFAULT_ACCOUNTS],
+                transactions: imported.transactions,
+                debtsOwed: Array.isArray(imported.debtsOwed) ? imported.debtsOwed : [],
+                loansLent: Array.isArray(imported.loansLent) ? imported.loansLent : []
+              };
+              saveState();
+              resetLedgerFilters();
+              refreshAllViews();
+              showToast(`Restored ${appState.transactions.length} transactions (full overwrite).`);
+            }
+          });
+        } catch (err) {
+          showToast('Failed to restore JSON: invalid file structure.', 'error');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    /**
+     * =========================================================================
+     * 6. SETTINGS: BASELINE RATE & CUSTOM LISTS
+     * =========================================================================
+     */
+    function saveBaselineRate() {
+      const input = document.getElementById('settings-baseline-input');
+      const val = parseFloat(input.value);
+      if (isNaN(val) || val <= 0) {
+        showToast('Please enter a valid positive exchange rate.', 'error');
+        return;
+      }
+      appState.baselineRate = Number(val.toFixed(2));
+      saveState();
+      refreshAllViews();
+      showToast(`Baseline Floor Rate updated to 1 AUD = ${appState.baselineRate.toFixed(2)} NPR.`);
+    }
+
+    function addListItem(listKey, inputId) {
+      const input = document.getElementById(inputId);
+      const val = input.value.trim();
+      if (!val) return;
+      if (appState[listKey].some((item) => item.toLowerCase() === val.toLowerCase())) {
+        showToast('Item already exists in this list.', 'error');
+        return;
+      }
+      appState[listKey].push(val);
+      input.value = '';
+      saveState();
+      refreshAllViews();
+      showToast(`Added "${val}".`);
+    }
+
+    function editListItem(listKey, index) {
+      const current = appState[listKey][index];
+      const li = document.getElementById(`item-${listKey}-${index}`);
+      if (!li) return;
+      li.innerHTML = `
+        <div class="flex items-center gap-1.5 w-full">
+          <input type="text" id="edit-input-${listKey}-${index}" value="${escapeHTML(current)}" class="flex-1 rounded-lg border border-navy-600 px-2.5 py-1 text-xs sm:text-sm focus:outline-none" />
+          <button type="button" onclick="commitEditListItem('${listKey}', ${index})" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-semibold">Save</button>
+          <button type="button" onclick="renderSettings()" class="px-2 py-1 rounded-lg bg-slate-200 text-slate-700 text-xs">Cancel</button>
+        </div>
+      `;
+      const editField = document.getElementById(`edit-input-${listKey}-${index}`);
+      editField.focus();
+      editField.select();
+    }
+
+    function commitEditListItem(listKey, index) {
+      const editField = document.getElementById(`edit-input-${listKey}-${index}`);
+      const nextVal = editField.value.trim();
+      if (!nextVal) return;
+      const oldVal = appState[listKey][index];
+      appState[listKey][index] = nextVal;
+
+      // Update existing transactions referencing old category/account name for seamless consistency
+      if (listKey === 'accounts') {
+        appState.transactions.forEach((t) => {
+          if (t.account === oldVal) t.account = nextVal;
+        });
+      } else {
+        appState.transactions.forEach((t) => {
+          if (t.category === oldVal) t.category = nextVal;
+        });
+      }
+
+      saveState();
+      refreshAllViews();
+      showToast(`Updated "${nextVal}".`);
+    }
+
+    function deleteListItem(listKey, index) {
+      if (appState[listKey].length <= 1) {
+        showToast('At least one item must remain in this list.', 'error');
+        return;
+      }
+      const targetName = appState[listKey][index];
+      openConfirmModal({
+        title: 'Remove Item?',
+        message: `Remove "${targetName}" from your list? Historical transactions will remain untouched.`,
+        confirmLabel: 'Remove',
+        onConfirm: () => {
+          appState[listKey].splice(index, 1);
+          saveState();
+          refreshAllViews();
+          showToast(`Removed "${targetName}".`, 'info');
+        }
+      });
+    }
+
+    function renderSettings() {
+      updatePinSettingsUI();
+      document.getElementById('settings-baseline-input').value = appState.baselineRate.toFixed(2);
+      ['incomeCategories', 'expenseCategories', 'accounts'].forEach((listKey) => {
+        const ul = document.getElementById(`list-${listKey}`);
+        ul.innerHTML = appState[listKey]
+          .map(
+            (item, idx) => `
+            <li id="item-${listKey}-${idx}" class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/80 text-xs sm:text-sm">
+              <span class="font-medium text-slate-800 truncate">${escapeHTML(item)}</span>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" onclick="editListItem('${listKey}', ${idx})" title="Edit" class="p-1.5 rounded-lg text-slate-500 hover:text-navy-700 hover:bg-slate-200/70 transition">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487z"/></svg>
+                </button>
+                <button type="button" onclick="deleteListItem('${listKey}', ${idx})" title="Delete" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
+                </button>
+              </div>
+            </li>
+          `
+          )
+          .join('');
+      });
+    }
+
+    /**
+     * =========================================================================
+     * 7. TRANSACTION LEDGER & QUICK-ADD MODAL
+     * =========================================================================
+     */
+    function populateSelectOptions(selectEl, items, selectedVal = '') {
+      selectEl.innerHTML = items
+        .map((item) => `<option value="${escapeHTML(item)}" ${item === selectedVal ? 'selected' : ''}>${escapeHTML(item)}</option>`)
+        .join('');
+    }
+
+    function updateEntityAutocomplete() {
+      const names = new Set();
+      appState.debtsOwed.forEach((d) => names.add(d.name));
+      appState.loansLent.forEach((l) => names.add(l.name));
+      const dl = document.getElementById('entity-suggestions');
+      dl.innerHTML = Array.from(names)
+        .map((n) => `<option value="${escapeHTML(n)}"></option>`)
+        .join('');
+    }
+
+    // Modal Form Logic
+    function setModalTxType(type, selectedCategory = '') {
+      document.getElementById('m-tx-type').value = type;
+      const incBtn = document.getElementById('m-type-income');
+      const expBtn = document.getElementById('m-type-expense');
+
+      if (type === 'Income') {
+        incBtn.className = 'py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-2xs transition';
+        expBtn.className = 'py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+        populateSelectOptions(document.getElementById('m-tx-category'), appState.incomeCategories, selectedCategory);
+      } else {
+        expBtn.className = 'py-1.5 rounded-lg text-xs font-bold bg-rose-600 text-white shadow-2xs transition';
+        incBtn.className = 'py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+        populateSelectOptions(document.getElementById('m-tx-category'), appState.expenseCategories, selectedCategory);
+      }
+      updateModalPreview();
+    }
+
+    function updateModalPreview() {
+      const type = document.getElementById('m-tx-type').value;
+      const aud = parseFloat(document.getElementById('m-tx-aud').value) || 0;
+      const rateRaw = document.getElementById('m-tx-rate').value;
+      const directNpr = parseFloat(document.getElementById('m-tx-npr').value) || 0;
+
+      const metrics = computeTxMetrics({
+        type,
+        audAmount: aud,
+        actualRate: rateRaw,
+        directNprAmount: directNpr
+      });
+
+      document.getElementById('m-preview-npr').textContent = formatNPR(metrics.actualNprValue);
+      const fxEl = document.getElementById('m-preview-fx');
+
+      if (metrics.fxGainLoss === null) {
+        fxEl.textContent = '—';
+        fxEl.className = 'px-2.5 py-0.5 rounded-lg font-bold tabular-nums bg-slate-200/70 text-slate-600';
+      } else if (metrics.fxGainLoss >= 0) {
+        fxEl.textContent = `+${formatNPR(metrics.fxGainLoss)}`;
+        fxEl.className = 'px-2.5 py-0.5 rounded-lg font-bold tabular-nums bg-emerald-100 text-emerald-700';
+      } else {
+        fxEl.textContent = `-${formatNPR(Math.abs(metrics.fxGainLoss))}`;
+        fxEl.className = 'px-2.5 py-0.5 rounded-lg font-bold tabular-nums bg-rose-100 text-rose-700';
+      }
+    }
+
+    function openTxModal(txId = null) {
+      updateEntityAutocomplete();
+      document.getElementById('m-baseline-hint').textContent = appState.baselineRate.toFixed(2);
+      document.getElementById('m-tx-rate').placeholder = appState.baselineRate.toFixed(2);
+
+      if (txId) {
+        const tx = appState.transactions.find((t) => t.id === txId);
+        if (!tx) return;
+        document.getElementById('tx-modal-title').textContent = 'Edit Transaction';
+        document.getElementById('m-tx-submit-btn').textContent = 'Update Transaction';
+        document.getElementById('m-tx-id').value = tx.id;
+        document.getElementById('m-tx-date').value = tx.date;
+        setModalTxType(tx.type, tx.category);
+        document.getElementById('m-tx-desc').value = tx.description;
+        populateSelectOptions(document.getElementById('m-tx-account'), appState.accounts, tx.account);
+        document.getElementById('m-tx-aud').value = tx.audAmount > 0 ? tx.audAmount : '';
+        document.getElementById('m-tx-rate').value = tx.audAmount > 0 && tx.actualRate ? tx.actualRate : '';
+        document.getElementById('m-tx-npr').value = tx.directNprAmount > 0 ? tx.directNprAmount : '';
+        document.getElementById('m-tx-status').value = tx.status || 'Cleared';
+        document.getElementById('m-tx-notes').value = tx.notes || '';
+      } else {
+        document.getElementById('tx-modal-title').textContent = 'Log Transaction';
+        document.getElementById('m-tx-submit-btn').textContent = 'Save Transaction';
+        document.getElementById('m-tx-id').value = '';
+        document.getElementById('m-tx-date').value = getTodayISO();
+        setModalTxType('Expense');
+        document.getElementById('m-tx-desc').value = '';
+        populateSelectOptions(document.getElementById('m-tx-account'), appState.accounts);
+        document.getElementById('m-tx-aud').value = '';
+        document.getElementById('m-tx-rate').value = '';
+        document.getElementById('m-tx-npr').value = '';
+        document.getElementById('m-tx-status').value = 'Cleared';
+        document.getElementById('m-tx-notes').value = '';
+      }
+
+      updateModalPreview();
+      const modal = document.getElementById('tx-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeTxModal() {
+      const modal = document.getElementById('tx-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('modal-tx-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('m-tx-id').value;
+      const aud = Math.max(0, parseFloat(document.getElementById('m-tx-aud').value) || 0);
+      const directNpr = Math.max(0, parseFloat(document.getElementById('m-tx-npr').value) || 0);
+
+      if (aud === 0 && directNpr === 0) {
+        showToast('Enter an AUD Amount or a Direct NPR Amount.', 'error');
+        return;
+      }
+
+      const rateInput = parseFloat(document.getElementById('m-tx-rate').value);
+      const lockedRate = aud > 0
+        ? (!isNaN(rateInput) && rateInput > 0 ? rateInput : appState.baselineRate)
+        : appState.baselineRate;
+
+      const record = {
+        id: id || 'tx_' + Date.now(),
+        date: document.getElementById('m-tx-date').value || getTodayISO(),
+        type: document.getElementById('m-tx-type').value,
+        category: document.getElementById('m-tx-category').value,
+        description: document.getElementById('m-tx-desc').value.trim(),
+        audAmount: aud,
+        actualRate: Number(lockedRate.toFixed(4)),
+        directNprAmount: directNpr,
+        account: document.getElementById('m-tx-account').value,
+        status: document.getElementById('m-tx-status').value,
+        notes: document.getElementById('m-tx-notes').value.trim(),
+        isSample: false
+      };
+
+      if (id) {
+        const idx = appState.transactions.findIndex((t) => t.id === id);
+        if (idx !== -1) appState.transactions[idx] = record;
+        showToast('Transaction updated.');
+      } else {
+        appState.transactions.unshift(record);
+        showToast('Transaction recorded & synced.');
+      }
+
+      saveState();
+      closeTxModal();
+      refreshAllViews();
+    });
+
+    // Inline Quick-Add Form Logic
+    function syncInlineCategories() {
+      const type = document.getElementById('i-tx-type').value;
+      const cats = type === 'Income' ? appState.incomeCategories : appState.expenseCategories;
+      populateSelectOptions(document.getElementById('i-tx-category'), cats);
+      updateInlinePreview();
+    }
+
+    function updateInlinePreview() {
+      const type = document.getElementById('i-tx-type').value;
+      const aud = parseFloat(document.getElementById('i-tx-aud').value) || 0;
+      const rate = document.getElementById('i-tx-rate').value;
+      const npr = parseFloat(document.getElementById('i-tx-npr').value) || 0;
+      const m = computeTxMetrics({ type, audAmount: aud, actualRate: rate, directNprAmount: npr });
+
+      document.getElementById('inline-preview-npr').textContent = formatNPR(m.actualNprValue);
+      const fxEl = document.getElementById('inline-preview-fx');
+      if (m.fxGainLoss === null) {
+        fxEl.textContent = '—';
+        fxEl.className = 'tabular-nums text-slate-500';
+      } else if (m.fxGainLoss >= 0) {
+        fxEl.textContent = `+${formatNPR(m.fxGainLoss)}`;
+        fxEl.className = 'tabular-nums text-emerald-600';
+      } else {
+        fxEl.textContent = `-${formatNPR(Math.abs(m.fxGainLoss))}`;
+        fxEl.className = 'tabular-nums text-rose-600';
+      }
+    }
+
+    document.getElementById('inline-tx-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const aud = Math.max(0, parseFloat(document.getElementById('i-tx-aud').value) || 0);
+      const directNpr = Math.max(0, parseFloat(document.getElementById('i-tx-npr').value) || 0);
+      if (aud === 0 && directNpr === 0) {
+        showToast('Enter an AUD Amount or Direct NPR Amount.', 'error');
+        return;
+      }
+      const rateInput = parseFloat(document.getElementById('i-tx-rate').value);
+      const lockedRate = aud > 0
+        ? (!isNaN(rateInput) && rateInput > 0 ? rateInput : appState.baselineRate)
+        : appState.baselineRate;
+
+      appState.transactions.unshift({
+        id: 'tx_' + Date.now(),
+        date: document.getElementById('i-tx-date').value || getTodayISO(),
+        type: document.getElementById('i-tx-type').value,
+        category: document.getElementById('i-tx-category').value,
+        description: document.getElementById('i-tx-desc').value.trim(),
+        audAmount: aud,
+        actualRate: Number(lockedRate.toFixed(4)),
+        directNprAmount: directNpr,
+        account: document.getElementById('i-tx-account').value,
+        status: document.getElementById('i-tx-status').value,
+        notes: document.getElementById('i-tx-notes').value.trim(),
+        isSample: false
+      });
+
+      document.getElementById('i-tx-desc').value = '';
+      document.getElementById('i-tx-aud').value = '';
+      document.getElementById('i-tx-rate').value = '';
+      document.getElementById('i-tx-npr').value = '';
+      document.getElementById('i-tx-notes').value = '';
+      updateInlinePreview();
+
+      saveState();
+      refreshAllViews();
+      showToast('Transaction added.');
+    });
+
+    function deleteTransaction(txId) {
+      openConfirmModal({
+        title: 'Delete Transaction?',
+        message: 'Are you sure you want to delete this entry? Linked loan totals will automatically recalculate.',
+        confirmLabel: 'Delete',
+        onConfirm: () => {
+          appState.transactions = appState.transactions.filter((t) => t.id !== txId);
+          saveState();
+          refreshAllViews();
+          showToast('Transaction deleted.', 'info');
+        }
+      });
+    }
+
+    function resetLedgerFilters() {
+      document.getElementById('filter-search').value = '';
+      document.getElementById('filter-month').value = 'ALL';
+      document.getElementById('filter-type').value = 'ALL';
+      document.getElementById('filter-category').value = 'ALL';
+      renderLedger();
+    }
+
+    function populateMonthFilters() {
+      const months = new Set();
+      appState.transactions.forEach((t) => {
+        if (t.date && t.date.length >= 7) months.add(t.date.slice(0, 7));
+      });
+      const sortedMonths = Array.from(months).sort().reverse();
+
+      const ledgerMonthSel = document.getElementById('filter-month');
+      const prevLedgerMonth = ledgerMonthSel.value;
+      ledgerMonthSel.innerHTML = `<option value="ALL">All Months</option>` +
+        sortedMonths.map((m) => `<option value="${m}">${m}</option>`).join('');
+      if (sortedMonths.includes(prevLedgerMonth)) ledgerMonthSel.value = prevLedgerMonth;
+
+      const dashMonthSel = document.getElementById('dash-month-filter');
+      const prevDashMonth = dashMonthSel.value;
+      dashMonthSel.innerHTML = `<option value="ALL">All Time</option>` +
+        sortedMonths.map((m) => `<option value="${m}">${m}</option>`).join('');
+      if (sortedMonths.includes(prevDashMonth)) dashMonthSel.value = prevDashMonth;
+
+      // Filter category dropdown
+      const catSel = document.getElementById('filter-category');
+      const prevCat = catSel.value;
+      const allCats = Array.from(new Set([...appState.incomeCategories, ...appState.expenseCategories]));
+      catSel.innerHTML = `<option value="ALL">All Categories</option>` +
+        allCats.map((c) => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join('');
+      if (allCats.includes(prevCat)) catSel.value = prevCat;
+    }
+
+    function renderLedger() {
+      // Initialize inline form dropdowns if empty
+      const inlineDate = document.getElementById('i-tx-date');
+      if (!inlineDate.value) inlineDate.value = getTodayISO();
+      document.getElementById('i-tx-rate').placeholder = appState.baselineRate.toFixed(2);
+      if (!document.getElementById('i-tx-category').options.length) syncInlineCategories();
+      populateSelectOptions(document.getElementById('i-tx-account'), appState.accounts, document.getElementById('i-tx-account').value);
+
+      const search = document.getElementById('filter-search').value.trim().toLowerCase();
+      const month = document.getElementById('filter-month').value;
+      const type = document.getElementById('filter-type').value;
+      const category = document.getElementById('filter-category').value;
+
+      const sorted = [...appState.transactions].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      const filtered = sorted.filter((tx) => {
+        if (month !== 'ALL' && (!tx.date || !tx.date.startsWith(month))) return false;
+        if (type !== 'ALL' && tx.type !== type) return false;
+        if (category !== 'ALL' && tx.category !== category) return false;
+        if (search) {
+          const hay = `${tx.description} ${tx.category} ${tx.account} ${tx.notes || ''} ${tx.status}`.toLowerCase();
+          if (!hay.includes(search)) return false;
+        }
+        return true;
+      });
+
+      let sumIn = 0;
+      let sumOut = 0;
+      let sumFx = 0;
+
+      filtered.forEach((tx) => {
+        const m = computeTxMetrics(tx);
+        if (tx.type === 'Income') sumIn += m.actualNprValue;
+        else sumOut += m.actualNprValue;
+        if (m.fxGainLoss !== null) sumFx += m.fxGainLoss;
+      });
+
+      document.getElementById('ledger-count').textContent = filtered.length;
+      document.getElementById('ledger-sum-in').textContent = formatNPR(sumIn);
+      document.getElementById('ledger-sum-out').textContent = formatNPR(sumOut);
+      const fxSumEl = document.getElementById('ledger-sum-fx');
+      fxSumEl.textContent = (sumFx >= 0 ? '+' : '-') + formatNPR(Math.abs(sumFx));
+      fxSumEl.className = sumFx >= 0 ? 'text-emerald-600' : 'text-rose-600';
+
+      const desktopTbody = document.getElementById('ledger-desktop-tbody');
+      const mobileList = document.getElementById('ledger-mobile-list');
+
+      if (!filtered.length) {
+        const emptyHtml = `
+          <div class="p-8 text-center text-slate-500">
+            <p class="font-semibold text-sm">No transactions match your current filters.</p>
+            <p class="text-xs mt-1">Click "+ Quick Add" to record an AUD or NPR entry.</p>
+          </div>
+        `;
+        desktopTbody.innerHTML = `<tr><td colspan="10">${emptyHtml}</td></tr>`;
+        mobileList.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200">${emptyHtml}</div>`;
+        return;
+      }
+
+      // Render Desktop Table Rows
+      desktopTbody.innerHTML = filtered
+        .map((tx) => {
+          const m = computeTxMetrics(tx);
+          const isInc = tx.type === 'Income';
+          const typeBadge = isInc
+            ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Income</span>`
+            : `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">Expense</span>`;
+
+          let fxCell = `<span class="text-slate-400">—</span>`;
+          if (m.fxGainLoss !== null) {
+            if (m.fxGainLoss > 0.005) {
+              fxCell = `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-700 tabular-nums">+${formatCompactNPR(m.fxGainLoss)}</span>`;
+            } else if (m.fxGainLoss < -0.005) {
+              fxCell = `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-50 text-rose-700 tabular-nums">-${formatCompactNPR(Math.abs(m.fxGainLoss))}</span>`;
+            } else {
+              fxCell = `<span class="text-slate-500 tabular-nums">0.00</span>`;
+            }
+          }
+
+          const statusDot = tx.status === 'Cleared'
+            ? 'bg-emerald-500'
+            : tx.status === 'Pending'
+              ? 'bg-amber-500'
+              : 'bg-sky-500';
+
+          return `
+            <tr class="hover:bg-slate-50/90 transition">
+              <td class="py-3 px-4 whitespace-nowrap text-xs font-medium text-slate-600 tabular-nums">${escapeHTML(tx.date)}</td>
+              <td class="py-3 px-3 whitespace-nowrap">${typeBadge}</td>
+              <td class="py-3 px-3 max-w-[230px]">
+                <div class="font-bold text-slate-900 truncate">${escapeHTML(tx.description)}</div>
+                <div class="text-[11px] text-tealx-600 font-medium truncate">${escapeHTML(tx.category)}</div>
+                ${tx.notes ? `<div class="text-[11px] text-slate-400 truncate mt-0.5">${escapeHTML(tx.notes)}</div>` : ''}
+              </td>
+              <td class="py-3 px-3 text-right whitespace-nowrap tabular-nums font-medium text-slate-700">
+                ${m.aud > 0 ? 'A$ ' + m.aud.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '<span class="text-slate-300">—</span>'}
+              </td>
+              <td class="py-3 px-3 text-right whitespace-nowrap tabular-nums text-xs text-slate-600">
+                ${m.aud > 0 ? m.rate.toFixed(2) : '<span class="text-slate-300">—</span>'}
+              </td>
+              <td class="py-3 px-3 text-right whitespace-nowrap tabular-nums text-xs text-slate-600">
+                ${m.directNpr > 0 ? formatCompactNPR(m.directNpr) : '<span class="text-slate-300">—</span>'}
+              </td>
+              <td class="py-3 px-3 text-right whitespace-nowrap tabular-nums font-extrabold ${isInc ? 'text-emerald-700' : 'text-slate-900'}">
+                ${formatNPR(m.actualNprValue)}
+              </td>
+              <td class="py-3 px-3 text-right whitespace-nowrap">${fxCell}</td>
+              <td class="py-3 px-3 whitespace-nowrap">
+                <div class="text-xs font-medium text-slate-700 truncate max-w-[150px]">${escapeHTML(tx.account)}</div>
+                <div class="flex items-center gap-1.5 text-[11px] text-slate-500 mt-0.5">
+                  <span class="w-1.5 h-1.5 rounded-full ${statusDot}"></span>
+                  <span>${escapeHTML(tx.status)}</span>
+                </div>
+              </td>
+              <td class="py-3 px-4 text-right whitespace-nowrap">
+                <div class="inline-flex items-center gap-1">
+                  <button type="button" onclick="openTxModal('${tx.id}')" title="Edit" class="p-1.5 rounded-lg text-slate-500 hover:text-navy-700 hover:bg-navy-50 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487z"/></svg>
+                  </button>
+                  <button type="button" onclick="deleteTransaction('${tx.id}')" title="Delete" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+
+      // Render Mobile Cards
+      mobileList.innerHTML = filtered
+        .map((tx) => {
+          const m = computeTxMetrics(tx);
+          const isInc = tx.type === 'Income';
+          return `
+            <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-2xs space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${isInc ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'}">${tx.type}</span>
+                    <span class="text-[11px] text-slate-500 tabular-nums">${escapeHTML(tx.date)}</span>
+                    <span class="text-[11px] text-slate-400">• ${escapeHTML(tx.status)}</span>
+                  </div>
+                  <h3 class="font-bold text-slate-900 text-sm mt-1 truncate">${escapeHTML(tx.description)}</h3>
+                  <p class="text-xs text-tealx-600 font-medium">${escapeHTML(tx.category)}</p>
+                </div>
+                <div class="text-right shrink-0">
+                  <div class="font-extrabold text-sm tabular-nums ${isInc ? 'text-emerald-600' : 'text-slate-900'}">${formatNPR(m.actualNprValue)}</div>
+                  ${m.aud > 0 ? `<div class="text-[11px] text-slate-500 tabular-nums">A$ ${m.aud.toFixed(2)} @ ${m.rate.toFixed(2)}</div>` : ''}
+                </div>
+              </div>
+
+              <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-slate-500 truncate max-w-[160px]">${escapeHTML(tx.account)}</span>
+                  ${
+                    m.fxGainLoss !== null
+                      ? `<span class="px-2 py-0.5 rounded-md font-bold tabular-nums text-[11px] ${m.fxGainLoss >= 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">FX ${m.fxGainLoss >= 0 ? '+' : '-'}${formatCompactNPR(Math.abs(m.fxGainLoss))}</span>`
+                      : ''
+                  }
+                </div>
+                <div class="flex items-center gap-1">
+                  <button type="button" onclick="openTxModal('${tx.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 text-navy-700 font-semibold">Edit</button>
+                  <button type="button" onclick="deleteTransaction('${tx.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 font-semibold">Delete</button>
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    /**
+     * =========================================================================
+     * 8. TWO-WAY LOAN TRACKER (DEBTS I OWE & MONEY LENT)
+     * =========================================================================
+     */
+    function computeDebtStats(debt) {
+      const target = debt.name.trim().toLowerCase();
+      const matchingTxs = appState.transactions.filter(
+        (tx) => tx.type === 'Expense' && tx.description.trim().toLowerCase() === target
+      );
+      const ledgerAutoPaid = matchingTxs.reduce((sum, tx) => sum + computeTxMetrics(tx).actualNprValue, 0);
+      const original = Math.max(0, Number(debt.originalAmount) || 0);
+      const priorPaid = Math.max(0, Number(debt.priorPaid) || 0);
+      const totalPaid = priorPaid + ledgerAutoPaid;
+      const remaining = Math.max(0, original - totalPaid);
+      const progressPct = original > 0 ? Math.min(100, (totalPaid / original) * 100) : 100;
+
+      return {
+        matchingTxs,
+        original,
+        priorPaid,
+        ledgerAutoPaid,
+        totalPaid,
+        remaining,
+        progressPct
+      };
+    }
+
+    document.getElementById('debt-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('debt-id').value;
+      const record = {
+        id: id || 'debt_' + Date.now(),
+        name: document.getElementById('debt-name').value.trim(),
+        category: document.getElementById('debt-category').value.trim() || 'Personal Loan',
+        originalAmount: Math.max(0, parseFloat(document.getElementById('debt-original').value) || 0),
+        priorPaid: Math.max(0, parseFloat(document.getElementById('debt-prior').value) || 0),
+        interestRate: Math.max(0, parseFloat(document.getElementById('debt-rate').value) || 0),
+        isSample: false
+      };
+
+      if (id) {
+        const idx = appState.debtsOwed.findIndex((d) => d.id === id);
+        if (idx !== -1) appState.debtsOwed[idx] = record;
+        showToast('Debt record updated.');
+      } else {
+        appState.debtsOwed.push(record);
+        showToast('Debt added and synced with ledger.');
+      }
+      resetDebtForm();
+      saveState();
+      refreshAllViews();
+    });
+
+    function editDebt(id) {
+      const d = appState.debtsOwed.find((item) => item.id === id);
+      if (!d) return;
+      document.getElementById('debt-id').value = d.id;
+      document.getElementById('debt-name').value = d.name;
+      document.getElementById('debt-category').value = d.category;
+      document.getElementById('debt-original').value = d.originalAmount;
+      document.getElementById('debt-prior').value = d.priorPaid;
+      document.getElementById('debt-rate').value = d.interestRate;
+      document.getElementById('debt-form-title').textContent = `Edit Debt: ${d.name}`;
+      document.getElementById('debt-submit-btn').textContent = 'Update';
+      document.getElementById('debt-cancel-edit-btn').classList.remove('hidden');
+      document.getElementById('debt-name').focus();
+    }
+
+    function resetDebtForm() {
+      document.getElementById('debt-id').value = '';
+      document.getElementById('debt-form').reset();
+      document.getElementById('debt-category').value = 'Personal Loan';
+      document.getElementById('debt-prior').value = '0';
+      document.getElementById('debt-rate').value = '0';
+      document.getElementById('debt-form-title').textContent = 'Add New Debt / Loan Payable';
+      document.getElementById('debt-submit-btn').textContent = 'Save Debt';
+      document.getElementById('debt-cancel-edit-btn').classList.add('hidden');
+    }
+
+    function deleteDebt(id) {
+      openConfirmModal({
+        title: 'Delete Debt Tracker?',
+        message: 'Remove this loan tracker card? Your ledger transactions will remain untouched.',
+        confirmLabel: 'Delete',
+        onConfirm: () => {
+          appState.debtsOwed = appState.debtsOwed.filter((d) => d.id !== id);
+          saveState();
+          refreshAllViews();
+          showToast('Debt tracker deleted.', 'info');
+        }
+      });
+    }
+
+    function quickLogLoanRepayment(lenderName) {
+      openTxModal();
+      setModalTxType('Expense', 'Loan & EMI Repayment');
+      document.getElementById('m-tx-desc').value = lenderName;
+    }
+
+    function renderDebts() {
+      const container = document.getElementById('debts-list');
+      let sumOriginal = 0;
+      let sumPaid = 0;
+      let sumRemaining = 0;
+
+      if (!appState.debtsOwed.length) {
+        container.innerHTML = `
+          <div class="md:col-span-2 bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-500">
+            <p class="font-bold text-sm text-slate-700">No debts tracked yet.</p>
+            <p class="text-xs mt-1">Add a loan above. Any Expense in your ledger matching the Loan / Lender Name will automatically deduct from the balance.</p>
+          </div>
+        `;
+      } else {
+        container.innerHTML = appState.debtsOwed
+          .map((debt) => {
+            const s = computeDebtStats(debt);
+            sumOriginal += s.original;
+            sumPaid += s.totalPaid;
+            sumRemaining += s.remaining;
+            const isPaidOff = s.remaining <= 0.01;
+
+            return `
+              <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs flex flex-col justify-between space-y-4">
+                <div>
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <div class="flex items-center gap-2">
+                        <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-navy-50 text-navy-700">${escapeHTML(debt.category)}</span>
+                        ${debt.interestRate > 0 ? `<span class="text-xs font-semibold text-slate-500 tabular-nums">${debt.interestRate}% p.a.</span>` : ''}
+                      </div>
+                      <h3 class="text-base font-extrabold text-slate-900 mt-1.5">${escapeHTML(debt.name)}</h3>
+                    </div>
+                    <div class="flex items-center gap-1">
+                      <button type="button" onclick="quickLogLoanRepayment('${escapeHTML(debt.name)}')" class="px-2.5 py-1 rounded-lg bg-tealx-50 hover:bg-tealx-100 text-tealx-700 text-xs font-bold transition">+ Pay EMI</button>
+                      <button type="button" onclick="editDebt('${debt.id}')" title="Edit" class="p-1.5 rounded-lg text-slate-400 hover:text-navy-700 hover:bg-slate-100">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487z"/></svg>
+                      </button>
+                      <button type="button" onclick="deleteDebt('${debt.id}')" title="Delete" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Payoff Progress Bar -->
+                  <div class="mt-4">
+                    <div class="flex items-center justify-between text-xs mb-1.5">
+                      <span class="font-semibold text-slate-600">Payoff Progress</span>
+                      <span class="font-extrabold tabular-nums ${isPaidOff ? 'text-emerald-600' : 'text-navy-700'}">${s.progressPct.toFixed(1)}%</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                      <div class="h-full rounded-full transition-all duration-500 ${isPaidOff ? 'bg-emerald-500' : 'bg-navy-700'}" style="width: ${s.progressPct}%"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Metrics Grid -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-3 border-t border-slate-100 text-xs tabular-nums">
+                  <div class="bg-slate-50 p-2.5 rounded-xl">
+                    <span class="text-slate-500 block text-[11px]">Original</span>
+                    <strong class="text-slate-800">${formatCompactNPR(s.original)}</strong>
+                  </div>
+                  <div class="bg-slate-50 p-2.5 rounded-xl">
+                    <span class="text-slate-500 block text-[11px]">Prior Paid</span>
+                    <strong class="text-slate-800">${formatCompactNPR(s.priorPaid)}</strong>
+                  </div>
+                  <div class="bg-tealx-50/70 p-2.5 rounded-xl">
+                    <span class="text-tealx-700 block text-[11px]">Ledger Synced (${s.matchingTxs.length})</span>
+                    <strong class="text-tealx-700">+${formatCompactNPR(s.ledgerAutoPaid)}</strong>
+                  </div>
+                  <div class="bg-rose-50/80 p-2.5 rounded-xl">
+                    <span class="text-rose-700 block text-[11px]">Remaining</span>
+                    <strong class="text-rose-700">${formatCompactNPR(s.remaining)}</strong>
+                  </div>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      document.getElementById('debts-total-remaining').textContent = formatNPR(sumRemaining);
+      const overallPct = sumOriginal > 0 ? Math.min(100, (sumPaid / sumOriginal) * 100) : 0;
+      document.getElementById('debts-overall-pct').textContent = `${overallPct.toFixed(1)}%`;
+    }
+
+    // Tab B: Money Lent to Others (Loans Receivable)
+    function computeLentStats(borrower) {
+      const target = borrower.name.trim().toLowerCase();
+
+      const lentTxs = appState.transactions.filter(
+        (tx) =>
+          tx.type === 'Expense' &&
+          tx.category.trim().toLowerCase() === 'loan given (money lent out)' &&
+          tx.description.trim().toLowerCase() === target
+      );
+
+      const repaidTxs = appState.transactions.filter(
+        (tx) =>
+          tx.type === 'Income' &&
+          tx.category.trim().toLowerCase() === 'loan repayment received (from borrower)' &&
+          tx.description.trim().toLowerCase() === target
+      );
+
+      const ledgerLent = lentTxs.reduce((sum, tx) => sum + computeTxMetrics(tx).actualNprValue, 0);
+      const ledgerRepaid = repaidTxs.reduce((sum, tx) => sum + computeTxMetrics(tx).actualNprValue, 0);
+
+      const totalLent = Math.max(0, Number(borrower.priorLent) || 0) + ledgerLent;
+      const totalRepaid = Math.max(0, Number(borrower.priorRepaid) || 0) + ledgerRepaid;
+      const stillOwed = Math.max(0, totalLent - totalRepaid);
+      const recoveryPct = totalLent > 0 ? Math.min(100, (totalRepaid / totalLent) * 100) : 100;
+
+      let statusLabel = 'Pending';
+      let statusClasses = 'bg-amber-50 text-amber-700 border-amber-200';
+      if (totalLent > 0 && stillOwed <= 0.01) {
+        statusLabel = 'Fully Repaid';
+        statusClasses = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+      } else if (totalRepaid > 0) {
+        statusLabel = 'Partially Paid';
+        statusClasses = 'bg-sky-50 text-sky-700 border-sky-200';
+      } else if (borrower.dueDate && borrower.dueDate < getTodayISO()) {
+        statusLabel = 'Overdue / Pending';
+        statusClasses = 'bg-rose-50 text-rose-700 border-rose-200';
+      }
+
+      return {
+        lentTxs,
+        repaidTxs,
+        ledgerLent,
+        ledgerRepaid,
+        totalLent,
+        totalRepaid,
+        stillOwed,
+        recoveryPct,
+        statusLabel,
+        statusClasses
+      };
+    }
+
+    document.getElementById('lent-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('lent-id').value;
+      const record = {
+        id: id || 'lent_' + Date.now(),
+        name: document.getElementById('lent-name').value.trim(),
+        dueDate: document.getElementById('lent-due').value || '',
+        priorLent: Math.max(0, parseFloat(document.getElementById('lent-prior-lent').value) || 0),
+        priorRepaid: Math.max(0, parseFloat(document.getElementById('lent-prior-repaid').value) || 0),
+        isSample: false
+      };
+
+      if (id) {
+        const idx = appState.loansLent.findIndex((l) => l.id === id);
+        if (idx !== -1) appState.loansLent[idx] = record;
+        showToast('Borrower record updated.');
+      } else {
+        appState.loansLent.push(record);
+        showToast('Borrower added and auto-synced with ledger.');
+      }
+
+      resetLentForm();
+      saveState();
+      refreshAllViews();
+    });
+
+    function editLent(id) {
+      const l = appState.loansLent.find((item) => item.id === id);
+      if (!l) return;
+      document.getElementById('lent-id').value = l.id;
+      document.getElementById('lent-name').value = l.name;
+      document.getElementById('lent-due').value = l.dueDate || '';
+      document.getElementById('lent-prior-lent').value = l.priorLent;
+      document.getElementById('lent-prior-repaid').value = l.priorRepaid;
+      document.getElementById('lent-form-title').textContent = `Edit Borrower: ${l.name}`;
+      document.getElementById('lent-submit-btn').textContent = 'Update Borrower';
+      document.getElementById('lent-cancel-edit-btn').classList.remove('hidden');
+      document.getElementById('lent-name').focus();
+    }
+
+    function resetLentForm() {
+      document.getElementById('lent-id').value = '';
+      document.getElementById('lent-form').reset();
+      document.getElementById('lent-prior-lent').value = '0';
+      document.getElementById('lent-prior-repaid').value = '0';
+      document.getElementById('lent-form-title').textContent = 'Add Borrower / Loan Receivable';
+      document.getElementById('lent-submit-btn').textContent = 'Save Borrower';
+      document.getElementById('lent-cancel-edit-btn').classList.add('hidden');
+    }
+
+    function deleteLent(id) {
+      openConfirmModal({
+        title: 'Delete Borrower Record?',
+        message: 'Remove this receivable card? Your ledger transactions will remain untouched.',
+        confirmLabel: 'Delete',
+        onConfirm: () => {
+          appState.loansLent = appState.loansLent.filter((l) => l.id !== id);
+          saveState();
+          refreshAllViews();
+          showToast('Borrower record deleted.', 'info');
+        }
+      });
+    }
+
+    function quickLogBorrowerRepayment(borrowerName) {
+      openTxModal();
+      setModalTxType('Income', 'Loan Repayment Received (From Borrower)');
+      document.getElementById('m-tx-desc').value = borrowerName;
+    }
+
+    function renderLent() {
+      const container = document.getElementById('lent-list');
+      let sumLent = 0;
+      let sumRepaid = 0;
+      let sumOwed = 0;
+
+      if (!appState.loansLent.length) {
+        container.innerHTML = `
+          <div class="md:col-span-2 bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-500">
+            <p class="font-bold text-sm text-slate-700">No money lent tracked yet.</p>
+            <p class="text-xs mt-1">Add a borrower above. Ledger entries categorized as "Loan Given" and "Loan Repayment Received" matching the Borrower Name will sync automatically.</p>
+          </div>
+        `;
+      } else {
+        container.innerHTML = appState.loansLent
+          .map((b) => {
+            const s = computeLentStats(b);
+            sumLent += s.totalLent;
+            sumRepaid += s.totalRepaid;
+            sumOwed += s.stillOwed;
+
+            return `
+              <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs flex flex-col justify-between space-y-4">
+                <div>
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold border ${s.statusClasses}">${s.statusLabel}</span>
+                        ${b.dueDate ? `<span class="text-xs text-slate-500 tabular-nums">Due: ${escapeHTML(b.dueDate)}</span>` : ''}
+                      </div>
+                      <h3 class="text-base font-extrabold text-slate-900 mt-1.5">${escapeHTML(b.name)}</h3>
+                    </div>
+                    <div class="flex items-center gap-1">
+                      <button type="button" onclick="quickLogBorrowerRepayment('${escapeHTML(b.name)}')" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold transition">+ Receive</button>
+                      <button type="button" onclick="editLent('${b.id}')" title="Edit" class="p-1.5 rounded-lg text-slate-400 hover:text-navy-700 hover:bg-slate-100">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487z"/></svg>
+                      </button>
+                      <button type="button" onclick="deleteLent('${b.id}')" title="Delete" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Recovery Progress Bar -->
+                  <div class="mt-4">
+                    <div class="flex items-center justify-between text-xs mb-1.5">
+                      <span class="font-semibold text-slate-600">Recovery Progress</span>
+                      <span class="font-extrabold tabular-nums text-tealx-700">${s.recoveryPct.toFixed(1)}%</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                      <div class="h-full rounded-full transition-all duration-500 bg-tealx-600" style="width: ${s.recoveryPct}%"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Metrics Grid -->
+                <div class="grid grid-cols-3 gap-2.5 pt-3 border-t border-slate-100 text-xs tabular-nums">
+                  <div class="bg-slate-50 p-2.5 rounded-xl">
+                    <span class="text-slate-500 block text-[11px]">Total Lent</span>
+                    <strong class="text-slate-800">${formatCompactNPR(s.totalLent)}</strong>
+                    ${s.ledgerLent > 0 ? `<span class="text-[10px] text-slate-400 block">Ledger: +${formatCompactNPR(s.ledgerLent)}</span>` : ''}
+                  </div>
+                  <div class="bg-tealx-50/70 p-2.5 rounded-xl">
+                    <span class="text-tealx-700 block text-[11px]">Total Repaid</span>
+                    <strong class="text-tealx-700">${formatCompactNPR(s.totalRepaid)}</strong>
+                    ${s.ledgerRepaid > 0 ? `<span class="text-[10px] text-tealx-600 block">Ledger: +${formatCompactNPR(s.ledgerRepaid)}</span>` : ''}
+                  </div>
+                  <div class="bg-emerald-50/90 p-2.5 rounded-xl">
+                    <span class="text-emerald-800 block text-[11px]">Still Owed Me</span>
+                    <strong class="text-emerald-700">${formatCompactNPR(s.stillOwed)}</strong>
+                  </div>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      document.getElementById('lent-total-owed').textContent = formatNPR(sumOwed);
+      const overallPct = sumLent > 0 ? Math.min(100, (sumRepaid / sumLent) * 100) : 0;
+      document.getElementById('lent-overall-pct').textContent = `${overallPct.toFixed(1)}%`;
+    }
+
+    /**
+     * =========================================================================
+     * 9. EXECUTIVE DASHBOARD, KPIS, CHARTS & BREAKDOWN TABLE
+     * =========================================================================
+     */
+    function renderDashboard() {
+      const period = document.getElementById('dash-month-filter').value;
+      document.getElementById('dash-baseline-label').textContent = appState.baselineRate.toFixed(2);
+
+      const txs = appState.transactions.filter((tx) => {
+        if (period !== 'ALL' && (!tx.date || !tx.date.startsWith(period))) return false;
+        return true;
+      });
+
+      let totalIncomingAud = 0;
+      let totalIncomingNpr = 0;
+      let totalOutgoingNpr = 0;
+      let netFxGainLoss = 0;
+
+      // Weighted exchange rate across incoming AUD transactions (or all AUD if no incoming AUD)
+      let weightedAudSum = 0;
+      let weightedNprFromAudSum = 0;
+
+      const categoryMap = {};
+
+      txs.forEach((tx) => {
+        const m = computeTxMetrics(tx);
+        if (m.fxGainLoss !== null) netFxGainLoss += m.fxGainLoss;
+
+        if (tx.type === 'Income') {
+          totalIncomingAud += m.aud;
+          totalIncomingNpr += m.actualNprValue;
+          if (m.aud > 0) {
+            weightedAudSum += m.aud;
+            weightedNprFromAudSum += m.aud * m.rate;
+          }
+        } else {
+          totalOutgoingNpr += m.actualNprValue;
+          if (!categoryMap[tx.category]) {
+            categoryMap[tx.category] = { count: 0, npr: 0 };
+          }
+          categoryMap[tx.category].count += 1;
+          categoryMap[tx.category].npr += m.actualNprValue;
+        }
+      });
+
+      // Fallback weighted rate across all AUD transactions if no incoming AUD in period
+      if (weightedAudSum === 0) {
+        txs.forEach((tx) => {
+          const m = computeTxMetrics(tx);
+          if (m.aud > 0) {
+            weightedAudSum += m.aud;
+            weightedNprFromAudSum += m.aud * m.rate;
+          }
+        });
+      }
+
+      const weightedAvgRate = weightedAudSum > 0 ? weightedNprFromAudSum / weightedAudSum : null;
+      const netCashNpr = totalIncomingNpr - totalOutgoingNpr;
+      const netCashAudEq = appState.baselineRate > 0 ? netCashNpr / appState.baselineRate : 0;
+
+      // Loan totals (All-time posture)
+      const totalDebtOwed = appState.debtsOwed.reduce((sum, d) => sum + computeDebtStats(d).remaining, 0);
+      const totalLentReceivable = appState.loansLent.reduce((sum, l) => sum + computeLentStats(l).stillOwed, 0);
+      const netLoanPosition = totalLentReceivable - totalDebtOwed;
+
+      // Update KPI Cards
+      document.getElementById('kpi-incoming-npr').textContent = formatNPR(totalIncomingNpr);
+      document.getElementById('kpi-incoming-aud').textContent = formatAUD(totalIncomingAud);
+
+      const fxEl = document.getElementById('kpi-fx-net');
+      fxEl.textContent = (netFxGainLoss >= 0 ? '+' : '-') + formatNPR(Math.abs(netFxGainLoss));
+      fxEl.className = `text-2xl font-extrabold tabular-nums ${netFxGainLoss >= 0 ? 'text-emerald-600' : 'text-rose-600'}`;
+      document.getElementById('kpi-weighted-rate').textContent = weightedAvgRate ? `1 AUD = ${weightedAvgRate.toFixed(2)} NPR` : '—';
+
+      const cashEl = document.getElementById('kpi-net-cash-npr');
+      cashEl.textContent = (netCashNpr < 0 ? '-' : '') + formatNPR(Math.abs(netCashNpr));
+      cashEl.className = `text-2xl font-extrabold tabular-nums ${netCashNpr >= 0 ? 'text-navy-700' : 'text-rose-600'}`;
+      document.getElementById('kpi-net-cash-aud').textContent = `≈ ${formatAUD(netCashAudEq)}`;
+      document.getElementById('kpi-outgoing-npr').textContent = formatCompactNPR(totalOutgoingNpr);
+
+      const loanEl = document.getElementById('kpi-net-loan');
+      loanEl.textContent = (netLoanPosition >= 0 ? '+' : '-') + formatNPR(Math.abs(netLoanPosition));
+      loanEl.className = `text-2xl font-extrabold tabular-nums ${netLoanPosition >= 0 ? 'text-emerald-600' : 'text-rose-600'}`;
+      document.getElementById('kpi-debt-owed').textContent = formatCompactNPR(totalDebtOwed);
+      document.getElementById('kpi-lent-rec').textContent = formatCompactNPR(totalLentReceivable);
+
+      // Update Breakdown Table
+      document.getElementById('dash-total-outflow-pill').textContent = `Total: ${formatNPR(totalOutgoingNpr)}`;
+      const sortedCats = Object.entries(categoryMap).sort((a, b) => b[1].npr - a[1].npr);
+      const tbody = document.getElementById('category-breakdown-tbody');
+
+      if (!sortedCats.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-xs sm:text-sm text-slate-400">No expense entries recorded for this period.</td></tr>`;
+      } else {
+        tbody.innerHTML = sortedCats
+          .map(([cat, data]) => {
+            const pct = totalOutgoingNpr > 0 ? (data.npr / totalOutgoingNpr) * 100 : 0;
+            const audEq = appState.baselineRate > 0 ? data.npr / appState.baselineRate : 0;
+            return `
+              <tr class="hover:bg-slate-50/80">
+                <td class="py-3 px-5 font-semibold text-slate-800">${escapeHTML(cat)}</td>
+                <td class="py-3 px-4 text-right tabular-nums text-slate-500">${data.count}</td>
+                <td class="py-3 px-4 text-right tabular-nums font-bold text-slate-900">${formatNPR(data.npr)}</td>
+                <td class="py-3 px-4 text-right tabular-nums text-slate-600">${formatAUD(audEq)}</td>
+                <td class="py-3 px-5">
+                  <div class="flex items-center gap-2.5">
+                    <div class="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
+                      <div class="h-full bg-tealx-600 rounded-full" style="width: ${pct}%"></div>
+                    </div>
+                    <span class="text-xs font-bold text-slate-700 tabular-nums w-11 text-right">${pct.toFixed(1)}%</span>
+                  </div>
+                </td>
+              </tr>
+            `;
+          })
+          .join('');
+      }
+
+      renderDashboardCharts({
+        totalIncomingNpr,
+        totalOutgoingNpr,
+        totalDebtOwed,
+        totalLentReceivable,
+        sortedCats
+      });
+    }
+
+    function renderDashboardCharts({ totalIncomingNpr, totalOutgoingNpr, totalDebtOwed, totalLentReceivable, sortedCats }) {
+      if (typeof Chart === 'undefined') return;
+
+      // 1. Grouped Bar Chart: Cash Flow vs. Two-Way Loans
+      const barCtx = document.getElementById('cashflow-loan-chart').getContext('2d');
+      if (cashflowChartInstance) cashflowChartInstance.destroy();
+
+      cashflowChartInstance = new Chart(barCtx, {
+        type: 'bar',
+        data: {
+          labels: ['Total Incoming', 'Total Outgoing', 'Debts I Owe', 'Money Lent Out'],
+          datasets: [
+            {
+              label: 'Amount (NPR)',
+              data: [totalIncomingNpr, totalOutgoingNpr, totalDebtOwed, totalLentReceivable],
+              backgroundColor: ['#059669', '#E11D48', '#1B365D', '#335C67'],
+              borderRadius: 10,
+              maxBarThickness: 54
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => ' ' + formatNPR(ctx.parsed.y)
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              grid: { color: '#F1F5F9' },
+              ticks: {
+                font: { family: 'Inter', size: 11 },
+                callback: (v) => 'रू ' + Number(v).toLocaleString()
+              }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { font: { family: 'Inter', size: 11, weight: '600' } }
+            }
+          }
+        }
+      });
+
+      // 2. Doughnut Chart: Expense Categories
+      const donutCtx = document.getElementById('expense-doughnut-chart').getContext('2d');
+      if (expenseChartInstance) expenseChartInstance.destroy();
+
+      const hasExpenses = sortedCats.length > 0;
+      const labels = hasExpenses ? sortedCats.map((c) => c[0]) : ['No Expenses'];
+      const values = hasExpenses ? sortedCats.map((c) => c[1].npr) : [1];
+      const palette = ['#1B365D', '#335C67', '#0D9488', '#D97706', '#E11D48', '#4F46E5', '#64748B', '#059669'];
+
+      expenseChartInstance = new Chart(donutCtx, {
+        type: 'doughnut',
+        data: {
+          labels,
+          datasets: [
+            {
+              data: values,
+              backgroundColor: hasExpenses ? palette : ['#E2E8F0'],
+              borderWidth: 2,
+              borderColor: '#FFFFFF'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '64%',
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                boxWidth: 10,
+                padding: 12,
+                font: { family: 'Inter', size: 11 }
+              }
+            },
+            tooltip: {
+              enabled: hasExpenses,
+              callbacks: {
+                label: (ctx) => ` ${ctx.label}: ${formatNPR(ctx.parsed)}`
+              }
+            }
+          }
+        }
+      });
+    }
+
+    /**
+     * =========================================================================
+     * 10. GLOBAL REFRESH & BOOTSTRAP
+     * =========================================================================
+     */
+    function refreshAllViews() {
+      document.getElementById('header-baseline-rate').textContent = appState.baselineRate.toFixed(2);
+      updateSampleBanner();
+      updateEntityAutocomplete();
+      populateMonthFilters();
+      renderDashboard();
+      renderLedger();
+      renderDebts();
+      renderLent();
+      renderSettings();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      switchTab('dashboard');
+      initStartupPinGate();
+    });
+  </script>
+</body>
+</html>
