@@ -1536,38 +1536,33 @@
     ];
 
     const DEFAULT_ACCOUNTS = [
-      'Nepal Bank 1 (Remittance & Consulting)',
-      'Nepal Bank 2 (Bills & Loans)',
-      'AUD Bank Account (CommBank/ANZ)',
-      'Wise / Remitly Transfer',
-      'eSewa / Khalti / ConnectIPS',
+      'Muktinath Bank',
+      'Sunrise Bank',
+      'Esewa/Khalti/ConnectIPS',
+      'Remittance',
       'NPR Cash'
     ];
 
     const DEFAULT_BANK_PROFILES = {
-      'Nepal Bank 1 (Remittance & Consulting)': {
+      'Muktinath Bank': {
         openingBalance: 185000,
-        subtitle: 'Primary Inward Remittance & Consulting Account (NPR)'
+        subtitle: 'Primary Nepal Bank — Remittance & Consulting (NPR)'
       },
-      'Nepal Bank 2 (Bills & Loans)': {
+      'Sunrise Bank': {
         openingBalance: 92000,
-        subtitle: 'Secondary Operating, Tax & EMI Account (NPR)'
+        subtitle: 'Secondary Nepal Bank — Bills, Taxes & Loans (NPR)'
       },
-      'AUD Bank Account (CommBank/ANZ)': {
-        openingBalance: 0,
-        subtitle: 'AUD Source Account (Converted via Rate)'
-      },
-      'Wise / Remitly Transfer': {
-        openingBalance: 0,
-        subtitle: 'Cross-Border Remittance Channel'
-      },
-      'eSewa / Khalti / ConnectIPS': {
+      'Esewa/Khalti/ConnectIPS': {
         openingBalance: 14500,
-        subtitle: 'Instant Digital Wallet & QR Payments'
+        subtitle: 'Digital Wallet & Instant QR / Bank Transfers'
+      },
+      'Remittance': {
+        openingBalance: 0,
+        subtitle: 'Cross-Border Remittance Channel (AUD ⇄ NPR)'
       },
       'NPR Cash': {
         openingBalance: 8000,
-        subtitle: 'Physical Cash on Hand'
+        subtitle: 'Physical Cash on Hand (NPR)'
       }
     };
 
@@ -1586,9 +1581,55 @@
       return local.toISOString().slice(0, 10);
     }
 
-    function normalizeBankProfiles(rawProfiles, accountsList) {
-      const result = { ...(rawProfiles || {}) };
+    function normalizeDeletedLists(raw) {
+      const src = raw && typeof raw === 'object' ? raw : {};
+      const cleanArr = (arr) => Array.from(new Set((Array.isArray(arr) ? arr : [])
+        .map((s) => String(s || '').trim().toLowerCase())
+        .filter(Boolean)));
+      return {
+        incomeCategories: cleanArr(src.incomeCategories),
+        expenseCategories: cleanArr(src.expenseCategories),
+        accounts: cleanArr(src.accounts)
+      };
+    }
+
+    function isDeletedListItem(deletedLists, listKey, itemName) {
+      const dl = normalizeDeletedLists(deletedLists);
+      const key = String(itemName || '').trim().toLowerCase();
+      if (!key) return false;
+      return Array.isArray(dl[listKey]) && dl[listKey].includes(key);
+    }
+
+    function clearDeletedListItem(deletedLists, listKey, itemName) {
+      const dl = normalizeDeletedLists(deletedLists);
+      const key = String(itemName || '').trim().toLowerCase();
+      if (Array.isArray(dl[listKey])) {
+        dl[listKey] = dl[listKey].filter((x) => x !== key);
+      }
+      return dl;
+    }
+
+    function recordDeletedListItem(deletedLists, listKey, itemName) {
+      const dl = normalizeDeletedLists(deletedLists);
+      const key = String(itemName || '').trim().toLowerCase();
+      if (key && Array.isArray(dl[listKey]) && !dl[listKey].includes(key)) {
+        dl[listKey].push(key);
+      }
+      return dl;
+    }
+
+    function normalizeBankProfiles(rawProfiles, accountsList, deletedAccounts = []) {
+      const deletedSet = new Set((deletedAccounts || []).map((x) => String(x || '').trim().toLowerCase()));
+      const result = {};
+      Object.entries(rawProfiles || {}).forEach(([acc, prof]) => {
+        if (deletedSet.has(String(acc || '').trim().toLowerCase())) return;
+        result[acc] = {
+          openingBalance: Number(prof && prof.openingBalance) || 0,
+          subtitle: String((prof && prof.subtitle) || 'Account / Wallet')
+        };
+      });
       (accountsList || []).forEach((acc, idx) => {
+        if (deletedSet.has(String(acc || '').trim().toLowerCase())) return;
         if (!result[acc]) {
           const def = DEFAULT_BANK_PROFILES[acc];
           result[acc] = def
@@ -1597,11 +1638,6 @@
                 openingBalance: 0,
                 subtitle: idx < 2 ? 'Nepal Bank Account (NPR)' : 'Account / Wallet'
               };
-        } else {
-          result[acc] = {
-            openingBalance: Number(result[acc].openingBalance) || 0,
-            subtitle: String(result[acc].subtitle || 'Account / Wallet')
-          };
         }
       });
       return result;
@@ -1609,10 +1645,16 @@
 
     function buildSampleData() {
       return {
+        _initialized: true,
         baselineRate: 95.00,
         updatedAt: Date.now(),
         sampleCleared: false,
         deletedIds: [],
+        deletedLists: {
+          incomeCategories: [],
+          expenseCategories: [],
+          accounts: []
+        },
         incomeCategories: [...DEFAULT_INCOME_CATEGORIES],
         expenseCategories: [...DEFAULT_EXPENSE_CATEGORIES],
         accounts: [...DEFAULT_ACCOUNTS],
@@ -1623,7 +1665,7 @@
             title: 'Consulting Advance Tax / TDS Reserve',
             amount: 32000,
             dueDate: getRecentDateISO(-12),
-            bank: 'Nepal Bank 1 (Remittance & Consulting)',
+            bank: 'Muktinath Bank',
             paid: false,
             isSample: true
           },
@@ -1632,7 +1674,7 @@
             title: 'Apartment Rent & Utility Settlement',
             amount: 28500,
             dueDate: getRecentDateISO(-5),
-            bank: 'Nepal Bank 2 (Bills & Loans)',
+            bank: 'Sunrise Bank',
             paid: false,
             isSample: true
           }
@@ -1643,14 +1685,14 @@
             date: getRecentDateISO(18),
             type: 'Income',
             category: 'Foreign Remittance (AUD/USD → NPR)',
-            description: 'AUD Remittance — Nepal Bank 1',
+            description: 'AUD Remittance — Muktinath Bank',
             audAmount: 2400,
             actualRate: 96.40,
             directNprAmount: 0,
-            account: 'Nepal Bank 1 (Remittance & Consulting)',
+            account: 'Muktinath Bank',
             toAccount: '',
             status: 'Cleared',
-            notes: 'Credited to Nepal Bank 1 (+1.40 above floor)',
+            notes: 'Credited to Muktinath Bank (+1.40 above floor)',
             isSample: true
           },
           {
@@ -1662,10 +1704,10 @@
             audAmount: 1150,
             actualRate: 96.10,
             directNprAmount: 0,
-            account: 'Nepal Bank 1 (Remittance & Consulting)',
+            account: 'Muktinath Bank',
             toAccount: '',
             status: 'Cleared',
-            notes: 'Monthly consulting invoice settled into Nepal Bank 1',
+            notes: 'Monthly consulting invoice settled into Muktinath Bank',
             isSample: true
           },
           {
@@ -1673,14 +1715,14 @@
             date: getRecentDateISO(13),
             type: 'Transfer',
             category: 'Bank Transfer',
-            description: 'Transfer to Nepal Bank 2 for EMI & Bills',
+            description: 'Transfer to Sunrise Bank for EMI & Bills',
             audAmount: 0,
             actualRate: 95.00,
             directNprAmount: 85000,
-            account: 'Nepal Bank 1 (Remittance & Consulting)',
-            toAccount: 'Nepal Bank 2 (Bills & Loans)',
+            account: 'Muktinath Bank',
+            toAccount: 'Sunrise Bank',
             status: 'Cleared',
-            notes: 'Internal transfer between Nepal Bank 1 and Nepal Bank 2',
+            notes: 'Internal transfer from Muktinath Bank to Sunrise Bank',
             isSample: true
           },
           {
@@ -1692,10 +1734,10 @@
             audAmount: 0,
             actualRate: 95.00,
             directNprAmount: 45000,
-            account: 'Nepal Bank 2 (Bills & Loans)',
+            account: 'Sunrise Bank',
             toAccount: '',
             status: 'Cleared',
-            notes: 'Monthly home loan installment paid from Nepal Bank 2',
+            notes: 'Monthly home loan installment paid from Sunrise Bank',
             isSample: true
           },
           {
@@ -1707,7 +1749,7 @@
             audAmount: 0,
             actualRate: 95.00,
             directNprAmount: 25000,
-            account: 'eSewa / Khalti / ConnectIPS',
+            account: 'Esewa/Khalti/ConnectIPS',
             toAccount: '',
             status: 'Cleared',
             notes: 'Short-term emergency support',
@@ -1722,10 +1764,10 @@
             audAmount: 0,
             actualRate: 95.00,
             directNprAmount: 15000,
-            account: 'Nepal Bank 1 (Remittance & Consulting)',
+            account: 'Muktinath Bank',
             toAccount: '',
             status: 'Cleared',
-            notes: 'First partial repayment received into Nepal Bank 1',
+            notes: 'First partial repayment received into Muktinath Bank',
             isSample: true
           },
           {
@@ -1737,10 +1779,10 @@
             audAmount: 120,
             actualRate: 94.20,
             directNprAmount: 4200,
-            account: 'Nepal Bank 2 (Bills & Loans)',
+            account: 'Sunrise Bank',
             toAccount: '',
             status: 'Cleared',
-            notes: 'Household & dining out of Nepal Bank 2',
+            notes: 'Household & dining out of Sunrise Bank',
             isSample: true
           }
         ],
@@ -1785,6 +1827,11 @@
     let expenseChartInstance = null;
     let gistAutoSyncTimer = null;
 
+    function filterDeletedItems(arr, deletedArr) {
+      const delSet = new Set((deletedArr || []).map((x) => String(x || '').trim().toLowerCase()));
+      return (Array.isArray(arr) ? arr : []).filter((item) => !delSet.has(String(item || '').trim().toLowerCase()));
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -1794,16 +1841,34 @@
           return initial;
         }
         const parsed = JSON.parse(raw);
-        const accounts = Array.isArray(parsed.accounts) && parsed.accounts.length ? parsed.accounts : [...DEFAULT_ACCOUNTS];
+        const deletedLists = normalizeDeletedLists(parsed.deletedLists);
+        const hasExplicitLists = Boolean(parsed._initialized || parsed.deletedLists);
+
+        const rawIncome = Array.isArray(parsed.incomeCategories)
+          ? parsed.incomeCategories
+          : (hasExplicitLists ? [] : [...DEFAULT_INCOME_CATEGORIES]);
+        const rawExpense = Array.isArray(parsed.expenseCategories)
+          ? parsed.expenseCategories
+          : (hasExplicitLists ? [] : [...DEFAULT_EXPENSE_CATEGORIES]);
+        const rawAccounts = Array.isArray(parsed.accounts)
+          ? parsed.accounts
+          : (hasExplicitLists ? [] : [...DEFAULT_ACCOUNTS]);
+
+        const incomeCategories = filterDeletedItems(rawIncome, deletedLists.incomeCategories);
+        const expenseCategories = filterDeletedItems(rawExpense, deletedLists.expenseCategories);
+        const accounts = filterDeletedItems(rawAccounts, deletedLists.accounts);
+
         return {
+          _initialized: true,
           baselineRate: Number(parsed.baselineRate) > 0 ? Number(parsed.baselineRate) : 95.00,
           updatedAt: Number(parsed.updatedAt) || Date.now(),
           sampleCleared: Boolean(parsed.sampleCleared),
           deletedIds: Array.isArray(parsed.deletedIds) ? parsed.deletedIds.slice(-1500) : [],
-          incomeCategories: Array.isArray(parsed.incomeCategories) && parsed.incomeCategories.length ? parsed.incomeCategories : [...DEFAULT_INCOME_CATEGORIES],
-          expenseCategories: Array.isArray(parsed.expenseCategories) && parsed.expenseCategories.length ? parsed.expenseCategories : [...DEFAULT_EXPENSE_CATEGORIES],
+          deletedLists,
+          incomeCategories,
+          expenseCategories,
           accounts,
-          bankProfiles: normalizeBankProfiles(parsed.bankProfiles, accounts),
+          bankProfiles: normalizeBankProfiles(parsed.bankProfiles, accounts, deletedLists.accounts),
           upcomingBills: Array.isArray(parsed.upcomingBills) ? parsed.upcomingBills : [],
           transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
           debtsOwed: Array.isArray(parsed.debtsOwed) ? parsed.debtsOwed : [],
@@ -1816,6 +1881,8 @@
     }
 
     function saveState(options = {}) {
+      appState._initialized = true;
+      appState.deletedLists = normalizeDeletedLists(appState.deletedLists);
       appState.updatedAt = Date.now();
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
@@ -2068,6 +2135,13 @@
         if (imported.sampleCleared) appState.sampleCleared = true;
       }
 
+      const incomingDeletedLists = normalizeDeletedLists(imported.deletedLists);
+      appState.deletedLists = normalizeDeletedLists({
+        incomeCategories: [...(appState.deletedLists?.incomeCategories || []), ...incomingDeletedLists.incomeCategories],
+        expenseCategories: [...(appState.deletedLists?.expenseCategories || []), ...incomingDeletedLists.expenseCategories],
+        accounts: [...(appState.deletedLists?.accounts || []), ...incomingDeletedLists.accounts]
+      });
+
       if (honorTombstones) {
         const clearedFlag = Boolean(appState.sampleCleared || imported.sampleCleared);
         appState.transactions = appState.transactions.filter(
@@ -2084,26 +2158,38 @@
         );
       }
 
-      const mergeStrings = (existing, incoming) => {
-        if (!Array.isArray(incoming)) return existing;
-        const seen = new Set(existing.map((s) => String(s || '').trim().toLowerCase()));
-        const merged = [...existing];
-        incoming.forEach((item) => {
+      const mergeStrings = (existing, incoming, listKey) => {
+        const deletedSet = new Set((appState.deletedLists?.[listKey] || []).map((x) => x.toLowerCase()));
+        const seen = new Set();
+        const merged = [];
+        (existing || []).forEach((item) => {
           const clean = String(item || '').trim();
-          if (clean && !seen.has(clean.toLowerCase())) {
-            seen.add(clean.toLowerCase());
+          const low = clean.toLowerCase();
+          if (clean && !deletedSet.has(low) && !seen.has(low)) {
+            seen.add(low);
             merged.push(clean);
           }
         });
+        if (Array.isArray(incoming)) {
+          incoming.forEach((item) => {
+            const clean = String(item || '').trim();
+            const low = clean.toLowerCase();
+            if (clean && !deletedSet.has(low) && !seen.has(low)) {
+              seen.add(low);
+              merged.push(clean);
+            }
+          });
+        }
         return merged;
       };
 
-      appState.incomeCategories = mergeStrings(appState.incomeCategories, imported.incomeCategories);
-      appState.expenseCategories = mergeStrings(appState.expenseCategories, imported.expenseCategories);
-      appState.accounts = mergeStrings(appState.accounts, imported.accounts);
+      appState.incomeCategories = mergeStrings(appState.incomeCategories, imported.incomeCategories, 'incomeCategories');
+      appState.expenseCategories = mergeStrings(appState.expenseCategories, imported.expenseCategories, 'expenseCategories');
+      appState.accounts = mergeStrings(appState.accounts, imported.accounts, 'accounts');
       appState.bankProfiles = normalizeBankProfiles(
         { ...(imported.bankProfiles || {}), ...(appState.bankProfiles || {}) },
-        appState.accounts
+        appState.accounts,
+        appState.deletedLists.accounts
       );
 
       if (Array.isArray(imported.upcomingBills)) {
@@ -2235,16 +2321,28 @@
             confirmLabel: 'Overwrite Restore',
             confirmTone: 'danger',
             onConfirm: () => {
-              const accounts = Array.isArray(imported.accounts) && imported.accounts.length ? imported.accounts : [...DEFAULT_ACCOUNTS];
+              const deletedLists = normalizeDeletedLists(imported.deletedLists);
+              const accounts = filterDeletedItems(
+                Array.isArray(imported.accounts) ? imported.accounts : [...DEFAULT_ACCOUNTS],
+                deletedLists.accounts
+              );
               appState = {
+                _initialized: true,
                 baselineRate: Number(imported.baselineRate) > 0 ? Number(imported.baselineRate) : 95.00,
                 updatedAt: Date.now(),
                 sampleCleared: Boolean(imported.sampleCleared),
                 deletedIds: Array.isArray(imported.deletedIds) ? imported.deletedIds : [],
-                incomeCategories: Array.isArray(imported.incomeCategories) && imported.incomeCategories.length ? imported.incomeCategories : [...DEFAULT_INCOME_CATEGORIES],
-                expenseCategories: Array.isArray(imported.expenseCategories) && imported.expenseCategories.length ? imported.expenseCategories : [...DEFAULT_EXPENSE_CATEGORIES],
+                deletedLists,
+                incomeCategories: filterDeletedItems(
+                  Array.isArray(imported.incomeCategories) ? imported.incomeCategories : [...DEFAULT_INCOME_CATEGORIES],
+                  deletedLists.incomeCategories
+                ),
+                expenseCategories: filterDeletedItems(
+                  Array.isArray(imported.expenseCategories) ? imported.expenseCategories : [...DEFAULT_EXPENSE_CATEGORIES],
+                  deletedLists.expenseCategories
+                ),
                 accounts,
-                bankProfiles: normalizeBankProfiles(imported.bankProfiles, accounts),
+                bankProfiles: normalizeBankProfiles(imported.bankProfiles, accounts, deletedLists.accounts),
                 upcomingBills: Array.isArray(imported.upcomingBills) ? imported.upcomingBills : [],
                 transactions: imported.transactions,
                 debtsOwed: Array.isArray(imported.debtsOwed) ? imported.debtsOwed : [],
@@ -2566,9 +2664,10 @@
         showToast('Item already exists in this list.', 'error');
         return;
       }
+      appState.deletedLists = clearDeletedListItem(appState.deletedLists, listKey, val);
       appState[listKey].push(val);
       if (listKey === 'accounts') {
-        appState.bankProfiles = normalizeBankProfiles(appState.bankProfiles, appState.accounts);
+        appState.bankProfiles = normalizeBankProfiles(appState.bankProfiles, appState.accounts, appState.deletedLists.accounts);
       }
       input.value = '';
       saveState();
@@ -2599,6 +2698,7 @@
       const nextVal = editField ? editField.value.trim() : '';
       if (!nextVal) return;
       const oldVal = appState[listKey][index];
+      appState.deletedLists = clearDeletedListItem(appState.deletedLists, listKey, nextVal);
       appState[listKey][index] = nextVal;
 
       if (listKey === 'accounts') {
@@ -2606,7 +2706,7 @@
           appState.bankProfiles[nextVal] = { ...appState.bankProfiles[oldVal] };
           delete appState.bankProfiles[oldVal];
         }
-        appState.bankProfiles = normalizeBankProfiles(appState.bankProfiles, appState.accounts);
+        appState.bankProfiles = normalizeBankProfiles(appState.bankProfiles, appState.accounts, appState.deletedLists.accounts);
         (appState.upcomingBills || []).forEach((b) => {
           if (b.bank === oldVal) b.bank = nextVal;
         });
@@ -2626,17 +2726,18 @@
     }
 
     function deleteListItem(listKey, index) {
-      if (appState[listKey].length <= 1) {
-        showToast('At least one item must remain in this list.', 'error');
-        return;
-      }
+      if (index < 0 || index >= appState[listKey].length) return;
       const targetName = appState[listKey][index];
       openConfirmModal({
         title: 'Remove Item?',
-        message: `Remove "${targetName}" from your list? Historical transactions will remain untouched.`,
+        message: `Remove "${targetName}" from your list? Historical transactions will remain untouched and it won't pop back up.`,
         confirmLabel: 'Remove',
         onConfirm: () => {
           appState[listKey].splice(index, 1);
+          appState.deletedLists = recordDeletedListItem(appState.deletedLists, listKey, targetName);
+          if (listKey === 'accounts' && appState.bankProfiles) {
+            delete appState.bankProfiles[targetName];
+          }
           saveState();
           refreshAllViews();
           showToast(`Removed "${targetName}".`, 'info');
@@ -3855,105 +3956,160 @@
     }
 
     function exportSelectedBankStatementCSV() {
-      const sel = document.getElementById('statement-bank-select');
-      const bankName = sel ? sel.value : appState.accounts[0];
-      if (!bankName) return;
-      const summary = computeBankSummary(bankName);
-      const headers = ['Date', 'Type', 'Category', 'Description', 'AUD', 'Rate', 'Money_In_NPR', 'Money_Out_NPR', 'Running_Balance_NPR'];
-      const rows = [
-        [getTodayISO(), 'Opening', 'Opening Balance', `${bankName} Opening Balance`, '', '', summary.openingBalance.toFixed(2), '', summary.openingBalance.toFixed(2)]
+      const bankSelect = document.getElementById('statement-bank-select');
+      const monthSelect = document.getElementById('statement-month-select');
+      const selectedBank = bankSelect ? bankSelect.value : (getOrderedStatementAccounts()[0] || 'Statement');
+      const selectedMonth = monthSelect ? monthSelect.value : 'ALL';
+      const bankData = computeBankSummary(selectedBank);
+      const rows = selectedMonth === 'ALL'
+        ? bankData.statementRows
+        : bankData.statementRows.filter((r) => r.tx.date && r.tx.date.startsWith(selectedMonth));
+
+      const headers = [
+        'Date',
+        'Type',
+        'Category',
+        'Description',
+        'AUD_Amount',
+        'Actual_Rate_NPR',
+        'Money_In_NPR',
+        'Money_Out_NPR',
+        'Running_Balance_NPR',
+        'Notes'
       ];
-      summary.statementRows.forEach((row) => {
-        const isIn = row.delta >= 0;
-        rows.push([
-          row.tx.date,
-          row.tx.type,
-          row.tx.category,
-          row.tx.description,
-          row.metrics.aud > 0 ? row.metrics.aud.toFixed(2) : '',
-          row.metrics.aud > 0 ? row.metrics.rate.toFixed(2) : '',
-          isIn ? Math.abs(row.delta).toFixed(2) : '',
-          !isIn ? Math.abs(row.delta).toFixed(2) : '',
-          row.runningBalance.toFixed(2)
-        ]);
-      });
-      const csv = [headers.join(','), ...rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(','))].join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const csvLines = [
+        headers.join(','),
+        ...rows.map((row) => {
+          const isIn = row.delta >= 0;
+          const typeLabel = row.flowKind === 'transfer-in'
+            ? `Transfer In (${row.tx.account})`
+            : row.flowKind === 'transfer-out'
+              ? `Transfer Out (${row.tx.toAccount || 'Account'})`
+              : row.tx.type;
+          return [
+            row.tx.date,
+            typeLabel,
+            row.tx.category,
+            row.tx.description,
+            row.metrics.aud > 0 ? row.metrics.aud.toFixed(2) : '',
+            row.metrics.aud > 0 ? row.metrics.rate.toFixed(2) : '',
+            isIn ? Math.abs(row.delta).toFixed(2) : '',
+            !isIn ? Math.abs(row.delta).toFixed(2) : '',
+            row.runningBalance.toFixed(2),
+            row.tx.notes || ''
+          ].map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(',');
+        })
+      ];
+
+      const safeName = String(selectedBank || 'Statement').replace(/[^a-zA-Z0-9_-]+/g, '_');
+      const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `DhanSetu_Statement_${bankName.replace(/[^a-z0-9]+/gi, '_')}_${getTodayISO()}.csv`;
+      a.download = `DhanSetu_${safeName}_${selectedMonth}_${getTodayISO()}.csv`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast(`Exported statement for ${bankName}.`);
+      showToast(`Exported ${selectedBank} statement CSV.`);
+    }
+
+    function getOrderedPrimaryBanks() {
+      const preferred = ['Muktinath Bank', 'Sunrise Bank'];
+      const presentPreferred = preferred.filter((b) => appState.accounts.includes(b));
+      if (presentPreferred.length >= 2) return presentPreferred.slice(0, 2);
+      const others = appState.accounts.filter((b) => !presentPreferred.includes(b));
+      return [...presentPreferred, ...others].slice(0, 2);
+    }
+
+    function getOrderedStatementAccounts() {
+      const preferredOrder = [
+        'Muktinath Bank',
+        'Sunrise Bank',
+        'Esewa/Khalti/ConnectIPS',
+        'Remittance',
+        'NPR Cash'
+      ];
+      const rank = (acc) => {
+        const idx = preferredOrder.indexOf(acc);
+        return idx === -1 ? preferredOrder.length : idx;
+      };
+      return [...appState.accounts].sort((a, b) => rank(a) - rank(b));
     }
 
     function renderBankStatements() {
-      const primaryBanks = appState.accounts.slice(0, 2);
+      const primaryBanks = getOrderedPrimaryBanks();
+      const orderedAccounts = getOrderedStatementAccounts();
       const balancesGrid = document.getElementById('bank-balances-grid');
       const openingGrid = document.getElementById('bank-opening-editor-grid');
       const billBankSel = document.getElementById('bill-bank');
 
       if (billBankSel) {
         const prevBillBank = billBankSel.value;
-        populateSelectOptions(billBankSel, appState.accounts, appState.accounts.includes(prevBillBank) ? prevBillBank : (appState.accounts[1] || appState.accounts[0] || ''));
+        populateSelectOptions(billBankSel, orderedAccounts, orderedAccounts.includes(prevBillBank) ? prevBillBank : (orderedAccounts[1] || orderedAccounts[0] || ''));
       }
 
       if (balancesGrid) {
-        balancesGrid.innerHTML = primaryBanks
-          .map((acc) => {
-            const s = computeBankSummary(acc);
-            return `
-              <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs space-y-4">
-                <div class="flex items-start justify-between gap-2">
-                  <div>
-                    <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-navy-50 text-navy-700">${escapeHTML(s.subtitle)}</span>
-                    <h3 class="text-base sm:text-lg font-extrabold text-slate-900 mt-1">${escapeHTML(s.accountName)}</h3>
+        if (!primaryBanks.length) {
+          balancesGrid.innerHTML = `<div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-5 text-xs text-slate-500">No bank accounts configured. Add a bank in Settings to view bank balance cards.</div>`;
+        } else {
+          balancesGrid.innerHTML = primaryBanks
+            .map((acc) => {
+              const s = computeBankSummary(acc);
+              return `
+                <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs space-y-4">
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-navy-50 text-navy-700">${escapeHTML(s.subtitle)}</span>
+                      <h3 class="text-base sm:text-lg font-extrabold text-slate-900 mt-1">${escapeHTML(s.accountName)}</h3>
+                    </div>
+                    <div class="text-right tabular-nums">
+                      <span class="text-[11px] font-semibold text-slate-500 block">Remaining Balance</span>
+                      <strong class="text-xl font-extrabold ${s.remainingBalance >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${formatNPR(s.remainingBalance)}</strong>
+                      <span class="text-[11px] text-slate-400 block">≈ ${formatAUD(s.approxAud)}</span>
+                    </div>
                   </div>
-                  <div class="text-right tabular-nums">
-                    <span class="text-[11px] font-semibold text-slate-500 block">Remaining Balance</span>
-                    <strong class="text-xl font-extrabold ${s.remainingBalance >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${formatNPR(s.remainingBalance)}</strong>
-                    <span class="text-[11px] text-slate-400 block">≈ ${formatAUD(s.approxAud)}</span>
+                  <div class="grid grid-cols-3 gap-2.5 pt-3 border-t border-slate-100 text-xs tabular-nums">
+                    <div class="bg-slate-50 p-2.5 rounded-xl">
+                      <span class="text-slate-500 block text-[11px]">Opening</span>
+                      <strong class="text-slate-800">${formatCompactNPR(s.openingBalance)}</strong>
+                    </div>
+                    <div class="bg-emerald-50/70 p-2.5 rounded-xl">
+                      <span class="text-emerald-700 block text-[11px]">Money In</span>
+                      <strong class="text-emerald-700">+${formatCompactNPR(s.inflows)}</strong>
+                    </div>
+                    <div class="bg-rose-50/70 p-2.5 rounded-xl">
+                      <span class="text-rose-700 block text-[11px]">Money Out</span>
+                      <strong class="text-rose-700">-${formatCompactNPR(s.outflows)}</strong>
+                    </div>
                   </div>
                 </div>
-                <div class="grid grid-cols-3 gap-2.5 pt-3 border-t border-slate-100 text-xs tabular-nums">
-                  <div class="bg-slate-50 p-2.5 rounded-xl">
-                    <span class="text-slate-500 block text-[11px]">Opening</span>
-                    <strong class="text-slate-800">${formatCompactNPR(s.openingBalance)}</strong>
-                  </div>
-                  <div class="bg-emerald-50/70 p-2.5 rounded-xl">
-                    <span class="text-emerald-700 block text-[11px]">Money In</span>
-                    <strong class="text-emerald-700">+${formatCompactNPR(s.inflows)}</strong>
-                  </div>
-                  <div class="bg-rose-50/70 p-2.5 rounded-xl">
-                    <span class="text-rose-700 block text-[11px]">Money Out</span>
-                    <strong class="text-rose-700">-${formatCompactNPR(s.outflows)}</strong>
-                  </div>
-                </div>
-              </div>
-            `;
-          })
-          .join('');
+              `;
+            })
+            .join('');
+        }
       }
 
       if (openingGrid) {
-        openingGrid.innerHTML = primaryBanks
-          .map((acc, idx) => {
-            const prof = appState.bankProfiles[acc] || { openingBalance: 0 };
-            const inputId = `bank-opening-input-${idx}`;
-            return `
-              <div class="flex flex-col sm:flex-row sm:items-end gap-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200/80">
-                <div class="flex-1">
-                  <label for="${inputId}" class="block text-xs font-bold text-slate-700 mb-1">${escapeHTML(acc)} — Opening (NPR)</label>
-                  <input type="number" step="0.01" id="${inputId}" value="${Number(prof.openingBalance || 0).toFixed(2)}" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-navy-700" />
+        if (!primaryBanks.length) {
+          openingGrid.innerHTML = `<div class="md:col-span-2 text-xs text-slate-400">Add banks in Settings to set opening balances.</div>`;
+        } else {
+          openingGrid.innerHTML = primaryBanks
+            .map((acc, idx) => {
+              const prof = appState.bankProfiles[acc] || { openingBalance: 0 };
+              const inputId = `bank-opening-input-${idx}`;
+              return `
+                <div class="flex flex-col sm:flex-row sm:items-end gap-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200/80">
+                  <div class="flex-1">
+                    <label for="${inputId}" class="block text-xs font-bold text-slate-700 mb-1">${escapeHTML(acc)} — Opening (NPR)</label>
+                    <input type="number" step="0.01" id="${inputId}" value="${Number(prof.openingBalance || 0).toFixed(2)}" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-navy-700" />
+                  </div>
+                  <button type="button" onclick="saveBankOpeningBalance('${escapeHTML(acc).replace(/'/g, "\\'")}', '${inputId}')" class="px-4 py-2 rounded-xl bg-navy-700 hover:bg-navy-800 text-white text-xs sm:text-sm font-semibold transition">
+                    Save Opening
+                  </button>
                 </div>
-                <button type="button" onclick="saveBankOpeningBalance('${escapeHTML(acc).replace(/'/g, "\\'")}', '${inputId}')" class="px-4 py-2 rounded-xl bg-navy-700 hover:bg-navy-800 text-white text-xs sm:text-sm font-semibold transition">
-                  Save Opening
-                </button>
-              </div>
-            `;
-          })
-          .join('');
+              `;
+            })
+            .join('');
+        }
       }
 
       const pay = computePayablesSummary();
@@ -3975,36 +4131,40 @@
 
       const coverageListEl = document.getElementById('bank-coverage-list');
       if (coverageListEl) {
-        coverageListEl.innerHTML = primaryBanks
-          .map((acc) => {
-            const bSum = computeBankSummary(acc);
-            const dueForBank = pay.assignedByBank[acc] || 0;
-            const netAfterAssigned = bSum.remainingBalance - dueForBank;
-            const isShort = netAfterAssigned < 0;
-            return `
-              <div class="rounded-2xl border ${isShort ? 'border-rose-200 bg-rose-50/40' : 'border-emerald-200 bg-emerald-50/30'} p-4 space-y-2 tabular-nums">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="font-bold text-sm text-slate-900 truncate">${escapeHTML(acc)}</span>
-                  <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${isShort ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">
-                    ${isShort ? 'Shortfall' : 'Covered'}
-                  </span>
+        if (!primaryBanks.length) {
+          coverageListEl.innerHTML = `<div class="md:col-span-2 text-xs text-slate-400">No primary banks available for coverage comparison.</div>`;
+        } else {
+          coverageListEl.innerHTML = primaryBanks
+            .map((acc) => {
+              const bSum = computeBankSummary(acc);
+              const dueForBank = pay.assignedByBank[acc] || 0;
+              const netAfterAssigned = bSum.remainingBalance - dueForBank;
+              const isShort = netAfterAssigned < 0;
+              return `
+                <div class="rounded-2xl border ${isShort ? 'border-rose-200 bg-rose-50/40' : 'border-emerald-200 bg-emerald-50/30'} p-4 space-y-2 tabular-nums">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-bold text-sm text-slate-900 truncate">${escapeHTML(acc)}</span>
+                    <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${isShort ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">
+                      ${isShort ? 'Shortfall' : 'Covered'}
+                    </span>
+                  </div>
+                  <div class="flex items-center justify-between text-xs text-slate-600">
+                    <span>Remaining Balance:</span>
+                    <strong class="text-slate-900">${formatNPR(bSum.remainingBalance)}</strong>
+                  </div>
+                  <div class="flex items-center justify-between text-xs text-slate-600">
+                    <span>Assigned Bills &amp; Open Due:</span>
+                    <strong class="text-rose-600">-${formatNPR(dueForBank)}</strong>
+                  </div>
+                  <div class="pt-2 border-t border-slate-200/70 flex items-center justify-between text-xs">
+                    <span class="font-semibold text-slate-700">Buffer After Assigned Due:</span>
+                    <strong class="text-sm font-extrabold ${isShort ? 'text-rose-600' : 'text-emerald-700'}">${netAfterAssigned >= 0 ? '+' : '-'}${formatNPR(Math.abs(netAfterAssigned))}</strong>
+                  </div>
                 </div>
-                <div class="flex items-center justify-between text-xs text-slate-600">
-                  <span>Remaining Balance:</span>
-                  <strong class="text-slate-900">${formatNPR(bSum.remainingBalance)}</strong>
-                </div>
-                <div class="flex items-center justify-between text-xs text-slate-600">
-                  <span>Assigned Bills &amp; Open Due:</span>
-                  <strong class="text-rose-600">-${formatNPR(dueForBank)}</strong>
-                </div>
-                <div class="pt-2 border-t border-slate-200/70 flex items-center justify-between text-xs">
-                  <span class="font-semibold text-slate-700">Buffer After Assigned Due:</span>
-                  <strong class="text-sm font-extrabold ${isShort ? 'text-rose-600' : 'text-emerald-700'}">${netAfterAssigned >= 0 ? '+' : '-'}${formatNPR(Math.abs(netAfterAssigned))}</strong>
-                </div>
-              </div>
-            `;
-          })
-          .join('');
+              `;
+            })
+            .join('');
+        }
       }
 
       const billsListEl = document.getElementById('upcoming-bills-list');
@@ -4048,10 +4208,10 @@
       if (!bankSelect || !monthSelect) return;
 
       const prevBank = bankSelect.value;
-      bankSelect.innerHTML = appState.accounts
+      bankSelect.innerHTML = orderedAccounts
         .map((acc) => `<option value="${escapeHTML(acc)}">${escapeHTML(acc)}</option>`)
         .join('');
-      const selectedBank = appState.accounts.includes(prevBank) ? prevBank : (appState.accounts[0] || '');
+      const selectedBank = orderedAccounts.includes(prevBank) ? prevBank : (orderedAccounts[0] || '');
       bankSelect.value = selectedBank;
 
       const months = new Set();
@@ -4235,13 +4395,18 @@
       const paySummary = computePayablesSummary();
       const bankStripEl = document.getElementById('dash-bank-payables-grid');
       if (bankStripEl) {
-        const b1 = computeBankSummary(appState.accounts[0] || '');
-        const b2 = computeBankSummary(appState.accounts[1] || '');
-        const renderBankMini = (b) => `
+        const primaryBanks = getOrderedPrimaryBanks();
+        const b1 = primaryBanks[0] ? computeBankSummary(primaryBanks[0]) : null;
+        const b2 = primaryBanks[1] ? computeBankSummary(primaryBanks[1]) : null;
+        const renderBankMini = (b) => b ? `
           <div class="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5 tabular-nums">
             <div class="text-[11px] font-bold text-tealx-700 truncate">${escapeHTML(b.accountName)}</div>
             <div class="text-lg font-extrabold mt-0.5 ${b.remainingBalance >= 0 ? 'text-slate-900' : 'text-rose-600'}">${formatNPR(b.remainingBalance)}</div>
             <div class="text-[11px] text-slate-500 mt-0.5">Open ${formatCompactNPR(b.openingBalance)} · In +${formatCompactNPR(b.inflows)} · Out -${formatCompactNPR(b.outflows)}</div>
+          </div>
+        ` : `
+          <div class="rounded-xl border border-dashed border-slate-200 bg-slate-50/40 p-3.5 text-xs text-slate-400 flex items-center justify-center">
+            No bank account configured
           </div>
         `;
         bankStripEl.innerHTML = `
