@@ -1,105 +1,81 @@
-# DhanSetu — AUD ⇄ NPR Personal Finance & Two-Way Loan Tracker
+DhanSetu — Multi-Bank Statements, Salary & Company Reconciliation Ledger
 
-![Version](https://img.shields.io/badge/version-v1.2.0-1B365D?style=flat-square)
-![Architecture](https://img.shields.io/badge/architecture-single--file_HTML-335C67?style=flat-square)
-![Storage](https://img.shields.io/badge/sync-localStorage_%2B_GitHub_Gist-059669?style=flat-square)
-![Cost](https://img.shields.io/badge/cost-100%25_Free-D97706?style=flat-square)
-[![License: MIT](https://img.shields.io/badge/license-MIT-2563EB?style=flat-square)](https://opensource.org/licenses/MIT)
-[![GitHub Pages](https://img.shields.io/badge/demo-GitHub_Pages-0F766E?style=flat-square)](https://`<your-github-username>`.github.io/`<your-repo-name>`/)
+DhanSetu (v1.4.0) is a zero-backend, local-first personal finance, multi-bank passbook, and custodian salary/company reconciliation web application packaged inside a single self-contained index.html file.
 
-**DhanSetu** is a fast, privacy-first, single-file Progressive Web App (PWA) designed for cross-border personal finance between **Australian Dollars (AUD)** and **Nepalese Rupees (NPR)**. Track remittances, lock historical exchange rates, calculate FX gains/losses against your target floor rate, manage two-way loans, and sync automatically across PC, laptop, and mobile using a private GitHub Secret Gist.
+Built for professionals, remote consultants, and custodians who manage personal expenses, backdated salaries, and company/office funds across multiple bank accounts, DhanSetu keeps your real bank passbook balances 100% accurate while giving you a zero double-counting reconciliation lens to know exactly how much salary you earned, how much you used, and how much you owe the company.
 
----
+What's New in v1.4.0
 
-## ✨ Key Features
+This release upgrades DhanSetu into a unified multi-bank passbook ledger, global single-currency tracker, and non-destructive Salary & Company Reconciliation Engine on top of 100% free GitHub Secret Gist Cloud Sync.
 
-### 1. Side-by-Side AUD ⇄ NPR Ledger & FX Rate Lock
-* **Dual-Currency Entry:** Log pure AUD remittances, pure local NPR transactions, or combined card + cash entries in one unified form.
-* **Historical Rate Lock:** Every AUD transaction locks its exact **Actual Rate** (`1 AUD → NPR`), ensuring future changes to your baseline floor rate never distort past records.
-* **Automatic FX Gain / Loss:** Benchmarks every AUD conversion against your configurable **Baseline Floor Rate** (e.g., `1 AUD = 95.00 NPR`):
-  * `Actual NPR Value = (AUD Amount × Actual Rate) + Direct NPR Amount`
-  * `FX Gain / Loss = AUD Amount × (Actual Rate − Baseline Floor Rate) × (+1 for Income / −1 for Expense)`
+🧮 Zero Double-Counting Salary & Company Reconciliation
 
-### 2. Auto-Synced Two-Way Loan Tracker
-* **Debts I Owe (Loans Payable):** Track home loans, EMIs, and personal credit. Any **Expense** transaction whose *Description* matches the *Loan / Lender Name* automatically deducts from your remaining balance.
-* **Money Lent to Others (Loans Receivable):** Track money lent to friends or family with due-date status badges (*Pending*, *Partially Paid*, *Overdue*, *Fully Repaid*). Automatically syncs ledger entries categorized under **Loan Given (Money Lent Out)** and **Loan Repayment Received (From Borrower)**.
+One-by-One Transaction Sorting: Classify every ledger entry in one tap—tag incoming deposits as Company Money or My Own Money, and tag outgoing expenses as Money I Used (deducts from earned salary), Paid for Company, or From My Own Money—while keeping your raw Transactions and Bank Statements 100% untouched.
 
-### 3. Executive Dashboard & Visual Analytics
-* Real-time KPI cards for **Total Incoming (NPR & AUD)**, **Net FX Gain/Loss + Weighted Average Rate**, **Net Cash Balance**, and **Net Two-Way Loan Position**.
-* Interactive **Chart.js** bar and doughnut charts comparing inflows, outflows, debts, receivables, and category spending shares.
-* Instant period filtering by month (`YYYY-MM`) or **All Time**.
+Unreviewed Queue & Live Progress Tracker: Filter by Unreviewed Only (Sort Next) and track your sorting progress (Reviewed / Total) to clean up months of past statement entries without losing your place.
 
-### 4. Serverless Cloud Sync & Smart-Merge Backups (`v1.2.0`)
-* **Automatic GitHub Gist Cloud Sync:** Syncs across desktop, laptop, and mobile using an unlisted **Secret GitHub Gist** in your own GitHub account—zero external servers, subscriptions, or databases required.
-* **Zero-Config Gist Auto-Discovery:** Enter only your GitHub Personal Access Token on secondary devices; DhanSetu automatically locates `dhansetu_cloud_backup.json` and merges your ledger.
-* **Composite Deduplication (`buildTxFingerprint`):** Smart-merges JSON backups and cloud pulls without duplicating transactions, custom categories, accounts, debts, or borrowers, while honoring cross-device deletion tombstones.
-* **Full Export Suite:** One-click **Full JSON Backup**, **CSV Ledger Export** (for Excel/Google Sheets), **Smart-Merge Import**, and **Overwrite Restore**.
+Exact-Date & Backdated Salary Cycles: Add backdated or overlapping salary entitlement periods using exact From Date, To Date, and Settled / Entry Date fields. Cycles tally against the money you used without creating duplicate bank deductions.
 
-### 5. Offline PWA & Local PIN Security
-* **4-Digit Startup PIN Lock:** Optional SHA-256 hashed passcode screen protects your ledger whenever the app opens or refreshes.
-* **Installable Offline PWA:** Dynamic Web App Manifest and Service Worker allow home-screen installation on iOS, Android, Windows, and macOS with full `localStorage` offline support.
+Live 4-Box Settlement Scoreboard:
 
----
+My Salary Balance: Earned Salary − Money I Used (Can Still Take vs. Overused Beyond Salary)
 
-## 🚀 Hosting Live for Free on GitHub Pages
+Need to Pay Company: Company Money In − Earned Salary − Paid for Company (+ optional manual office dues)
 
-Host DhanSetu once on GitHub Pages to get a permanent link you can open and install on every device:
+My Own Separate Money: My Own Money In − From My Own Money Out
 
-1. Ensure the main application file in the root of your repository is named **`index.html`**.
-2. Keep the repository visibility **Public** *(required for free GitHub Pages hosting—only the blank app code is public; your financial entries never touch this repository)*.
-3. In your GitHub repository, go to **Settings** → **Pages** (in the left sidebar).
-4. Under **Build and deployment → Source**, select **Deploy from a branch**.
-5. Select **`main`** as the branch and **`/ (root)`** as the folder, then click **Save**.
-6. Wait 1–2 minutes and refresh the page to get your live URL:
-   `https://<your-github-username>.github.io/<your-repo-name>/`
-7. **Install on Mobile:** Open your live URL in Safari (iOS) or Chrome (Android) and tap **Share / Menu → Add to Home Screen**.
+Bank Cash Reality Check: Actual Bank Cash Left − Need to Pay Company
 
----
+🏦 Multi-Bank Passbooks & Global Single-Currency Engine
 
-## ☁️ Setting Up Automatic Cross-Device Cloud Sync
+All World Currencies (ISO 4217): Live Active Ledger Currency switcher in the Top Header and Settings (NPR, AUD, USD, EUR, GBP, INR, AED, JPY, and 150+ world currencies), updating every card, passbook statement, modal, chart, and CSV export immediately.
 
-Connect your PC, laptop, and phone in under two minutes using a free GitHub Personal Access Token:
+Individual Bank Passbook Statements: Streamlined starter setup featuring Muktinath Bank and Sunrise Bank as primary statements alongside Esewa/Khalti/ConnectIPS, Remittance, and NPR Cash (100% customizable per user), complete with inline Opening Balance editing, Bank-to-Bank Transfers (⇄), and "How Much I Need to Pay" balance coverage checks.
 
-### Step 1: Generate a Gist-Only Token on GitHub
-1. Click your GitHub profile picture (top-right) → **Settings**.
-2. Scroll down to the bottom of the left sidebar and click **Developer settings**.
-3. Click **Personal access tokens** → **Tokens (classic)** → **Generate new token (classic)**.
-4. Set **Note** to `DhanSetu Cloud Sync` and choose your preferred **Expiration** (e.g., *No expiration* or *1 year*).
-5. Under **Select scopes**, check **ONLY `gist`** (*Create gists*). Leave `repo` and all other permissions unchecked.
-6. Click **Generate token** and copy your `ghp_...` token immediately.
+Filterable Incoming / Expense Ledger & Mobile UI: One-click sub-tabs (Incoming Money (+), Expenses Out (-), Money I Used / Salary, Company In & Paid, Bank Transfers (⇄)), exact From Date → To Date filters, and an upgraded mobile bottom navigation bar with viewport-fit=cover safe-area gesture padding.
 
-### Step 2: Connect Your First Device
-1. Open DhanSetu and go to **Settings → GitHub Gist Cloud Sync**.
-2. Paste your `ghp_...` token into **GitHub Personal Access Token**.
-3. Leave **Secret Gist ID** blank and click **Connect & Sync Now**.
-4. DhanSetu will create a private `dhansetu_cloud_backup.json` Secret Gist, fill in the Gist ID automatically, and switch the top header indicator to **Synced**.
+☁️ Cloud Sync, Auto-Migration & Privacy
 
-### Step 3: Connect Additional Devices (Phone / Laptop)
-1. Open your live DhanSetu URL on your second device and go to **Settings → GitHub Gist Cloud Sync**.
-2. Paste the **same `ghp_...` token** (leave **Secret Gist ID** blank) and tap **Connect & Sync Now**.
-3. DhanSetu will auto-discover your existing Secret Gist, smart-merge any local entries, and automatically push/pull changes in the background going forward.
+GitHub Secret Gist Auto-Sync: Sync transactions, 1-by-1 reconciliation tags (reconScope), exact-date salary cycles (salaryPeriods), and active currency across phone, laptop, and PC using a GitHub Personal Access Token (gist scope only) with duplicate-safe Smart-Merge.
 
-> **Security Warning:** Never hardcode or commit your `ghp_...` token inside `index.html`. Always paste it inside the **Settings** tab in your browser so it remains stored strictly in each device's private `localStorage`.
+Legacy JSON Auto-Mapper & Permanent Deletions: Automatically maps legacy JSON account names (NPR Bank Account (Nabil/NIC) → Muktinath Bank, Sunrise Bank (NPR) → Sunrise Bank) on import and keeps deleted categories or accounts permanently removed via deletedLists.
 
----
+Two-Way Loan Tracking & PIN Security: Dedicated Debts I Owe (borrowings & EMIs) and Money Lent (borrower receivables) tabs, protected locally by an optional 4-digit SHA-256 startup PIN lock.
 
-## 🛠️ Tech Stack
+🚀 Quick Start & Deployment
 
-* **Markup & Styling:** HTML5, Tailwind CSS (CDN), Inter Typography (`tabular-nums` alignment)
-* **Visualizations:** Chart.js `v4.4.3`
-* **Storage & Sync:** Browser `localStorage` + GitHub REST API (`/gists`)
-* **Security:** Web Crypto API (`SHA-256` PIN hashing)
+Run Locally
 
----
+Download or clone this repository.
 
-## 📋 Release History
+Open index.html directly in any modern desktop or mobile browser—no build step, server, or npm install required.
 
-* **`v1.2.0`** — Added serverless GitHub Secret Gist Auto-Sync, Gist auto-discovery, live header sync status button, and cross-device deletion tombstones.
-* **`v1.1.0`** — Added Smart-Merge JSON backup import, `buildTxFingerprint` composite duplicate detection, and optional Overwrite Restore.
-* **`v1.0.0`** — Initial release with AUD ⇄ NPR ledger, FX floor rate benchmarking, auto-synced two-way loan trackers, Chart.js dashboard, 4-digit PIN lock, and PWA offline support.
+Host Free on GitHub Pages
 
----
+Push index.html and README.md to your GitHub repository's main branch.
 
-## 📄 License
+Go to Repository Settings → Pages.
 
-Personal & open-source use under the [MIT License](https://opensource.org/licenses/MIT).
+Under Build and deployment, select Deploy from a branch → choose main / / (root) → click Save.
+
+Open your live URL on mobile and tap Add to Home Screen for a full-screen app experience.
+
+🔄 Setting Up Cross-Device Cloud Sync (Optional)
+
+On GitHub, go to Settings → Developer settings → Personal access tokens → Tokens (classic).
+
+Generate a new token with only the gist scope checked.
+
+In DhanSetu, open Settings & Sync → GitHub Secret Gist Cloud Sync, paste your ghp_... token, leave Gist ID blank, and click Save Sync Credentials.
+
+Click ↑ Push to Cloud on your first device, then paste the same token on your phone or secondary laptop and click Cloud Sync in the header—DhanSetu auto-discovers your dhansetu_cloud_backup.json Secret Gist and merges your ledger, salary cycles, and 1-by-1 tags automatically.
+
+📁 Data Portability & Exports
+
+Full JSON Backup / Restore: Export complete state snapshots (Export Full JSON), merge external statement backups without duplicates (Smart-Merge Import JSON), or clean-restore (Overwrite Restore JSON).
+
+CSV Spreadsheet Exports: One-click CSV exports for Filtered Transactions, Individual Bank Passbook Statements, and the Salary & Company Reconciliation Tally.
+
+🔒 Privacy Architecture
+
+DhanSetu has zero analytics, zero tracking servers, and zero third-party databases. All financial data lives strictly in your browser's localStorage and, if configured, inside an unlisted Secret Gist owned by your personal GitHub account.
