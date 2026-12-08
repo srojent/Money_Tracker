@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Money Tracker</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>DhanSetu v1.5.0 — Global Multi-Bank Statements, Salary &amp; Office Ledger</title>
   <meta name="theme-color" content="#1B365D" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -76,18 +76,19 @@
         </div>
         <div>
           <div class="flex items-center gap-2">
-            <h1 class="font-bold text-base sm:text-lg leading-tight">MoneyTracker</h1>
-            <span class="text-[11px] bg-amberbrand/90 text-white font-semibold px-2 py-0.5 rounded-full">v1.4.0</span>
+            <h1 class="font-bold text-base sm:text-lg leading-tight">DhanSetu</h1>
+            <span class="text-[11px] bg-amberbrand/90 text-white font-semibold px-2 py-0.5 rounded-full">v1.5.0</span>
           </div>
-          <p class="text-[11px] text-slate-200">Rojent Subedi</p>
+          <p class="text-[11px] text-slate-200">Bank Passbooks • Salary &amp; Office Sheet • Multi-Currency Ledger</p>
         </div>
       </div>
 
       <div class="flex items-center gap-2 flex-wrap">
-        <div class="hidden lg:flex items-center gap-1.5 bg-white/10 border border-white/15 px-3 py-1.5 rounded-xl text-xs">
-          <span class="text-slate-300">Floor Rate:</span>
-          <strong id="headerFloorRate" class="text-white">95.00</strong>
-          <span class="text-slate-300">NPR/AUD</span>
+        <div class="flex items-center gap-1.5 bg-white/10 border border-white/20 px-2.5 py-1.5 rounded-xl text-xs" title="Switch active ledger currency">
+          <span class="text-slate-300 hidden sm:inline">Currency:</span>
+          <select id="headerCurrencySelect" onchange="changeActiveCurrency(this.value)"
+            class="bg-transparent text-white font-bold focus:outline-none cursor-pointer">
+          </select>
         </div>
         <button id="headerSyncBtn" onclick="quickCloudSync()" title="Sync with GitHub Secret Gist"
           class="bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-medium px-3 py-2 rounded-xl flex items-center gap-1.5 transition">
@@ -110,7 +111,7 @@
     </div>
 
     <!-- DESKTOP / TABLET NAVIGATION TABS -->
-    <div class="bg-slate-100 border-b border-slate-200 text-slate-700">
+    <div class="hidden md:block bg-slate-100 border-b border-slate-200 text-slate-700">
       <div class="max-w-7xl mx-auto px-3 py-2 flex items-center gap-1.5 overflow-x-auto">
         <button data-tab="dashboard" onclick="switchTab('dashboard')" class="tab-btn active whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs font-semibold transition">
           Dashboard
@@ -158,7 +159,7 @@
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
           <div class="flex items-center justify-between">
             <span class="text-xs font-semibold text-slate-500 uppercase">Combined Bank &amp; Wallet Balance</span>
-            <span class="text-xs px-2 py-0.5 rounded-full bg-blue-50 text-navy font-semibold">Live</span>
+            <span id="dashActiveCurBadge" class="text-xs px-2 py-0.5 rounded-full bg-blue-50 text-navy font-bold">NPR</span>
           </div>
           <p id="dashTotalBalance" class="text-2xl font-extrabold text-navy mt-2">NPR 0.00</p>
           <p id="dashTotalBalanceSub" class="text-xs text-slate-500 mt-1">Opening + All Inflows − All Outflows</p>
@@ -170,7 +171,7 @@
             <button onclick="jumpToFilteredTx('Income')" class="text-[11px] text-emerald-700 font-semibold hover:underline">View Inflows →</button>
           </div>
           <p id="dashTotalIncome" class="text-2xl font-extrabold text-emerald-600 mt-2">NPR 0.00</p>
-          <p id="dashTotalIncomeSub" class="text-xs text-slate-500 mt-1">Remittance, Consulting &amp; Deposits</p>
+          <p id="dashTotalIncomeSub" class="text-xs text-slate-500 mt-1">Deposits, Remittances &amp; Consulting</p>
         </div>
 
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
@@ -179,7 +180,7 @@
             <button onclick="jumpToFilteredTx('Expense')" class="text-[11px] text-rose-600 font-semibold hover:underline">View Expenses →</button>
           </div>
           <p id="dashTotalExpense" class="text-2xl font-extrabold text-rose-600 mt-2">NPR 0.00</p>
-          <p id="dashTotalExpenseSub" class="text-xs text-slate-500 mt-1">Salary: NPR 0 • Office Paid: NPR 0</p>
+          <p id="dashTotalExpenseSub" class="text-xs text-slate-500 mt-1">Salary: 0 • Office Paid: 0</p>
         </div>
 
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
@@ -188,14 +189,14 @@
             <button onclick="switchTab('banks')" class="text-[11px] text-amber-700 font-semibold hover:underline">Details →</button>
           </div>
           <p id="dashNeedToPay" class="text-2xl font-extrabold text-amber-600 mt-2">NPR 0.00</p>
-          <p id="dashNeedToPaySub" class="text-xs text-slate-500 mt-1">Office Due: NPR 0 • Bills/EMI: NPR 0</p>
+          <p id="dashNeedToPaySub" class="text-xs text-slate-500 mt-1">Office Due: 0 • Bills/EMI: 0</p>
         </div>
       </div>
 
-      <!-- Primary Two Nepal Banks Spotlight -->
+      <!-- Primary Banks Spotlight -->
       <div>
         <div class="flex items-center justify-between mb-3">
-          <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wide">Primary Nepal Banks &amp; Payment Accounts</h2>
+          <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wide">Banks &amp; Payment Accounts</h2>
           <button onclick="switchTab('banks')" class="text-xs font-semibold text-navy hover:underline">Open Full Passbook Statements →</button>
         </div>
         <div id="dashBanksGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3"></div>
@@ -236,8 +237,7 @@
                   <p id="dashLoansReceivable" class="text-sm font-bold text-slate-800 mt-0.5">NPR 0.00</p>
                 </div>
                 <div class="text-right">
-                  <p class="text-slate-500">FX Gain vs Floor</p>
-                  <p id="dashFxVariance" class="font-semibold text-slate-800">NPR 0.00</p>
+                  <button onclick="switchTab('lent')" class="text-navy font-semibold hover:underline">Loans &amp; Debts →</button>
                 </div>
               </div>
             </div>
@@ -253,7 +253,7 @@
         </div>
 
         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
-          <h3 class="text-sm font-bold text-slate-800 mb-3">Account Remaining Balances (NPR)</h3>
+          <h3 class="text-sm font-bold text-slate-800 mb-3">Account Remaining Balances (<span class="cur-code">NPR</span>)</h3>
           <div class="h-56">
             <canvas id="chartBankBalances"></canvas>
           </div>
@@ -338,7 +338,7 @@
         </div>
       </div>
 
-      <!-- 4 Live Filtered Balance Cards (Directly answers: how much incoming, how much expense, what remains) -->
+      <!-- 4 Live Filtered Balance Cards -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4">
           <span class="text-[11px] font-bold uppercase text-emerald-800">Filtered Incoming Money (+)</span>
@@ -379,8 +379,7 @@
                 <th class="py-3 px-3 font-semibold">Bank / Account</th>
                 <th class="py-3 px-3 font-semibold">Category</th>
                 <th class="py-3 px-3 font-semibold">Description &amp; Notes</th>
-                <th class="py-3 px-3 font-semibold text-right">AUD / Rate</th>
-                <th class="py-3 px-3 font-semibold text-right">Amount (NPR)</th>
+                <th class="py-3 px-3 font-semibold text-right">Amount (<span class="cur-code">NPR</span>)</th>
                 <th class="py-3 px-3 font-semibold text-center">Actions</th>
               </tr>
             </thead>
@@ -392,12 +391,12 @@
 
     <!-- ==================== TAB 3: BANK STATEMENTS & HOW MUCH I NEED TO PAY ==================== -->
     <section id="tab-banks" class="tab-panel hidden space-y-6">
-      <!-- Primary Nepal Banks Selector Cards -->
+      <!-- Primary Banks Selector Cards -->
       <div>
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
-            <h2 class="text-base font-bold text-slate-900">Individual Nepal Bank Statements &amp; Remaining Balances</h2>
-            <p class="text-xs text-slate-500">Click any bank card below to inspect its complete passbook statement, set its Opening Balance, or export CSV.</p>
+            <h2 class="text-base font-bold text-slate-900">Individual Bank Statements &amp; Remaining Balances</h2>
+            <p class="text-xs text-slate-500">Click any bank or account card below to inspect its complete passbook statement, set its Opening Balance, or export CSV.</p>
           </div>
           <button onclick="openTxModal('Transfer')" class="bg-amberbrand hover:bg-amber-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl">
             ⇄ Record Bank-to-Bank Transfer
@@ -420,7 +419,7 @@
           <!-- Inline Opening Balance Editor -->
           <div class="flex flex-wrap items-end gap-2">
             <div>
-              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Statement Opening Balance (NPR)</label>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Statement Opening Balance (<span class="cur-code">NPR</span>)</label>
               <div class="flex items-center gap-1.5">
                 <input id="stmtOpeningInput" type="number" step="0.01" placeholder="0.00"
                   class="w-36 border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-semibold bg-white" />
@@ -475,8 +474,8 @@
                 <th class="py-3 px-3 font-semibold">Date</th>
                 <th class="py-3 px-3 font-semibold">Description &amp; Reference</th>
                 <th class="py-3 px-3 font-semibold">Category / Type</th>
-                <th class="py-3 px-3 font-semibold text-right text-emerald-700">Money In (+NPR)</th>
-                <th class="py-3 px-3 font-semibold text-right text-rose-700">Money Out (-NPR)</th>
+                <th class="py-3 px-3 font-semibold text-right text-emerald-700">Money In (+<span class="cur-code">NPR</span>)</th>
+                <th class="py-3 px-3 font-semibold text-right text-rose-700">Money Out (-<span class="cur-code">NPR</span>)</th>
                 <th class="py-3 px-3 font-semibold text-right text-navy">Running Balance</th>
               </tr>
             </thead>
@@ -492,7 +491,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 class="text-base font-bold text-slate-900">How Much I Need to Pay (Upcoming Bills, Office Dues &amp; EMIs)</h3>
-              <p class="text-xs text-slate-500">Track upcoming obligations assigned to Muktinath Bank or Sunrise Bank and settle them in 1 click.</p>
+              <p class="text-xs text-slate-500">Track upcoming obligations assigned to your bank accounts and settle them in 1 click.</p>
             </div>
             <div class="text-right">
               <span class="text-[11px] text-slate-500 uppercase font-semibold">Total Need to Pay</span>
@@ -503,7 +502,7 @@
           <!-- Quick Add Upcoming Bill Form -->
           <div class="grid grid-cols-1 sm:grid-cols-5 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
             <input id="billTitleInput" type="text" placeholder="Bill / Payable Title" class="sm:col-span-2 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
-            <input id="billAmountInput" type="number" step="0.01" placeholder="Amount (NPR)" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
+            <input id="billAmountInput" type="number" step="0.01" placeholder="Amount" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
             <select id="billBankSelect" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white"></select>
             <div class="flex gap-1.5">
               <input id="billDueInput" type="date" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-xs bg-white" />
@@ -534,7 +533,7 @@
         <div>
           <span class="text-[11px] font-bold uppercase px-2 py-0.5 rounded bg-indigo-100 text-indigo-800">Personal Salary + Office Ledger</span>
           <h2 class="text-lg font-extrabold text-slate-900 mt-1">Incoming, Outgoing, My Salary &amp; Office Payable Sheet</h2>
-          <p class="text-xs text-slate-500">See total inflows, take your monthly salary from either bank, and track exactly how much you need to pay to the office.</p>
+          <p class="text-xs text-slate-500">See total inflows, take your monthly salary from any bank, and track how much you need to pay to the office.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <input id="salarySheetMonth" type="month" onchange="renderSalaryOfficeTab()" class="border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white" />
@@ -558,13 +557,13 @@
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
           <span class="text-[11px] font-bold uppercase text-emerald-700">1. Total Incoming Money</span>
           <p id="salSheetIncoming" class="text-2xl font-extrabold text-emerald-600 mt-1">NPR 0.00</p>
-          <p id="salSheetIncomingSub" class="text-xs text-slate-500 mt-1">Remits, Consulting &amp; Office Inflows</p>
+          <p id="salSheetIncomingSub" class="text-xs text-slate-500 mt-1">Deposits, Consulting &amp; Office Inflows</p>
         </div>
 
         <div class="bg-indigo-50/70 rounded-2xl p-4 border border-indigo-200 shadow-sm">
           <div class="flex items-center justify-between">
             <span class="text-[11px] font-bold uppercase text-indigo-900">2. My Salary Taken</span>
-            <span id="salSheetRemainingBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">Left: NPR 0</span>
+            <span id="salSheetRemainingBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">Left: 0</span>
           </div>
           <p id="salSheetSalaryTaken" class="text-2xl font-extrabold text-indigo-700 mt-1">NPR 0.00</p>
           <div class="mt-2 flex items-center gap-1.5">
@@ -598,7 +597,7 @@
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-5 gap-2 bg-amber-50/50 p-3 rounded-xl border border-amber-200">
           <input id="officeDueTitle" type="text" placeholder="Office Due / Client Reference" class="sm:col-span-2 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
-          <input id="officeDueAmount" type="number" step="0.01" placeholder="Amount Owed to Office (NPR)" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
+          <input id="officeDueAmount" type="number" step="0.01" placeholder="Amount Owed to Office" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
           <select id="officeDueBank" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white"></select>
           <div class="flex gap-1.5">
             <input id="officeDueDate" type="date" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-xs bg-white" />
@@ -623,10 +622,10 @@
                 <th class="py-3 px-3 font-semibold">Date</th>
                 <th class="py-3 px-3 font-semibold">Bank / Account</th>
                 <th class="py-3 px-3 font-semibold">Description &amp; Category</th>
-                <th class="py-3 px-3 font-semibold text-right text-emerald-700">Incoming (+NPR)</th>
-                <th class="py-3 px-3 font-semibold text-right text-indigo-700">My Salary (-NPR)</th>
-                <th class="py-3 px-3 font-semibold text-right text-amber-700">Paid Office (-NPR)</th>
-                <th class="py-3 px-3 font-semibold text-right text-rose-700">Other Out (-NPR)</th>
+                <th class="py-3 px-3 font-semibold text-right text-emerald-700">Incoming (+<span class="cur-code">NPR</span>)</th>
+                <th class="py-3 px-3 font-semibold text-right text-indigo-700">My Salary (-<span class="cur-code">NPR</span>)</th>
+                <th class="py-3 px-3 font-semibold text-right text-amber-700">Paid Office (-<span class="cur-code">NPR</span>)</th>
+                <th class="py-3 px-3 font-semibold text-right text-rose-700">Other Out (-<span class="cur-code">NPR</span>)</th>
                 <th class="py-3 px-3 font-semibold text-right text-navy">Running Sheet Net</th>
               </tr>
             </thead>
@@ -643,14 +642,14 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-base font-bold text-slate-900">Debts &amp; Loans I Owe (EMIs &amp; Credit)</h2>
-            <p class="text-xs text-slate-500">Track borrowings and monthly EMIs. Repayments automatically link to your selected Nepal bank statement.</p>
+            <p class="text-xs text-slate-500">Track borrowings and monthly EMIs. Repayments automatically link to your selected bank statement.</p>
           </div>
           <p id="debtsTotalRemaining" class="text-lg font-extrabold text-rose-600">Remaining: NPR 0.00</p>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-6 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
           <input id="debtNameInput" type="text" placeholder="Lender / Bank Name" class="sm:col-span-2 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
-          <input id="debtBorrowedInput" type="number" step="0.01" placeholder="Total Borrowed (NPR)" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
+          <input id="debtBorrowedInput" type="number" step="0.01" placeholder="Total Borrowed" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
           <input id="debtEmiInput" type="number" step="0.01" placeholder="Monthly EMI (Optional)" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
           <select id="debtBankSelect" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white"></select>
           <div class="flex gap-1.5">
@@ -669,15 +668,15 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-base font-bold text-slate-900">Money Lent to Borrowers (Receivables)</h2>
-            <p class="text-xs text-slate-500">Track personal loans given out and repayments received back into Muktinath Bank, Sunrise Bank, or Cash.</p>
+            <p class="text-xs text-slate-500">Track personal loans given out and repayments received back into your banks or cash wallet.</p>
           </div>
           <p id="lentTotalReceivable" class="text-lg font-extrabold text-emerald-700">Receivable: NPR 0.00</p>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-5 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
           <input id="lentNameInput" type="text" placeholder="Borrower Name (e.g. Ajay Nagarkoti)" class="sm:col-span-2 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
-          <input id="lentAmountInput" type="number" step="0.01" placeholder="Initial / Prior Lent (NPR)" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
-          <input id="lentRepaidInput" type="number" step="0.01" placeholder="Prior Repaid (NPR)" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
+          <input id="lentAmountInput" type="number" step="0.01" placeholder="Initial / Prior Lent" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
+          <input id="lentRepaidInput" type="number" step="0.01" placeholder="Prior Repaid" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
           <div class="flex gap-1.5">
             <input id="lentDueInput" type="date" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-xs bg-white" />
             <button onclick="addLentRecord()" class="bg-navy hover:bg-slate-800 text-white text-xs font-semibold px-3 py-1.5 rounded-lg whitespace-nowrap">+ Add</button>
@@ -736,7 +735,7 @@
           <label class="flex items-start gap-2 text-xs bg-blue-50/70 border border-blue-200 p-3 rounded-xl cursor-pointer">
             <input id="normalizeLegacyCheckbox" type="checkbox" checked class="mt-0.5 rounded" />
             <span>
-              <strong>Auto-map old account names on import:</strong> Maps <code>NPR Bank Account (Nabil/NIC)</code> → <code>Muktinath Bank</code>, <code>Sunrise Bank (NPR)</code> → <code>Sunrise Bank</code>, and <code>eSewa / Khalti / ConnectIPS</code> → <code>Esewa/Khalti/ConnectIPS</code>.
+              <strong>Auto-map legacy account names on import:</strong> Maps <code>NPR Bank Account (Nabil/NIC)</code> → <code>Muktinath Bank</code>, <code>Sunrise Bank (NPR)</code> → <code>Sunrise Bank</code>, and <code>eSewa / Khalti / ConnectIPS</code> → <code>Esewa/Khalti/ConnectIPS</code>.
             </span>
           </label>
 
@@ -765,15 +764,15 @@
         </div>
       </div>
 
-      <!-- Floor FX Rate & 4-Digit PIN Lock -->
+      <!-- Active Global Currency & 4-Digit PIN Lock -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
-          <h3 class="text-base font-bold text-slate-900">Baseline Floor Exchange Rate (AUD → NPR)</h3>
-          <p class="text-xs text-slate-500">Used to measure FX gain/loss on incoming AUD remittances and consulting fees.</p>
-          <div class="flex items-center gap-2">
-            <input id="baselineRateInput" type="number" step="0.01" class="w-36 border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold" />
-            <button onclick="saveBaselineRate()" class="bg-navy hover:bg-slate-800 text-white text-xs font-semibold px-4 py-2.5 rounded-xl">
-              Save Floor Rate
+          <h3 class="text-base font-bold text-slate-900">Active Ledger Currency (All World Currencies)</h3>
+          <p class="text-xs text-slate-500">Choose one active currency for your ledger (e.g., NPR in Nepal, AUD in Australia, USD, EUR, GBP, INR, AED, JPY). All statements, cards, and exports update immediately.</p>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="settingsCurrencySelect" class="flex-1 min-w-[200px] border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold bg-white"></select>
+            <button onclick="changeActiveCurrency(document.getElementById('settingsCurrencySelect').value)" class="bg-navy hover:bg-slate-800 text-white text-xs font-semibold px-4 py-2.5 rounded-xl">
+              Apply Currency
             </button>
           </div>
         </div>
@@ -797,16 +796,16 @@
         </div>
       </div>
 
-      <!-- Customize Accounts & Categories (With Tombstone Deletion Fix) -->
+      <!-- Customize Accounts & Categories (With Tombstone Deletion Persistence) -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
         <!-- Banks & Payment Accounts -->
         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
           <div>
             <h3 class="text-sm font-bold text-slate-900">Banks &amp; Payment Accounts</h3>
-            <p class="text-[11px] text-slate-500">Muktinath Bank &amp; Sunrise Bank lead as primary statements. Deleted items stay permanently deleted.</p>
+            <p class="text-[11px] text-slate-500">Customize your own banks or wallets. Deleted items stay permanently deleted across reloads and sync.</p>
           </div>
           <div class="flex gap-1.5">
-            <input id="newAccountInput" type="text" placeholder="Add account..." class="flex-1 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs" />
+            <input id="newAccountInput" type="text" placeholder="Add bank or account..." class="flex-1 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs" />
             <button onclick="addListItem('accounts', 'newAccountInput')" class="bg-navy text-white text-xs font-semibold px-3 py-1.5 rounded-lg">Add</button>
           </div>
           <ul id="settingsAccountsList" class="space-y-1.5 text-xs"></ul>
@@ -842,7 +841,7 @@
 
   </main>
 
-<!-- MOBILE BOTTOM NAVIGATION -->
+  <!-- MOBILE BOTTOM NAVIGATION (UPGRADED READABLE FONT & SAFE-AREA PADDING) -->
   <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t-2 border-slate-200 shadow-[0_-4px_12px_rgba(15,23,42,0.08)] z-30 grid grid-cols-5 text-xs sm:text-sm font-bold text-slate-700 pb-[env(safe-area-inset-bottom)]">
     <button data-tab="dashboard" onclick="switchTab('dashboard')" class="tab-btn active py-3.5 px-1 flex flex-col items-center justify-center rounded-none"><span>Home</span></button>
     <button data-tab="transactions" onclick="switchTab('transactions')" class="tab-btn py-3.5 px-1 flex flex-col items-center justify-center rounded-none"><span>In / Out</span></button>
@@ -851,7 +850,7 @@
     <button data-tab="settings" onclick="switchTab('settings')" class="tab-btn py-3.5 px-1 flex flex-col items-center justify-center rounded-none"><span>Settings</span></button>
   </nav>
 
-  <!-- ADD / EDIT TRANSACTION MODAL -->
+  <!-- ADD / EDIT TRANSACTION MODAL (SINGLE ACTIVE CURRENCY) -->
   <div id="txModal" class="fixed inset-0 z-40 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200">
       <div class="px-5 py-3.5 bg-navy text-white flex items-center justify-between">
@@ -901,33 +900,18 @@
 
         <div>
           <label class="block font-semibold text-slate-700 mb-1">Description</label>
-          <input id="txDescInput" type="text" required placeholder="e.g. Consulting Remittance, Monthly Salary Draw, Groceries..."
+          <input id="txDescInput" type="text" required placeholder="e.g. Consulting Deposit, Monthly Salary Draw, Groceries..."
             class="w-full border border-slate-300 rounded-xl px-3 py-2" />
         </div>
 
-        <!-- Currency / Amount Input Box -->
-        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2.5">
+        <!-- Single Active Currency Amount Input Box -->
+        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2">
           <div class="flex items-center justify-between">
-            <span class="font-bold text-slate-700">Amount Entry (Direct NPR or AUD × Rate)</span>
+            <label for="txDirectNprInput" class="font-bold text-slate-700">Transaction Amount (<span id="modalCurrencyCode" class="cur-code">NPR</span>)</label>
             <span id="txComputedPreview" class="font-extrabold text-navy">NPR 0.00</span>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            <div>
-              <label class="block text-[11px] text-slate-500 mb-0.5">Direct NPR Amount</label>
-              <input id="txDirectNprInput" type="number" step="0.01" placeholder="e.g. 50000" oninput="updateModalAmountPreview('npr')"
-                class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold bg-white" />
-            </div>
-            <div>
-              <label class="block text-[11px] text-slate-500 mb-0.5">OR AUD Amount</label>
-              <input id="txAudInput" type="number" step="0.01" placeholder="0.00" oninput="updateModalAmountPreview('aud')"
-                class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white" />
-            </div>
-            <div>
-              <label class="block text-[11px] text-slate-500 mb-0.5">Exchange Rate</label>
-              <input id="txRateInput" type="number" step="0.01" placeholder="95" oninput="updateModalAmountPreview('aud')"
-                class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white" />
-            </div>
-          </div>
+          <input id="txDirectNprInput" type="number" step="0.01" required placeholder="e.g. 5000" oninput="updateModalAmountPreview()"
+            class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold bg-white" />
         </div>
 
         <div>
@@ -949,11 +933,11 @@
   </div>
 
   <!-- TOAST NOTIFICATION -->
-  <div id="toastBox" class="fixed bottom-16 md:bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-xl border border-slate-700"></div>
+  <div id="toastBox" class="fixed bottom-20 md:bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-xl border border-slate-700"></div>
 
   <script>
     // ============================================================================
-    // 1. CONSTANTS, DEFAULTS & EXACT 5 NEPAL ACCOUNTS
+    // 1. CONSTANTS, DEFAULTS & CUSTOMIZABLE STARTER ACCOUNTS
     // ============================================================================
     const STORAGE_KEY = 'dhansetu_app_state_v1';
     const PIN_STORAGE_KEY = 'dhansetu_pin_hash_v1';
@@ -973,9 +957,9 @@
     const OFFICE_PAID_CATEGORY = 'Paid to Office / Office Settlement';
 
     const DEFAULT_INCOME_CATEGORIES = [
-      'Remittance / FX Transfer',
+      'Remittance / Transfer',
       'Freelance / Consulting',
-      'Salary / Wages (AUD)',
+      'Salary / Wages',
       OFFICE_IN_CATEGORY,
       'Loan Repayment Received (From Borrower)',
       'Interest / Dividends',
@@ -1020,10 +1004,10 @@
           date: '2026-12-01',
           type: 'Income',
           category: 'Freelance / Consulting',
-          description: 'Foreign Consulting Remittance',
-          audAmount: 2500,
-          actualRate: 96.2,
-          directNprAmount: 0,
+          description: 'Consulting Payment Received',
+          audAmount: 0,
+          actualRate: 1,
+          directNprAmount: 240500,
           account: 'Muktinath Bank',
           status: 'Cleared',
           notes: 'Sample entry — clear or import your JSON anytime',
@@ -1036,7 +1020,7 @@
           category: OFFICE_IN_CATEGORY,
           description: 'Client Project Settlement Received (Office Share Included)',
           audAmount: 0,
-          actualRate: 95,
+          actualRate: 1,
           directNprAmount: 120000,
           account: 'Sunrise Bank',
           status: 'Cleared',
@@ -1050,7 +1034,7 @@
           category: SALARY_CATEGORY,
           description: 'Monthly Personal Salary Draw',
           audAmount: 0,
-          actualRate: 95,
+          actualRate: 1,
           directNprAmount: 65000,
           account: 'Muktinath Bank',
           status: 'Cleared',
@@ -1064,7 +1048,7 @@
           category: OFFICE_PAID_CATEGORY,
           description: 'Office Settlement Transfer',
           audAmount: 0,
-          actualRate: 95,
+          actualRate: 1,
           directNprAmount: 45000,
           account: 'Sunrise Bank',
           status: 'Cleared',
@@ -1076,7 +1060,8 @@
 
     function createFreshDefaultState() {
       return {
-        version: '1.4.0',
+        version: '1.5.0',
+        currency: 'NPR',
         baselineRate: 95,
         monthlySalaryTarget: 75000,
         accounts: [...DEFAULT_ACCOUNTS],
@@ -1088,11 +1073,11 @@
           expenseCategories: []
         },
         bankProfiles: {
-          'Muktinath Bank': { openingBalance: 0, currency: 'NPR', isPrimary: true },
-          'Sunrise Bank': { openingBalance: 0, currency: 'NPR', isPrimary: true },
-          'Esewa/Khalti/ConnectIPS': { openingBalance: 0, currency: 'NPR', isPrimary: false },
-          'Remittance': { openingBalance: 0, currency: 'NPR', isPrimary: false },
-          'NPR Cash': { openingBalance: 0, currency: 'NPR', isPrimary: false }
+          'Muktinath Bank': { openingBalance: 0, isPrimary: true },
+          'Sunrise Bank': { openingBalance: 0, isPrimary: true },
+          'Esewa/Khalti/ConnectIPS': { openingBalance: 0, isPrimary: false },
+          'Remittance': { openingBalance: 0, isPrimary: false },
+          'NPR Cash': { openingBalance: 0, isPrimary: false }
         },
         transactions: getDefaultSampleTransactions(),
         upcomingBills: [],
@@ -1112,6 +1097,10 @@
       const base = createFreshDefaultState();
       if (!raw || typeof raw !== 'object') return base;
 
+      const activeCur = (typeof raw.currency === 'string' && raw.currency.trim())
+        ? raw.currency.trim().toUpperCase()
+        : 'NPR';
+
       const deleted = {
         accounts: Array.isArray(raw.deletedLists?.accounts) ? raw.deletedLists.accounts : [],
         incomeCategories: Array.isArray(raw.deletedLists?.incomeCategories) ? raw.deletedLists.incomeCategories : [],
@@ -1121,7 +1110,6 @@
       const buildList = (savedArr, defaultArr, deletedArr) => {
         const source = Array.isArray(savedArr) ? savedArr : defaultArr;
         const merged = [...source];
-        // Ensure new salary/office categories appear unless explicitly deleted by user
         for (const item of defaultArr) {
           if (!merged.includes(item) && !deletedArr.includes(item)) {
             if (!Array.isArray(savedArr) || item === SALARY_CATEGORY || item === OFFICE_IN_CATEGORY || item === OFFICE_PAID_CATEGORY) {
@@ -1132,7 +1120,6 @@
         return merged.filter(x => x && !deletedArr.includes(x));
       };
 
-      // For accounts: strictly honor saved accounts minus deletedLists; never re-inject unwanted legacy defaults
       let accounts = Array.isArray(raw.accounts)
         ? raw.accounts.filter(a => a && !deleted.accounts.includes(a))
         : DEFAULT_ACCOUNTS.filter(a => !deleted.accounts.includes(a));
@@ -1146,14 +1133,14 @@
         if (!bankProfiles[acc]) {
           bankProfiles[acc] = {
             openingBalance: 0,
-            currency: 'NPR',
-            isPrimary: acc === 'Muktinath Bank' || acc === 'Sunrise Bank' || idx < 2
+            isPrimary: idx < 2
           };
         }
       });
 
       return {
-        version: '1.4.0',
+        version: '1.5.0',
+        currency: activeCur,
         baselineRate: Number(raw.baselineRate) > 0 ? Number(raw.baselineRate) : 95,
         monthlySalaryTarget: Number(raw.monthlySalaryTarget) >= 0 ? Number(raw.monthlySalaryTarget) : 75000,
         accounts,
@@ -1174,7 +1161,6 @@
       try {
         let rawStr = localStorage.getItem(STORAGE_KEY);
         if (!rawStr) {
-          // Check any prior DhanSetu localStorage key automatically so upgrading index.html preserves user data
           for (let i = 0; i < localStorage.length; i++) {
             const k = localStorage.key(i);
             if (k && k.toLowerCase().includes('dhansetu') && k !== PIN_STORAGE_KEY && k !== GIST_TOKEN_KEY && k !== GIST_ID_KEY) {
@@ -1211,28 +1197,87 @@
     }
 
     // ============================================================================
-    // 3. CORE FINANCIAL CALCULATIONS
+    // 3. GLOBAL SINGLE-CURRENCY ENGINE & CORE CALCULATIONS
     // ============================================================================
+    function getActiveCurrency() {
+      return (appState.currency || 'NPR').toUpperCase();
+    }
+
+    function getWorldCurrencies() {
+      const priority = [
+        'NPR', 'AUD', 'USD', 'EUR', 'GBP', 'INR', 'AED', 'CAD',
+        'SGD', 'JPY', 'QAR', 'SAR', 'MYR', 'KRW', 'CNY', 'CHF', 'NZD', 'HKD', 'THB', 'BDT', 'PKR', 'LKR'
+      ];
+      const all = [...priority];
+      if (typeof Intl !== 'undefined' && typeof Intl.supportedValuesOf === 'function') {
+        try {
+          Intl.supportedValuesOf('currency').forEach(code => {
+            if (!all.includes(code)) all.push(code);
+          });
+        } catch (_) {}
+      }
+      return all;
+    }
+
+    function populateCurrencySelectors() {
+      const cur = getActiveCurrency();
+      const codes = getWorldCurrencies();
+      let displayNames = null;
+      try {
+        displayNames = new Intl.DisplayNames(['en'], { type: 'currency' });
+      } catch (_) {}
+
+      const headSel = document.getElementById('headerCurrencySelect');
+      if (headSel) {
+        if (headSel.options.length !== codes.length) {
+          headSel.innerHTML = codes.map(c => `<option value="${c}" class="text-slate-900">${c}</option>`).join('');
+        }
+        headSel.value = cur;
+      }
+
+      const setSel = document.getElementById('settingsCurrencySelect');
+      if (setSel) {
+        if (setSel.options.length !== codes.length) {
+          setSel.innerHTML = codes.map(c => {
+            let fullName = c;
+            if (displayNames) {
+              try { fullName = displayNames.of(c) || c; } catch (_) {}
+            }
+            return `<option value="${c}">${c} — ${escapeHtml(fullName)}</option>`;
+          }).join('');
+        }
+        setSel.value = cur;
+      }
+
+      document.querySelectorAll('.cur-code').forEach(el => {
+        el.textContent = cur;
+      });
+      setText('dashActiveCurBadge', cur);
+    }
+
+    function changeActiveCurrency(newCode) {
+      if (!newCode) return;
+      appState.currency = newCode.trim().toUpperCase();
+      saveState();
+      renderAll();
+      showToast(`Active currency switched to ${appState.currency}`);
+    }
+
     function fmtNPR(val) {
       const n = Number(val) || 0;
       const sign = n < 0 ? '-' : '';
-      return sign + 'NPR ' + Math.abs(n).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const code = getActiveCurrency();
+      const locale = (code === 'NPR' || code === 'INR' || code === 'BDT' || code === 'PKR') ? 'en-IN' : 'en-US';
+      return sign + code + ' ' + Math.abs(n).toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
-    function getTxNpr(tx) {
-      const direct = Number(tx.directNprAmount) || 0;
+    // Reads direct amount first; seamlessly falls back to audAmount * actualRate for legacy backups
+    function getTxAmount(tx) {
+      const direct = Number(tx.amount ?? tx.directNprAmount) || 0;
       if (direct > 0) return direct;
       const aud = Number(tx.audAmount) || 0;
-      const rate = Number(tx.actualRate) || Number(appState.baselineRate) || 95;
+      const rate = Number(tx.actualRate) || Number(appState.baselineRate) || 1;
       return aud * rate;
-    }
-
-    function getTxFxGain(tx) {
-      if (tx.type !== 'Income') return 0;
-      const aud = Number(tx.audAmount) || 0;
-      if (aud <= 0) return 0;
-      const rate = Number(tx.actualRate) || Number(appState.baselineRate) || 95;
-      return aud * (rate - (Number(appState.baselineRate) || 95));
     }
 
     function isSalaryTx(tx) {
@@ -1254,9 +1299,8 @@
     }
 
     function getOrderedStatementAccounts() {
-      const primaryOrder = ['Muktinath Bank', 'Sunrise Bank', 'Esewa/Khalti/ConnectIPS', 'Remittance', 'NPR Cash'];
+      const preferredTop = ['Muktinath Bank', 'Sunrise Bank'];
       const present = [...appState.accounts];
-      // Also include any account referenced by transactions that isn't deleted
       appState.transactions.forEach(t => {
         if (t.account && !present.includes(t.account) && !appState.deletedLists.accounts.includes(t.account)) {
           present.push(t.account);
@@ -1266,12 +1310,12 @@
         }
       });
       return present.sort((a, b) => {
-        const ia = primaryOrder.indexOf(a);
-        const ib = primaryOrder.indexOf(b);
+        const ia = preferredTop.indexOf(a);
+        const ib = preferredTop.indexOf(b);
         if (ia !== -1 && ib !== -1) return ia - ib;
         if (ia !== -1) return -1;
         if (ib !== -1) return 1;
-        return a.localeCompare(b);
+        return 0;
       });
     }
 
@@ -1281,13 +1325,12 @@
       let moneyOut = 0;
       let txCount = 0;
 
-      // Sort chronologically for passbook rows
       const sorted = [...appState.transactions].sort((a, b) => (a.date || '').localeCompare(b.date || '') || String(a.id).localeCompare(String(b.id)));
       let running = opening;
       const rows = [];
 
       for (const tx of sorted) {
-        const amt = getTxNpr(tx);
+        const amt = getTxAmount(tx);
         let credit = 0;
         let debit = 0;
         let touches = false;
@@ -1346,7 +1389,7 @@
       for (const tx of appState.transactions) {
         if (monthPrefix && !(tx.date || '').startsWith(monthPrefix)) continue;
         if (bankFilter !== 'ALL' && tx.account !== bankFilter) continue;
-        const amt = getTxNpr(tx);
+        const amt = getTxAmount(tx);
         if (isOfficeInTx(tx)) officeTxIn += amt;
         if (isOfficePaidTx(tx)) officeTxPaid += amt;
       }
@@ -1370,22 +1413,24 @@
 
       const pendingExpensesTotal = appState.transactions
         .filter(t => t.type === 'Expense' && t.status === 'Pending')
-        .reduce((s, t) => s + getTxNpr(t), 0);
+        .reduce((s, t) => s + getTxAmount(t), 0);
 
       let scheduledEmiTotal = 0;
       let totalDebtRemaining = 0;
+      const defaultPrimaryBank = appState.accounts[0] || 'Muktinath Bank';
+
       const debtDetails = appState.debtsOwed.map(d => {
         const ledgerPaid = appState.transactions
           .filter(t => t.type === 'Expense' && t.category === 'Loan & EMI Repayment' &&
             ((t.description || '').toLowerCase().includes((d.name || '').toLowerCase()) ||
              (t.notes || '').toLowerCase().includes((d.name || '').toLowerCase())))
-          .reduce((s, t) => s + getTxNpr(t), 0);
+          .reduce((s, t) => s + getTxAmount(t), 0);
         const totalRepaid = (Number(d.priorRepaid) || 0) + ledgerPaid;
         const remaining = Math.max(0, (Number(d.priorBorrowed) || 0) - totalRepaid);
         totalDebtRemaining += remaining;
         const nextDue = remaining > 0 ? (Number(d.monthlyEmi) > 0 ? Math.min(remaining, Number(d.monthlyEmi)) : remaining) : 0;
         scheduledEmiTotal += nextDue;
-        return { ...d, ledgerPaid, totalRepaid, remaining, nextDue };
+        return { ...d, assignedBank: d.assignedBank || defaultPrimaryBank, ledgerPaid, totalRepaid, remaining, nextDue };
       });
 
       const officeSummary = computeOfficePayableSummary();
@@ -1410,11 +1455,11 @@
         const ledgerGiven = appState.transactions
           .filter(t => t.type === 'Expense' && t.category === 'Loan Given (Money Lent Out)' &&
             ((t.description || '').toLowerCase().includes(nameLow) || (t.notes || '').toLowerCase().includes(nameLow)))
-          .reduce((s, t) => s + getTxNpr(t), 0);
+          .reduce((s, t) => s + getTxAmount(t), 0);
         const ledgerRepaid = appState.transactions
           .filter(t => t.type === 'Income' && t.category === 'Loan Repayment Received (From Borrower)' &&
             ((t.description || '').toLowerCase().includes(nameLow) || (t.notes || '').toLowerCase().includes(nameLow)))
-          .reduce((s, t) => s + getTxNpr(t), 0);
+          .reduce((s, t) => s + getTxAmount(t), 0);
         const totalLent = (Number(l.priorLent) || 0) + ledgerGiven;
         const totalRepaid = (Number(l.priorRepaid) || 0) + ledgerRepaid;
         const remaining = Math.max(0, totalLent - totalRepaid);
@@ -1443,6 +1488,9 @@
     function jumpToFilteredTx(viewType, accountName) {
       activeTxViewFilter = viewType || 'ALL';
       switchTab('transactions');
+      document.querySelectorAll('.subtab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.txview === activeTxViewFilter);
+      });
       if (accountName) {
         const sel = document.getElementById('filterTxAccount');
         if (sel) sel.value = accountName;
@@ -1455,9 +1503,7 @@
       const banner = document.getElementById('sampleBanner');
       if (banner) banner.classList.toggle('hidden', !hasSamples);
 
-      const floorEl = document.getElementById('headerFloorRate');
-      if (floorEl) floorEl.textContent = (Number(appState.baselineRate) || 95).toFixed(2);
-
+      populateCurrencySelectors();
       populateSharedSelects();
       renderDashboardTab();
       renderTransactionsTab();
@@ -1507,15 +1553,13 @@
       let totalOut = 0;
       let totalSalary = 0;
       let totalOfficePaid = 0;
-      let totalFxGain = 0;
       const curMonth = new Date().toISOString().slice(0, 7);
       let salaryThisMonth = 0;
 
       for (const tx of appState.transactions) {
-        const amt = getTxNpr(tx);
+        const amt = getTxAmount(tx);
         if (tx.type === 'Income') {
           totalIn += amt;
-          totalFxGain += getTxFxGain(tx);
         } else if (tx.type === 'Expense') {
           totalOut += amt;
           if (isSalaryTx(tx)) {
@@ -1543,13 +1587,13 @@
       setText('dashOfficePayable', fmtNPR(payables.officeNetPayable));
       setText('dashOfficePaid', fmtNPR(totalOfficePaid));
       setText('dashLoansReceivable', fmtNPR(lent.totalReceivable));
-      setText('dashFxVariance', (totalFxGain >= 0 ? '+' : '') + fmtNPR(totalFxGain));
 
-      // Render Bank Cards on Dashboard
       const grid = document.getElementById('dashBanksGrid');
       if (grid) {
+        const cur = getActiveCurrency();
+        const locale = (cur === 'NPR' || cur === 'INR') ? 'en-IN' : 'en-US';
         grid.innerHTML = summaries.map((b, idx) => {
-          const isPrimary = b.account === 'Muktinath Bank' || b.account === 'Sunrise Bank' || idx < 2;
+          const isPrimary = idx < 2;
           return `
             <div onclick="openBankStatement('${escapeJs(b.account)}')"
               class="cursor-pointer rounded-2xl p-4 border transition hover:shadow-md ${isPrimary ? 'bg-white border-navy/30 ring-1 ring-navy/10' : 'bg-white border-slate-200'}">
@@ -1559,8 +1603,8 @@
               </div>
               <p class="text-lg font-extrabold ${b.remainingBalance >= 0 ? 'text-navy' : 'text-rose-600'} mt-2">${fmtNPR(b.remainingBalance)}</p>
               <div class="mt-2 pt-2 border-t border-slate-100 flex justify-between text-[11px] text-slate-500">
-                <span class="text-emerald-700">+${Math.round(b.moneyIn).toLocaleString('en-IN')}</span>
-                <span class="text-rose-600">-${Math.round(b.moneyOut).toLocaleString('en-IN')}</span>
+                <span class="text-emerald-700">+${Math.round(b.moneyIn).toLocaleString(locale)}</span>
+                <span class="text-rose-600">-${Math.round(b.moneyOut).toLocaleString(locale)}</span>
               </div>
             </div>
           `;
@@ -1572,6 +1616,7 @@
 
     function renderDashboardCharts(summaries, salaryTotal, officePaidTotal, otherExpenseTotal) {
       if (typeof Chart === 'undefined') return;
+      const cur = getActiveCurrency();
 
       const ctx1 = document.getElementById('chartBankBalances');
       if (ctx1) {
@@ -1581,7 +1626,7 @@
           data: {
             labels: summaries.map(s => s.account),
             datasets: [{
-              label: 'Remaining Balance (NPR)',
+              label: `Remaining Balance (${cur})`,
               data: summaries.map(s => Number(s.remainingBalance.toFixed(2))),
               backgroundColor: ['#1B365D', '#335C67', '#059669', '#D97706', '#64748B'],
               borderRadius: 6
@@ -1683,7 +1728,7 @@
       let transferSum = 0;
 
       for (const tx of filtered) {
-        const amt = getTxNpr(tx);
+        const amt = getTxAmount(tx);
         if (tx.type === 'Income') {
           inSum += amt;
           inCount++;
@@ -1730,12 +1775,12 @@
       if (!tbody) return;
 
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400">No transactions match your current tab/filter selection.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">No transactions match your current tab/filter selection.</td></tr>`;
         return;
       }
 
       tbody.innerHTML = filtered.map(tx => {
-        const amt = getTxNpr(tx);
+        const amt = getTxAmount(tx);
         const badgeClass = tx.type === 'Income'
           ? 'bg-emerald-100 text-emerald-800'
           : tx.type === 'Transfer'
@@ -1751,9 +1796,6 @@
         const accDisplay = tx.type === 'Transfer'
           ? `${escapeHtml(tx.account)} → ${escapeHtml(tx.toAccount || '')}`
           : escapeHtml(tx.account || '');
-        const audInfo = Number(tx.audAmount) > 0
-          ? `AUD ${Number(tx.audAmount).toFixed(2)} @ ${Number(tx.actualRate || appState.baselineRate).toFixed(2)}`
-          : 'Direct NPR';
 
         return `
           <tr class="hover:bg-slate-50/90">
@@ -1767,7 +1809,6 @@
               <div class="font-semibold text-slate-800">${escapeHtml(tx.description || '')}</div>
               ${tx.notes ? `<div class="text-[11px] text-slate-500">${escapeHtml(tx.notes)}</div>` : ''}
             </td>
-            <td class="py-2.5 px-3 text-right whitespace-nowrap text-slate-500">${audInfo}</td>
             <td class="py-2.5 px-3 text-right whitespace-nowrap font-bold ${amtColor}">${sign}${fmtNPR(amt)}</td>
             <td class="py-2.5 px-3 text-center whitespace-nowrap">
               <button onclick="editTransaction('${escapeJs(tx.id)}')" class="text-navy hover:underline font-semibold mr-2">Edit</button>
@@ -1796,13 +1837,13 @@
       if (selector) {
         selector.innerHTML = allSummaries.map((b, idx) => {
           const isSelected = b.account === selectedStatementBank;
-          const isPrimary = b.account === 'Muktinath Bank' || b.account === 'Sunrise Bank' || idx < 2;
+          const isPrimary = idx < 2;
           return `
             <div onclick="selectedStatementBank='${escapeJs(b.account)}'; renderBanksTab();"
               class="bank-pill ${isSelected ? 'active' : 'bg-white border-slate-200'} cursor-pointer rounded-2xl p-4 border transition">
               <div class="flex items-center justify-between gap-1">
                 <span class="text-xs font-bold text-slate-900 truncate">${escapeHtml(b.account)}</span>
-                ${isPrimary ? '<span class="text-[10px] bg-navy text-white px-1.5 py-0.5 rounded font-semibold">Nepal Bank</span>' : ''}
+                ${isPrimary ? '<span class="text-[10px] bg-navy text-white px-1.5 py-0.5 rounded font-semibold">Primary</span>' : ''}
               </div>
               <p class="text-base font-extrabold text-navy mt-2">${fmtNPR(b.remainingBalance)}</p>
               <p class="text-[11px] text-slate-500 mt-1">Open: ${fmtNPR(b.openingBalance)}</p>
@@ -1861,7 +1902,6 @@
         tbody.innerHTML = openingRow + (txRows || `<tr><td colspan="6" class="py-6 text-center text-slate-400">No statement transactions for this filter.</td></tr>`);
       }
 
-      // Render "How Much I Need to Pay" & Coverage Check
       const payables = computeDebtsAndPayables();
       setText('payablesGrandTotal', fmtNPR(payables.grandNeedToPay));
 
@@ -1889,7 +1929,7 @@
             <div class="p-3 rounded-xl border border-rose-200 bg-rose-50/50 flex flex-wrap items-center justify-between gap-2 text-xs">
               <div>
                 <span class="font-bold text-slate-900">Loan / EMI: ${escapeHtml(d.name)}</span>
-                <p class="text-[11px] text-slate-500">Bank: ${escapeHtml(d.assignedBank || 'Muktinath Bank')} • Due: ${escapeHtml(d.dueDate || 'Scheduled')}</p>
+                <p class="text-[11px] text-slate-500">Bank: ${escapeHtml(d.assignedBank)} • Due: ${escapeHtml(d.dueDate || 'Scheduled')}</p>
               </div>
               <div class="flex items-center gap-2">
                 <strong class="text-rose-700">${fmtNPR(d.nextDue)}</strong>
@@ -1918,12 +1958,11 @@
         billsContainer.innerHTML = itemsHtml || `<p class="text-xs text-slate-400 py-4 text-center">No unpaid bills, office payables, or scheduled EMIs right now.</p>`;
       }
 
-      // Per-Bank Coverage Check
       const covEl = document.getElementById('bankCoverageList');
       if (covEl) {
         covEl.innerHTML = allSummaries.slice(0, 3).map(b => {
           const billsForBank = payables.unpaidBills.filter(x => x.bank === b.account).reduce((s, x) => s + (Number(x.amount) || 0), 0);
-          const emiForBank = payables.debtDetails.filter(d => (d.assignedBank || 'Muktinath Bank') === b.account).reduce((s, d) => s + d.nextDue, 0);
+          const emiForBank = payables.debtDetails.filter(d => d.assignedBank === b.account).reduce((s, d) => s + d.nextDue, 0);
           const offForBank = computeOfficePayableSummary('', b.account).netOfficePayable;
           const totalAssigned = billsForBank + emiForBank + offForBank;
           const afterPay = b.remainingBalance - totalAssigned;
@@ -1950,7 +1989,7 @@
     function saveSelectedBankOpeningBalance() {
       const val = Number(document.getElementById('stmtOpeningInput')?.value) || 0;
       if (!appState.bankProfiles[selectedStatementBank]) {
-        appState.bankProfiles[selectedStatementBank] = { openingBalance: 0, currency: 'NPR' };
+        appState.bankProfiles[selectedStatementBank] = { openingBalance: 0 };
       }
       appState.bankProfiles[selectedStatementBank].openingBalance = val;
       saveState();
@@ -1961,10 +2000,10 @@
     function addUpcomingBill() {
       const title = (document.getElementById('billTitleInput')?.value || '').trim();
       const amount = Number(document.getElementById('billAmountInput')?.value) || 0;
-      const bank = document.getElementById('billBankSelect')?.value || 'Muktinath Bank';
+      const bank = document.getElementById('billBankSelect')?.value || appState.accounts[0] || 'Muktinath Bank';
       const dueDate = document.getElementById('billDueInput')?.value || '';
       if (!title || amount <= 0) {
-        showToast('Enter bill title and valid NPR amount.');
+        showToast(`Enter bill title and a valid ${getActiveCurrency()} amount.`);
         return;
       }
       appState.upcomingBills.push({
@@ -1993,9 +2032,9 @@
         category: 'Other Expense',
         description: bill.title,
         audAmount: 0,
-        actualRate: appState.baselineRate || 95,
+        actualRate: 1,
         directNprAmount: Number(bill.amount) || 0,
-        account: bill.bank || 'Muktinath Bank',
+        account: bill.bank || appState.accounts[0] || 'Muktinath Bank',
         status: 'Cleared',
         notes: 'Settled from How Much I Need to Pay',
         isSample: false
@@ -2037,7 +2076,7 @@
       let runningNet = 0;
 
       const bodyHtml = rows.map(tx => {
-        const amt = getTxNpr(tx);
+        const amt = getTxAmount(tx);
         let colIn = 0, colSal = 0, colOff = 0, colOther = 0;
         if (tx.type === 'Income') {
           colIn = amt;
@@ -2107,7 +2146,6 @@
         `;
       }
 
-      // Render Office Dues list
       const duesEl = document.getElementById('officeDuesList');
       if (duesEl) {
         if (appState.officeDues.length === 0) {
@@ -2146,11 +2184,11 @@
       const curMonth = new Date().toISOString().slice(0, 7);
       const takenSoFar = appState.transactions
         .filter(t => isSalaryTx(t) && (t.date || '').startsWith(curMonth))
-        .reduce((s, t) => s + getTxNpr(t), 0);
+        .reduce((s, t) => s + getTxAmount(t), 0);
       const suggested = Math.max(0, (Number(appState.monthlySalaryTarget) || 0) - takenSoFar);
       if (suggested > 0) {
         document.getElementById('txDirectNprInput').value = suggested;
-        updateModalAmountPreview('npr');
+        updateModalAmountPreview();
       }
     }
 
@@ -2162,17 +2200,17 @@
       const netDue = computeOfficePayableSummary().netOfficePayable;
       if (netDue > 0) {
         document.getElementById('txDirectNprInput').value = netDue;
-        updateModalAmountPreview('npr');
+        updateModalAmountPreview();
       }
     }
 
     function addOfficeDueItem() {
       const title = (document.getElementById('officeDueTitle')?.value || '').trim();
       const amount = Number(document.getElementById('officeDueAmount')?.value) || 0;
-      const bank = document.getElementById('officeDueBank')?.value || 'Muktinath Bank';
+      const bank = document.getElementById('officeDueBank')?.value || appState.accounts[0] || 'Muktinath Bank';
       const dueDate = document.getElementById('officeDueDate')?.value || '';
       if (!title || amount <= 0) {
-        showToast('Enter office due description and NPR amount.');
+        showToast(`Enter office due description and ${getActiveCurrency()} amount.`);
         return;
       }
       appState.officeDues.push({
@@ -2201,9 +2239,9 @@
         category: OFFICE_PAID_CATEGORY,
         description: `Office Settlement: ${item.title}`,
         audAmount: 0,
-        actualRate: appState.baselineRate || 95,
+        actualRate: 1,
         directNprAmount: Number(item.amount) || 0,
-        account: item.bank || 'Muktinath Bank',
+        account: item.bank || appState.accounts[0] || 'Muktinath Bank',
         status: 'Cleared',
         notes: 'Settled from Office Payables Ledger',
         isSample: false
@@ -2237,7 +2275,7 @@
             <h4 class="font-bold text-sm text-slate-900">${escapeHtml(d.name)}</h4>
             <button onclick="deleteDebtRecord('${escapeJs(d.id)}')" class="text-rose-600 hover:underline font-semibold">Delete</button>
           </div>
-          <p class="text-slate-500">Bank: <strong>${escapeHtml(d.assignedBank || 'Muktinath Bank')}</strong> • Due: ${escapeHtml(d.dueDate || '—')}</p>
+          <p class="text-slate-500">Bank: <strong>${escapeHtml(d.assignedBank)}</strong> • Due: ${escapeHtml(d.dueDate || '—')}</p>
           <div class="grid grid-cols-3 gap-2 pt-1">
             <div><span class="text-slate-500 block">Borrowed</span><strong>${fmtNPR(d.priorBorrowed)}</strong></div>
             <div><span class="text-slate-500 block">Repaid</span><strong class="text-emerald-700">${fmtNPR(d.totalRepaid)}</strong></div>
@@ -2258,7 +2296,7 @@
       const name = (document.getElementById('debtNameInput')?.value || '').trim();
       const priorBorrowed = Number(document.getElementById('debtBorrowedInput')?.value) || 0;
       const monthlyEmi = Number(document.getElementById('debtEmiInput')?.value) || 0;
-      const assignedBank = document.getElementById('debtBankSelect')?.value || 'Muktinath Bank';
+      const assignedBank = document.getElementById('debtBankSelect')?.value || appState.accounts[0] || 'Muktinath Bank';
       const dueDate = document.getElementById('debtDueInput')?.value || '';
       if (!name || priorBorrowed <= 0) {
         showToast('Enter lender name and borrowed amount.');
@@ -2287,11 +2325,11 @@
       const d = payables.debtDetails.find(x => x.id === debtId);
       if (!d) return;
       openTxModal('Expense');
-      document.getElementById('txAccountSelect').value = d.assignedBank || 'Muktinath Bank';
+      document.getElementById('txAccountSelect').value = d.assignedBank || appState.accounts[0];
       document.getElementById('txCategorySelect').value = 'Loan & EMI Repayment';
       document.getElementById('txDescInput').value = `Loan Repayment - ${d.name}`;
       document.getElementById('txDirectNprInput').value = d.nextDue;
-      updateModalAmountPreview('npr');
+      updateModalAmountPreview();
     }
 
     function deleteDebtRecord(id) {
@@ -2364,7 +2402,7 @@
       document.getElementById('txCategorySelect').value = 'Loan Repayment Received (From Borrower)';
       document.getElementById('txDescInput').value = `Repayment from ${name}`;
       document.getElementById('txDirectNprInput').value = remaining;
-      updateModalAmountPreview('npr');
+      updateModalAmountPreview();
     }
 
     function deleteLentRecord(id) {
@@ -2374,13 +2412,14 @@
     }
 
     // ============================================================================
-    // 5. TRANSACTION MODAL (ADD / EDIT / DELETE)
+    // 5. TRANSACTION MODAL (SINGLE ACTIVE CURRENCY ADD / EDIT / DELETE)
     // ============================================================================
     function openTxModal(type = 'Expense', editTx = null) {
       const modal = document.getElementById('txModal');
       if (!modal) return;
       modal.classList.remove('hidden');
 
+      populateCurrencySelectors();
       populateSharedSelects();
 
       if (editTx) {
@@ -2393,11 +2432,10 @@
         if (editTx.category) document.getElementById('txCategorySelect').value = editTx.category;
         document.getElementById('txStatusSelect').value = editTx.status || 'Cleared';
         document.getElementById('txDescInput').value = editTx.description || '';
-        document.getElementById('txDirectNprInput').value = Number(editTx.directNprAmount) > 0 ? editTx.directNprAmount : '';
-        document.getElementById('txAudInput').value = Number(editTx.audAmount) > 0 ? editTx.audAmount : '';
-        document.getElementById('txRateInput').value = editTx.actualRate || appState.baselineRate || 95;
+        const existingAmt = getTxAmount(editTx);
+        document.getElementById('txDirectNprInput').value = existingAmt > 0 ? Number(existingAmt.toFixed(2)) : '';
         document.getElementById('txNotesInput').value = editTx.notes || '';
-        updateModalAmountPreview(Number(editTx.directNprAmount) > 0 ? 'npr' : 'aud');
+        updateModalAmountPreview();
       } else {
         setText('txModalTitle', `Add ${type}`);
         document.getElementById('txIdInput').value = '';
@@ -2409,10 +2447,8 @@
         document.getElementById('txStatusSelect').value = 'Cleared';
         document.getElementById('txDescInput').value = '';
         document.getElementById('txDirectNprInput').value = '';
-        document.getElementById('txAudInput').value = '';
-        document.getElementById('txRateInput').value = appState.baselineRate || 95;
         document.getElementById('txNotesInput').value = '';
-        setText('txComputedPreview', 'NPR 0.00');
+        setText('txComputedPreview', fmtNPR(0));
       }
     }
 
@@ -2442,22 +2478,9 @@
       }
     }
 
-    function updateModalAmountPreview(mode) {
-      const directEl = document.getElementById('txDirectNprInput');
-      const audEl = document.getElementById('txAudInput');
-      const rateEl = document.getElementById('txRateInput');
-
-      if (mode === 'npr' && Number(directEl.value) > 0) {
-        audEl.value = '';
-      } else if (mode === 'aud' && Number(audEl.value) > 0) {
-        directEl.value = '';
-      }
-
-      const direct = Number(directEl.value) || 0;
-      const aud = Number(audEl.value) || 0;
-      const rate = Number(rateEl.value) || Number(appState.baselineRate) || 95;
-      const total = direct > 0 ? direct : aud * rate;
-      setText('txComputedPreview', fmtNPR(total));
+    function updateModalAmountPreview() {
+      const direct = Number(document.getElementById('txDirectNprInput')?.value) || 0;
+      setText('txComputedPreview', fmtNPR(direct));
     }
 
     function saveTransactionFromModal(e) {
@@ -2471,12 +2494,10 @@
       const status = type === 'Transfer' ? 'Cleared' : document.getElementById('txStatusSelect').value;
       const description = document.getElementById('txDescInput').value.trim();
       const directNprAmount = Number(document.getElementById('txDirectNprInput').value) || 0;
-      const audAmount = Number(document.getElementById('txAudInput').value) || 0;
-      const actualRate = Number(document.getElementById('txRateInput').value) || appState.baselineRate || 95;
       const notes = document.getElementById('txNotesInput').value.trim();
 
-      if (directNprAmount <= 0 && audAmount <= 0) {
-        showToast('Please enter either a Direct NPR amount or an AUD amount.');
+      if (directNprAmount <= 0) {
+        showToast(`Please enter a valid ${getActiveCurrency()} amount.`);
         return;
       }
       if (type === 'Transfer' && account === toAccount) {
@@ -2490,8 +2511,8 @@
         type,
         category,
         description,
-        audAmount,
-        actualRate,
+        audAmount: 0,
+        actualRate: 1,
         directNprAmount,
         account,
         toAccount,
@@ -2537,8 +2558,7 @@
     // 6. SETTINGS, TOMBSTONE LIST MANAGER, SMART-MERGE & CLOUD SYNC
     // ============================================================================
     function renderSettingsTab() {
-      const rateIn = document.getElementById('baselineRateInput');
-      if (rateIn && document.activeElement !== rateIn) rateIn.value = appState.baselineRate || 95;
+      populateCurrencySelectors();
 
       const tok = localStorage.getItem(GIST_TOKEN_KEY) || '';
       const gid = localStorage.getItem(GIST_ID_KEY) || '';
@@ -2583,10 +2603,9 @@
       if (!appState[listKey].includes(val)) {
         appState[listKey].push(val);
       }
-      // Remove from deletedLists tombstone when explicitly added back
       appState.deletedLists[listKey] = (appState.deletedLists[listKey] || []).filter(x => x !== val);
       if (listKey === 'accounts' && !appState.bankProfiles[val]) {
-        appState.bankProfiles[val] = { openingBalance: 0, currency: 'NPR', isPrimary: false };
+        appState.bankProfiles[val] = { openingBalance: 0, isPrimary: false };
       }
       inp.value = '';
       saveState();
@@ -2609,24 +2628,15 @@
       showToast(`Deleted "${itemVal}" permanently.`);
     }
 
-    function saveBaselineRate() {
-      const val = Number(document.getElementById('baselineRateInput')?.value);
-      if (!val || val <= 0) return;
-      appState.baselineRate = val;
-      saveState();
-      renderAll();
-      showToast(`Floor rate saved: ${val.toFixed(2)} NPR/AUD`);
-    }
-
     // -------------------- DEDUPLICATION & SMART-MERGE --------------------
     function normalizeAccountName(acc, shouldNormalize) {
-      if (!acc) return 'Muktinath Bank';
+      if (!acc) return appState.accounts[0] || 'Muktinath Bank';
       if (!shouldNormalize) return acc;
       return LEGACY_ACCOUNT_MAP[acc] || acc;
     }
 
     function buildTxFingerprint(tx) {
-      const amt = getTxNpr(tx).toFixed(2);
+      const amt = getTxAmount(tx).toFixed(2);
       return [
         tx.date || '',
         tx.type || '',
@@ -2642,8 +2652,11 @@
       const src = incomingRaw?.data || incomingRaw;
       if (!src || typeof src !== 'object') throw new Error('Invalid JSON structure');
 
-      // Remove sample transactions once real data is merged
       appState.transactions = appState.transactions.filter(t => !t.isSample);
+
+      if (typeof src.currency === 'string' && src.currency.trim()) {
+        appState.currency = src.currency.trim().toUpperCase();
+      }
 
       const mergedDeleted = {
         accounts: [...new Set([...(appState.deletedLists.accounts || []), ...(src.deletedLists?.accounts || [])])],
@@ -2678,8 +2691,10 @@
 
       (src.transactions || []).forEach(rawTx => {
         if (rawTx.isSample) return;
+        const resolvedAmount = getTxAmount(rawTx);
         const tx = {
           ...rawTx,
+          directNprAmount: resolvedAmount,
           account: normalizeAccountName(rawTx.account, shouldNormalize),
           toAccount: rawTx.toAccount ? normalizeAccountName(rawTx.toAccount, shouldNormalize) : ''
         };
@@ -2728,14 +2743,18 @@
           const payload = parsed?.data || parsed;
           if (mode === 'overwrite') {
             if (!confirm('Overwrite current data with this JSON backup?')) return;
-            if (shouldNormalize && Array.isArray(payload.transactions)) {
+            if (Array.isArray(payload.transactions)) {
               payload.transactions = payload.transactions.map(t => ({
                 ...t,
-                account: normalizeAccountName(t.account, true),
-                toAccount: t.toAccount ? normalizeAccountName(t.toAccount, true) : ''
+                directNprAmount: getTxAmount(t),
+                account: normalizeAccountName(t.account, shouldNormalize),
+                toAccount: t.toAccount ? normalizeAccountName(t.toAccount, shouldNormalize) : ''
               }));
+            }
+            if (shouldNormalize) {
               payload.accounts = [...DEFAULT_ACCOUNTS];
             }
+            if (!payload.currency) payload.currency = appState.currency || 'NPR';
             appState = ensureStateIntegrity(payload);
             saveState();
             renderAll();
@@ -2765,7 +2784,6 @@
           t.toAccount = normalizeAccountName(t.toAccount, true);
         }
       });
-      // Clean legacy default names from accounts array while preserving exact 5 Nepal accounts + custom non-legacy accounts
       const cleaned = [...DEFAULT_ACCOUNTS.filter(a => !appState.deletedLists.accounts.includes(a))];
       appState.accounts.forEach(a => {
         const mapped = normalizeAccountName(a, true);
@@ -2782,12 +2800,12 @@
     function exportFullJSON() {
       const payload = {
         exportedAt: new Date().toISOString(),
-        app: 'DhanSetu AUD-NPR Tracker',
-        version: '1.4.0',
+        app: 'DhanSetu Multi-Currency Ledger',
+        version: '1.5.0',
         data: appState
       };
       downloadFile(
-        `DhanSetu_Backup_${new Date().toISOString().slice(0, 10)}.json`,
+        `DhanSetu_Backup_${getActiveCurrency()}_${new Date().toISOString().slice(0, 10)}.json`,
         JSON.stringify(payload, null, 2),
         'application/json'
       );
@@ -2795,17 +2813,20 @@
 
     function confirmResetAllData() {
       if (!confirm('Reset all local transactions, balances, and categories back to clean defaults? Export a JSON backup first if needed.')) return;
+      const keepCurrency = appState.currency || 'NPR';
       appState = createFreshDefaultState();
+      appState.currency = keepCurrency;
       appState.transactions = [];
       saveState();
       renderAll();
       showToast('All data reset to clean state.');
     }
 
-    // -------------------- CSV EXPORTS --------------------
+    // -------------------- CSV EXPORTS (DYNAMIC ACTIVE CURRENCY) --------------------
     function exportFilteredTransactionsCSV() {
+      const cur = getActiveCurrency();
       const rows = getFilteredTransactions();
-      const header = ['Date', 'Type', 'Bank_Account', 'To_Account', 'Category', 'Description', 'AUD_Amount', 'Rate', 'NPR_Amount', 'Status', 'Notes'];
+      const header = ['Date', 'Type', 'Bank_Account', 'To_Account', 'Category', 'Description', `Amount_${cur}`, 'Status', 'Notes'];
       const lines = [header.join(',')];
       rows.forEach(tx => {
         lines.push([
@@ -2815,20 +2836,19 @@
           csvCell(tx.toAccount),
           csvCell(tx.category),
           csvCell(tx.description),
-          Number(tx.audAmount) || 0,
-          Number(tx.actualRate) || 0,
-          getTxNpr(tx).toFixed(2),
+          getTxAmount(tx).toFixed(2),
           tx.status || 'Cleared',
           csvCell(tx.notes)
         ].join(','));
       });
-      downloadFile(`DhanSetu_Transactions_${activeTxViewFilter}_${new Date().toISOString().slice(0, 10)}.csv`, lines.join('\n'), 'text/csv');
+      downloadFile(`DhanSetu_Transactions_${activeTxViewFilter}_${cur}_${new Date().toISOString().slice(0, 10)}.csv`, lines.join('\n'), 'text/csv');
     }
 
     function exportSelectedBankStatementCSV() {
+      const cur = getActiveCurrency();
       const monthFilter = document.getElementById('stmtMonthFilter')?.value || '';
       const stmt = computeBankSummary(selectedStatementBank, monthFilter);
-      const lines = ['Date,Bank,Category_Flow,Description,Money_In_NPR,Money_Out_NPR,Running_Balance_NPR'];
+      const lines = [`Date,Bank,Category_Flow,Description,Money_In_${cur},Money_Out_${cur},Running_Balance_${cur}`];
       lines.push(`Opening,${csvCell(selectedStatementBank)},Opening Balance,Statement Opening Balance,0.00,0.00,${stmt.openingBalance.toFixed(2)}`);
       stmt.rows.forEach(r => {
         lines.push([
@@ -2842,20 +2862,21 @@
         ].join(','));
       });
       const safeName = selectedStatementBank.replace(/[^a-z0-9]+/gi, '_');
-      downloadFile(`DhanSetu_Statement_${safeName}_${new Date().toISOString().slice(0, 10)}.csv`, lines.join('\n'), 'text/csv');
+      downloadFile(`DhanSetu_Statement_${safeName}_${cur}_${new Date().toISOString().slice(0, 10)}.csv`, lines.join('\n'), 'text/csv');
     }
 
     function exportSalaryOfficeSheetCSV() {
+      const cur = getActiveCurrency();
       const monthFilter = document.getElementById('salarySheetMonth')?.value || '';
       const bankFilter = document.getElementById('salarySheetBank')?.value || 'ALL';
       const rows = [...appState.transactions]
         .filter(tx => tx.type !== 'Transfer' && (!monthFilter || (tx.date || '').startsWith(monthFilter)) && (bankFilter === 'ALL' || tx.account === bankFilter))
         .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
 
-      const lines = ['Date,Bank_Account,Category,Description,Incoming_NPR,My_Salary_NPR,Paid_To_Office_NPR,Other_Expense_NPR,Running_Net_NPR'];
+      const lines = [`Date,Bank_Account,Category,Description,Incoming_${cur},My_Salary_${cur},Paid_To_Office_${cur},Other_Expense_${cur},Running_Net_${cur}`];
       let running = 0;
       rows.forEach(tx => {
-        const amt = getTxNpr(tx);
+        const amt = getTxAmount(tx);
         let cIn = 0, cSal = 0, cOff = 0, cOth = 0;
         if (tx.type === 'Income') { cIn = amt; running += amt; }
         else if (isSalaryTx(tx)) { cSal = amt; running -= amt; }
@@ -2873,7 +2894,7 @@
           running.toFixed(2)
         ].join(','));
       });
-      downloadFile(`DhanSetu_Salary_Office_Sheet_${new Date().toISOString().slice(0, 10)}.csv`, lines.join('\n'), 'text/csv');
+      downloadFile(`DhanSetu_Salary_Office_Sheet_${cur}_${new Date().toISOString().slice(0, 10)}.csv`, lines.join('\n'), 'text/csv');
     }
 
     // -------------------- GITHUB SECRET GIST CLOUD SYNC --------------------
@@ -2937,7 +2958,7 @@
           public: false,
           files: {
             'dhansetu_cloud_backup.json': {
-              content: JSON.stringify({ exportedAt: new Date().toISOString(), version: '1.4.0', data: appState }, null, 2)
+              content: JSON.stringify({ exportedAt: new Date().toISOString(), version: '1.5.0', data: appState }, null, 2)
             }
           }
         })
@@ -2968,7 +2989,7 @@
           body: JSON.stringify({
             files: {
               'dhansetu_cloud_backup.json': {
-                content: JSON.stringify({ exportedAt: new Date().toISOString(), version: '1.4.0', data: appState }, null, 2)
+                content: JSON.stringify({ exportedAt: new Date().toISOString(), version: '1.5.0', data: appState }, null, 2)
               }
             }
           })
@@ -3024,14 +3045,13 @@
       await pushToCloudGist();
     }
 
-    // -------------------- 4-DIGIT PIN LOCK (WITH LOCAL FILE FALLBACK HASH) --------------------
+    // -------------------- 4-DIGIT PIN LOCK --------------------
     async function hashPin(pin) {
       const salted = 'dhansetu_pin_salt_' + pin;
       if (window.crypto && window.crypto.subtle) {
         const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salted));
         return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
       }
-      // Fallback deterministic hash for file:// local usage
       let h = 2166136261;
       for (let i = 0; i < salted.length; i++) {
         h ^= salted.charCodeAt(i);
