@@ -202,7 +202,7 @@
           <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wide">Banks &amp; Payment Accounts</h2>
           <button onclick="switchTab('banks')" class="text-xs font-semibold text-navy hover:underline">Open Full Passbook Statements →</button>
         </div>
-        <div id="dashBanksGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+        <div id="dashBanksGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
       </div>
 
       <!-- Salary & Company Reconciliation Snapshot + Charts -->
@@ -332,6 +332,7 @@
             <select id="filterTxScope" onchange="renderTransactionsTab()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white">
               <option value="ALL">All Tags</option>
               <option value="UNREVIEWED">Unreviewed Only</option>
+              <option value="SPLIT">Split Breakdowns Only (⇄)</option>
               <option value="COMPANY_IN">Company Money (+)</option>
               <option value="PERSONAL_IN">My Own Money (+)</option>
               <option value="SALARY_USED">Money I Used (-)</option>
@@ -410,7 +411,7 @@
             ⇄ Record Bank-to-Bank Transfer
           </button>
         </div>
-        <div id="bankCardsSelector" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+        <div id="bankCardsSelector" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
       </div>
 
       <!-- Active Bank Passbook Statement Card -->
@@ -504,13 +505,17 @@
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-5 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <input id="billEditIdInput" type="hidden" />
             <input id="billTitleInput" type="text" placeholder="Bill / Payable Title" class="sm:col-span-2 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
             <input id="billAmountInput" type="number" step="0.01" placeholder="Amount" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
             <select id="billBankSelect" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white"></select>
             <div class="flex gap-1.5">
               <input id="billDueInput" type="date" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-xs bg-white" />
-              <button onclick="addUpcomingBill()" class="bg-navy hover:bg-slate-800 text-white text-xs font-semibold px-3 py-1.5 rounded-lg whitespace-nowrap">
+              <button id="billSubmitBtn" onclick="addUpcomingBill()" class="bg-navy hover:bg-slate-800 text-white text-xs font-semibold px-3 py-1.5 rounded-lg whitespace-nowrap">
                 + Add
+              </button>
+              <button id="billCancelEditBtn" type="button" onclick="cancelEditUpcomingBill()" class="hidden border border-slate-300 bg-white text-slate-600 hover:text-slate-900 text-xs font-semibold px-2.5 py-1.5 rounded-lg whitespace-nowrap">
+                Cancel
               </button>
             </div>
           </div>
@@ -541,6 +546,9 @@
           <p class="text-xs text-slate-500 mt-0.5">Your raw bank transactions stay untouched in Transactions &amp; Bank Statements. Tag each entry below one by one to tally how much salary you earned vs. used, and what you owe the company.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
+          <button onclick="openSalaryClaimModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl">
+            + Take / Transfer My Salary
+          </button>
           <button onclick="openOfficePayModal()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl">
             + Record Payment to Company
           </button>
@@ -562,11 +570,16 @@
             <p id="salNetBalanceVal" class="text-2xl font-extrabold text-indigo-800 mt-1.5">NPR 0.00</p>
             <p id="salEarnedVsUsedSub" class="text-xs text-slate-600 mt-1">Earned: 0.00 − Money I Used: 0.00</p>
           </div>
-          <div class="mt-3 pt-2.5 border-t border-indigo-200/70 flex items-center gap-1.5">
-            <span class="text-[11px] text-slate-600 whitespace-nowrap">Default Salary:</span>
-            <input id="monthlySalaryTargetInput" type="number" step="0.01" placeholder="0.00"
-              class="w-24 border border-indigo-300 rounded-lg px-2 py-1 text-xs font-semibold bg-white" />
-            <button onclick="saveMonthlySalaryTarget()" class="bg-indigo-700 hover:bg-indigo-800 text-white text-[11px] font-semibold px-2.5 py-1 rounded-lg">Save</button>
+          <div class="mt-3 pt-2.5 border-t border-indigo-200/70 space-y-2">
+            <div class="flex items-center gap-1.5">
+              <span class="text-[11px] text-slate-600 whitespace-nowrap">Default Salary:</span>
+              <input id="monthlySalaryTargetInput" type="number" step="0.01" placeholder="0.00"
+                class="w-24 border border-indigo-300 rounded-lg px-2 py-1 text-xs font-semibold bg-white" />
+              <button onclick="saveMonthlySalaryTarget()" class="bg-indigo-700 hover:bg-indigo-800 text-white text-[11px] font-semibold px-2.5 py-1 rounded-lg">Save</button>
+            </div>
+            <button onclick="openSalaryClaimModal()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold py-1.5 px-2.5 rounded-lg transition">
+              ⇄ 1-Click Take / Transfer Salary
+            </button>
           </div>
         </div>
 
@@ -644,9 +657,13 @@
             <label class="block text-[11px] font-semibold text-slate-600 mb-1">Earned Salary (<span class="cur-code">NPR</span>)</label>
             <input id="salPeriodAmount" type="number" step="0.01" placeholder="0.00" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold bg-white" />
           </div>
-          <div class="flex items-end">
-            <button onclick="addSalaryPeriod()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-1.5 px-3 rounded-lg transition">
+          <div class="flex items-end gap-1.5">
+            <input id="salPeriodEditIdInput" type="hidden" />
+            <button id="salPeriodSubmitBtn" onclick="addSalaryPeriod()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-1.5 px-3 rounded-lg transition">
               + Add Salary Cycle
+            </button>
+            <button id="salPeriodCancelBtn" type="button" onclick="cancelEditSalaryPeriod()" class="hidden border border-slate-300 bg-white text-slate-600 hover:text-slate-900 font-semibold py-1.5 px-2.5 rounded-lg transition">
+              Cancel
             </button>
           </div>
         </div>
@@ -660,7 +677,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 class="text-sm font-bold text-slate-900">One-by-One Transaction Sorting &amp; Tally Sheet</h3>
-              <p class="text-xs text-slate-500">Click a tag button on any row to classify it without changing your bank passbook balance. Every click updates the 4 boxes above live.</p>
+              <p class="text-xs text-slate-500">Click a tag button on any old or new row—or click <strong>⇄ Split</strong> to break any bulk entry into equal or uneven shares across Money I Used, Paid for Company, and My Own Money—without changing your bank passbook balance.</p>
             </div>
             <span id="salarySheetRowCount" class="text-xs font-semibold text-slate-600">0 rows</span>
           </div>
@@ -673,6 +690,7 @@
                 <option value="ALL">All Transactions</option>
                 <option value="UNREVIEWED">Unreviewed Only (Sort Next)</option>
                 <option value="REVIEWED">Reviewed Only</option>
+                <option value="SPLIT">Split Breakdowns Only (⇄)</option>
                 <option value="COMPANY_IN">Company Money (+)</option>
                 <option value="PERSONAL_IN">My Own Money (+)</option>
                 <option value="SALARY_USED">Money I Used (-)</option>
@@ -729,13 +747,17 @@
           <p class="text-xs text-slate-500">Only use this for extra company dues that are NOT already an incoming deposit in your bank ledger above.</p>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-5 gap-2 bg-amber-50/50 p-3 rounded-xl border border-amber-200">
+          <input id="officeDueEditIdInput" type="hidden" />
           <input id="officeDueTitle" type="text" placeholder="Extra Office Due Reference" class="sm:col-span-2 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
           <input id="officeDueAmount" type="number" step="0.01" placeholder="Amount" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
           <select id="officeDueBank" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white"></select>
           <div class="flex gap-1.5">
             <input id="officeDueDate" type="date" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-xs bg-white" />
-            <button onclick="addOfficeDueItem()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg whitespace-nowrap">
+            <button id="officeDueSubmitBtn" onclick="addOfficeDueItem()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg whitespace-nowrap">
               + Add Due
+            </button>
+            <button id="officeDueCancelBtn" type="button" onclick="cancelEditOfficeDue()" class="hidden border border-slate-300 bg-white text-slate-600 hover:text-slate-900 text-xs font-semibold px-2.5 py-1.5 rounded-lg whitespace-nowrap">
+              Cancel
             </button>
           </div>
         </div>
@@ -755,13 +777,15 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-6 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <input id="debtEditIdInput" type="hidden" />
           <input id="debtNameInput" type="text" placeholder="Lender / Bank Name" class="sm:col-span-2 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
           <input id="debtBorrowedInput" type="number" step="0.01" placeholder="Total Borrowed" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
           <input id="debtEmiInput" type="number" step="0.01" placeholder="Monthly EMI (Optional)" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
           <select id="debtBankSelect" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white"></select>
           <div class="flex gap-1.5">
             <input id="debtDueInput" type="date" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-xs bg-white" />
-            <button onclick="addDebtRecord()" class="bg-navy hover:bg-slate-800 text-white text-xs font-semibold px-3 py-1.5 rounded-lg whitespace-nowrap">+ Add</button>
+            <button id="debtSubmitBtn" onclick="addDebtRecord()" class="bg-navy hover:bg-slate-800 text-white text-xs font-semibold px-3 py-1.5 rounded-lg whitespace-nowrap">+ Add</button>
+            <button id="debtCancelBtn" type="button" onclick="cancelEditDebtRecord()" class="hidden border border-slate-300 bg-white text-slate-600 hover:text-slate-900 text-xs font-semibold px-2.5 py-1.5 rounded-lg whitespace-nowrap">Cancel</button>
           </div>
         </div>
 
@@ -781,12 +805,14 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-5 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <input id="lentEditIdInput" type="hidden" />
           <input id="lentNameInput" type="text" placeholder="Borrower Name" class="sm:col-span-2 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
           <input id="lentAmountInput" type="number" step="0.01" placeholder="Initial / Prior Lent" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
           <input id="lentRepaidInput" type="number" step="0.01" placeholder="Prior Repaid" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
           <div class="flex gap-1.5">
             <input id="lentDueInput" type="date" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-xs bg-white" />
-            <button onclick="addLentRecord()" class="bg-navy hover:bg-slate-800 text-white text-xs font-semibold px-3 py-1.5 rounded-lg whitespace-nowrap">+ Add</button>
+            <button id="lentSubmitBtn" onclick="addLentRecord()" class="bg-navy hover:bg-slate-800 text-white text-xs font-semibold px-3 py-1.5 rounded-lg whitespace-nowrap">+ Add</button>
+            <button id="lentCancelBtn" type="button" onclick="cancelEditLentRecord()" class="hidden border border-slate-300 bg-white text-slate-600 hover:text-slate-900 text-xs font-semibold px-2.5 py-1.5 rounded-lg whitespace-nowrap">Cancel</button>
           </div>
         </div>
 
@@ -842,7 +868,7 @@
           <label class="flex items-start gap-2 text-xs bg-blue-50/70 border border-blue-200 p-3 rounded-xl cursor-pointer">
             <input id="normalizeLegacyCheckbox" type="checkbox" checked class="mt-0.5 rounded" />
             <span>
-              <strong>Auto-map legacy account names on import:</strong> Maps <code>NPR Bank Account (Nabil/NIC)</code> → <code>Muktinath Bank</code>, <code>Sunrise Bank (NPR)</code> → <code>Sunrise Bank</code>, and <code>eSewa / Khalti / ConnectIPS</code> → <code>Esewa/Khalti/ConnectIPS</code>.
+              <strong>Auto-map legacy account names on import:</strong> Maps old <code>NPR Bank Account (Nabil/NIC)</code>, <code>AUD Bank Account</code>, &amp; <code>Wise / Remitly</code> → <code>Muktinath Bank</code>, and <code>Sunrise Bank (NPR)</code> → <code>Sunrise Bank</code>.
             </span>
           </label>
 
@@ -908,10 +934,16 @@
         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
           <div>
             <h3 class="text-sm font-bold text-slate-900">Banks &amp; Payment Accounts</h3>
-            <p class="text-[11px] text-slate-500">Customize your own banks or wallets. Deleted items stay permanently deleted across reloads and sync.</p>
+            <p class="text-[11px] text-slate-500">Add 2, 3, 4 or more Nepal banks as needed, or edit/rename any existing account without losing its balance history.</p>
           </div>
           <div class="flex gap-1.5">
-            <input id="newAccountInput" type="text" placeholder="Add bank or account..." class="flex-1 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs" />
+            <select id="nepalBankQuickSelect" class="flex-1 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white font-medium">
+              <option value="">+ Quick-pick a Nepal Bank (Optional)...</option>
+            </select>
+            <button type="button" onclick="addSelectedNepalBank()" class="bg-tealbrand hover:bg-slate-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg whitespace-nowrap">Add Pick</button>
+          </div>
+          <div class="flex gap-1.5">
+            <input id="newAccountInput" type="text" placeholder="Or type custom bank / account name..." class="flex-1 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs" />
             <button onclick="addListItem('accounts', 'newAccountInput')" class="bg-navy text-white text-xs font-semibold px-3 py-1.5 rounded-lg">Add</button>
           </div>
           <ul id="settingsAccountsList" class="space-y-1.5 text-xs"></ul>
@@ -1004,7 +1036,12 @@
 
         <!-- Salary & Company Tally Classification Dropdown -->
         <div id="txScopeWrap">
-          <label class="block font-semibold text-slate-700 mb-1">Salary &amp; Office Tally Classification (Can also tag 1-by-1 later)</label>
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <label class="block font-semibold text-slate-700">Salary &amp; Office Tally Classification (1-Tag or Split)</label>
+            <button type="button" id="txModalOpenSplitBtn" onclick="openSplitFromTxModal()" class="hidden text-[11px] font-bold text-indigo-700 hover:text-indigo-900 underline">
+              ⇄ Edit Split Breakdown
+            </button>
+          </div>
           <select id="txScopeSelect" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white font-medium"></select>
         </div>
 
@@ -1042,6 +1079,152 @@
     </div>
   </div>
 
+  <!-- FLEXIBLE PER-TRANSACTION TALLY SPLIT MODAL (1, 2, 3+ EQUAL OR UNEVEN SHARES) -->
+  <div id="reconSplitModal" class="fixed inset-0 z-40 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden border border-slate-200 max-h-[92vh] flex flex-col">
+      <div class="px-5 py-3.5 bg-navy text-white flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="font-bold text-sm">Split Transaction Tally Breakdown</h3>
+          <p class="text-[11px] text-slate-200">Divide any old or new entry into 1, 2, 3, or more equal/uneven shares. Raw bank passbook stays untouched.</p>
+        </div>
+        <button type="button" onclick="closeReconSplitModal()" class="text-white/80 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+
+      <div class="p-5 space-y-4 text-xs overflow-y-auto flex-1">
+        <input id="splitTxIdInput" type="hidden" />
+
+        <!-- Transaction Summary Header -->
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="splitTxTypeBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800">Expense</span>
+              <span id="splitTxDateBank" class="text-[11px] font-semibold text-slate-600">—</span>
+            </div>
+            <p id="splitTxDesc" class="font-bold text-sm text-slate-900 mt-1">—</p>
+          </div>
+          <div class="text-right">
+            <span class="text-[10px] font-bold uppercase text-slate-500 block">Fixed Bank Passbook Total</span>
+            <p id="splitTxTotalVal" class="text-lg font-extrabold text-navy">NPR 0.00</p>
+          </div>
+        </div>
+
+        <!-- Quick Flexible Presets Toolbar -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" onclick="addReconSplitRow()" class="px-3 py-1.5 rounded-lg bg-navy hover:bg-slate-800 text-white font-semibold transition">
+              + Add Share Part
+            </button>
+            <button type="button" onclick="distributeReconSplitsEqually()" class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 font-semibold transition">
+              = Split Equally Across Parts
+            </button>
+            <button type="button" id="splitPresetAllBucketsBtn" onclick="applyAllBucketsSplitPreset()" class="px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-semibold transition">
+              3-Way Preset (Used / Company / Own)
+            </button>
+          </div>
+          <button type="button" onclick="clearTransactionSplitsFromModal()" class="text-rose-600 hover:underline font-semibold">
+            Reset to Single / Unsplit
+          </button>
+        </div>
+
+        <!-- Dynamic Split Rows Container -->
+        <div id="reconSplitRowsContainer" class="space-y-2.5"></div>
+
+        <!-- Live Allocation Validation Bar -->
+        <div id="splitValidationBox" class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
+          <div class="space-y-0.5">
+            <span class="text-[11px] font-semibold text-slate-600">Allocated Sum: <strong id="splitAllocatedVal" class="text-slate-900">NPR 0.00</strong></span>
+            <p id="splitValidationMsg" class="text-[11px] text-slate-500">Shares must add up to the exact bank transaction total.</p>
+          </div>
+          <div class="text-right">
+            <span class="text-[10px] font-bold uppercase text-slate-500 block">Remaining to Allocate</span>
+            <span id="splitRemainingVal" class="text-base font-extrabold text-navy">NPR 0.00</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-end gap-2 shrink-0 text-xs">
+        <button type="button" onclick="closeReconSplitModal()" class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 font-semibold">
+          Cancel
+        </button>
+        <button type="button" id="saveReconSplitBtn" onclick="saveReconSplitModal()" class="px-5 py-2 rounded-xl bg-navy hover:bg-slate-800 text-white font-semibold">
+          Save Split Breakdown
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1-CLICK TAKE / TRANSFER MY SALARY MODAL -->
+  <div id="salaryClaimModal" class="fixed inset-0 z-40 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200">
+      <div class="px-5 py-3.5 bg-indigo-700 text-white flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-sm">Take or Transfer My Earned Salary</h3>
+          <p class="text-[11px] text-indigo-100">Auto-fills your remaining salary balance and updates your bank &amp; tally in 1 click.</p>
+        </div>
+        <button type="button" onclick="closeSalaryClaimModal()" class="text-white/80 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <form onsubmit="submitSalaryClaimModal(event)" class="p-5 space-y-3.5 text-xs">
+        <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center justify-between">
+          <span class="font-semibold text-indigo-900">Current Salary Available to Take:</span>
+          <strong id="salClaimAvailableBadge" class="text-base font-extrabold text-indigo-800">NPR 0.00</strong>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="salClaimModeWithdrawBtn" onclick="setSalaryClaimMode('WITHDRAW')"
+            class="py-2 px-3 rounded-xl font-bold border text-center bg-indigo-600 text-white border-indigo-600">
+            1. Withdraw / Payout From Bank
+          </button>
+          <button type="button" id="salClaimModeTransferBtn" onclick="setSalaryClaimMode('TRANSFER')"
+            class="py-2 px-3 rounded-xl font-bold border text-center bg-slate-50 text-slate-700 border-slate-200">
+            2. Transfer to My Other Bank
+          </button>
+        </div>
+        <input id="salClaimModeInput" type="hidden" value="WITHDRAW" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Date</label>
+            <input id="salClaimDateInput" type="date" required class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+          </div>
+          <div>
+            <label id="salClaimFromLabel" class="block font-semibold text-slate-700 mb-1">Deduct From Bank</label>
+            <select id="salClaimFromBankSelect" required class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white"></select>
+          </div>
+        </div>
+
+        <div id="salClaimToBankWrap" class="hidden">
+          <label class="block font-semibold text-slate-700 mb-1">Deposit Into My Personal Bank / Cash Account</label>
+          <select id="salClaimToBankSelect" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white"></select>
+          <p class="text-[11px] text-emerald-700 mt-1">Deducts from source bank as <strong>Money I Used</strong> and credits destination bank as <strong>My Own Money (+)</strong>.</p>
+        </div>
+
+        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label for="salClaimAmountInput" class="font-bold text-slate-700">Salary Amount (<span class="cur-code">NPR</span>)</label>
+            <button type="button" onclick="fillFullAvailableSalary()" class="text-[11px] font-bold text-indigo-700 hover:underline">Use Full Available</button>
+          </div>
+          <input id="salClaimAmountInput" type="number" step="0.01" min="0.01" required placeholder="0.00"
+            class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold bg-white" />
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Note / Description</label>
+          <input id="salClaimNoteInput" type="text" required placeholder="My Salary Withdrawal"
+            class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeSalaryClaimModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold">
+            Cancel
+          </button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold">
+            Confirm Salary Payout
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- TOAST NOTIFICATION -->
   <div id="toastBox" class="fixed bottom-20 md:bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-xl border border-slate-700"></div>
 
@@ -1057,9 +1240,54 @@
     const DEFAULT_ACCOUNTS = [
       'Muktinath Bank',
       'Sunrise Bank',
-      'Esewa/Khalti/ConnectIPS',
-      'Remittance',
       'NPR Cash'
+    ];
+
+    // Optional on-demand Nepal Banks & Wallets (Short, everyday names — no Class A/B labels; only added when picked)
+    const NEPAL_QUICK_BANKS = [
+      'Muktinath Bank',
+      'Sunrise Bank',
+      'Nabil Bank',
+      'Global IME',
+      'NIC Asia',
+      'Npl Mega Bank',
+      'Siddhartha Bank',
+      'Rastriya Banijya',
+      'Nepal Bank',
+      'NMB Bank',
+      'Everest Bank',
+      'Himalayan Bank',
+      'Standard Chartered',
+      'Nepal SBI',
+      'Sanima Bank',
+      'Machhapuchchhre',
+      'Prabhu Bank',
+      'Kumari Bank',
+      'Citizens Bank',
+      'Prime Bank',
+      'Agriculture Dev Bank',
+      'Garima Bank',
+      'Kamana Sewa',
+      'Jyoti Bikas',
+      'Mahalaxmi Bikas',
+      'Shangrila Dev Bank',
+      'Shine Resunga',
+      'Lumbini Bikas',
+      'Miteri Bank',
+      'Sindhu Bikas',
+      'Green Dev Bank',
+      'eSewa / Khalti',
+      'NPR Cash'
+    ];
+
+    const RETIRED_CLUTTER_ACCOUNTS = [
+      'AUD Bank Account (CommBank/ANZ)',
+      'Wise / Remitly Transfer',
+      'NPR Bank Account (Nabil/NIC)',
+      'Sunrise Bank (NPR)',
+      'eSewa / Khalti / ConnectIPS',
+      'Esewa/Khalti/ConnectIPS',
+      'Remittance'
     ];
 
     const SALARY_CATEGORY = 'My Salary Withdrawal';
@@ -1096,9 +1324,8 @@
       'Muktinath Bikas Bank': 'Muktinath Bank',
       'Sunrise Bank (NPR)': 'Sunrise Bank',
       'Laxmi Sunrise Bank': 'Sunrise Bank',
-      'eSewa / Khalti / ConnectIPS': 'Esewa/Khalti/ConnectIPS',
-      'Wise / Remitly Transfer': 'Remittance',
-      'AUD Bank Account (CommBank/ANZ)': 'Remittance'
+      'AUD Bank Account (CommBank/ANZ)': 'Muktinath Bank',
+      'Wise / Remitly Transfer': 'Muktinath Bank'
     };
 
     // Tally Scope Constants:
@@ -1136,8 +1363,6 @@
         bankProfiles: {
           'Muktinath Bank': { openingBalance: 0, isPrimary: true },
           'Sunrise Bank': { openingBalance: 0, isPrimary: true },
-          'Esewa/Khalti/ConnectIPS': { openingBalance: 0, isPrimary: false },
-          'Remittance': { openingBalance: 0, isPrimary: false },
           'NPR Cash': { openingBalance: 0, isPrimary: false }
         },
         transactions: [],
@@ -1165,6 +1390,33 @@
       if (tx.type === 'Expense' && tx.category === SALARY_CATEGORY) return 'SALARY_USED';
       if (tx.type === 'Expense' && tx.category === OFFICE_PAID_CATEGORY) return 'COMPANY_PAID';
       return '';
+    }
+
+    function getValidScopesForType(type) {
+      if (type === 'Income') return ['COMPANY_IN', 'PERSONAL_IN', ''];
+      if (type === 'Expense') return ['SALARY_USED', 'COMPANY_PAID', 'PERSONAL_OUT', ''];
+      return [''];
+    }
+
+    function normalizeReconSplits(tx) {
+      if (!tx || tx.type === 'Transfer' || !Array.isArray(tx.reconSplits) || tx.reconSplits.length === 0) {
+        return [];
+      }
+      const allowed = getValidScopesForType(tx.type);
+      return tx.reconSplits
+        .map((sp, idx) => {
+          if (!sp || typeof sp !== 'object') return null;
+          const amt = Number(sp.amount);
+          if (!(amt > 0)) return null;
+          const sc = allowed.includes(sp.scope) ? sp.scope : '';
+          return {
+            id: sp.id || ('sp_' + idx + '_' + Date.now()),
+            scope: sc,
+            amount: Number(amt.toFixed(2)),
+            note: typeof sp.note === 'string' ? sp.note.trim() : ''
+          };
+        })
+        .filter(Boolean);
     }
 
     function ensureStateIntegrity(raw) {
@@ -1195,15 +1447,68 @@
         return merged.filter(x => x && !deletedArr.includes(x));
       };
 
-      let accounts = Array.isArray(raw.accounts)
-        ? raw.accounts.filter(a => a && !deleted.accounts.includes(a))
-        : DEFAULT_ACCOUNTS.filter(a => !deleted.accounts.includes(a));
+      const rawProfiles = { ...(raw.bankProfiles || {}) };
+      const mapLegacyAcc = (name) => (name && LEGACY_ACCOUNT_MAP[name]) ? LEGACY_ACCOUNT_MAP[name] : name;
 
-      if (accounts.length === 0 && deleted.accounts.length < DEFAULT_ACCOUNTS.length) {
-        accounts = DEFAULT_ACCOUNTS.filter(a => !deleted.accounts.includes(a));
+      const normalizedTx = Array.isArray(raw.transactions)
+        ? raw.transactions.map(tx => {
+            const mappedAcc = mapLegacyAcc(tx.account);
+            const mappedTo = tx.toAccount ? mapLegacyAcc(tx.toAccount) : '';
+            const fixedTx = { ...tx, account: mappedAcc, toAccount: mappedTo };
+            return {
+              ...fixedTx,
+              reconScope: inferLegacyReconScope(fixedTx),
+              reconSplits: normalizeReconSplits(fixedTx)
+            };
+          })
+        : [];
+
+      // Migrate opening balances from mapped legacy accounts if target is still 0
+      const bankProfiles = {};
+      Object.entries(rawProfiles).forEach(([k, prof]) => {
+        const mappedKey = mapLegacyAcc(k);
+        if (!bankProfiles[mappedKey]) {
+          bankProfiles[mappedKey] = { ...prof };
+        } else if (Number(prof?.openingBalance) !== 0 && Number(bankProfiles[mappedKey].openingBalance) === 0) {
+          bankProfiles[mappedKey].openingBalance = Number(prof.openingBalance);
+        }
+      });
+
+      const usedInData = new Set();
+      normalizedTx.forEach(t => {
+        if (t.account) usedInData.add(t.account);
+        if (t.toAccount) usedInData.add(t.toAccount);
+      });
+      (Array.isArray(raw.upcomingBills) ? raw.upcomingBills : []).forEach(b => { if (b?.bank) usedInData.add(mapLegacyAcc(b.bank)); });
+      (Array.isArray(raw.officeDues) ? raw.officeDues : []).forEach(d => { if (d?.bank) usedInData.add(mapLegacyAcc(d.bank)); });
+      (Array.isArray(raw.debtsOwed) ? raw.debtsOwed : []).forEach(d => { if (d?.assignedBank) usedInData.add(mapLegacyAcc(d.assignedBank)); });
+
+      let rawAccountsList = Array.isArray(raw.accounts) ? raw.accounts : [...DEFAULT_ACCOUNTS];
+      let accounts = [];
+      rawAccountsList.forEach(a => {
+        if (!a) return;
+        const mapped = mapLegacyAcc(a);
+        if (deleted.accounts.includes(mapped)) return;
+        // Strip retired clutter accounts (e.g. Esewa/Khalti/ConnectIPS, Remittance) automatically when unused & 0 opening balance
+        const isUnusedRetired = RETIRED_CLUTTER_ACCOUNTS.includes(a) || RETIRED_CLUTTER_ACCOUNTS.includes(mapped);
+        const hasOpening = Number(bankProfiles[mapped]?.openingBalance) !== 0;
+        if (isUnusedRetired && !DEFAULT_ACCOUNTS.includes(mapped) && !usedInData.has(mapped) && !hasOpening) {
+          return;
+        }
+        if (!accounts.includes(mapped)) accounts.push(mapped);
+      });
+
+      // Ensure core Nepal defaults (Muktinath Bank, Sunrise Bank, NPR Cash) are present unless user explicitly deleted them
+      DEFAULT_ACCOUNTS.forEach(defAcc => {
+        if (!accounts.includes(defAcc) && !deleted.accounts.includes(defAcc)) {
+          accounts.push(defAcc);
+        }
+      });
+
+      if (accounts.length === 0) {
+        accounts = ['Muktinath Bank'];
       }
 
-      const bankProfiles = { ...(raw.bankProfiles || {}) };
       accounts.forEach((acc, idx) => {
         if (!bankProfiles[acc]) {
           bankProfiles[acc] = {
@@ -1212,13 +1517,6 @@
           };
         }
       });
-
-      const normalizedTx = Array.isArray(raw.transactions)
-        ? raw.transactions.map(tx => ({
-            ...tx,
-            reconScope: inferLegacyReconScope(tx)
-          }))
-        : [];
 
       const validSalaryPeriods = Array.isArray(raw.salaryPeriods)
         ? raw.salaryPeriods.filter(sp => sp && sp.id && !deleted.salaryPeriods.includes(sp.id))
@@ -1236,9 +1534,9 @@
         bankProfiles,
         transactions: normalizedTx,
         salaryPeriods: validSalaryPeriods,
-        upcomingBills: Array.isArray(raw.upcomingBills) ? raw.upcomingBills : [],
-        officeDues: Array.isArray(raw.officeDues) ? raw.officeDues : [],
-        debtsOwed: Array.isArray(raw.debtsOwed) ? raw.debtsOwed : [],
+        upcomingBills: Array.isArray(raw.upcomingBills) ? raw.upcomingBills.map(b => ({ ...b, bank: mapLegacyAcc(b.bank) })) : [],
+        officeDues: Array.isArray(raw.officeDues) ? raw.officeDues.map(d => ({ ...d, bank: mapLegacyAcc(d.bank) })) : [],
+        debtsOwed: Array.isArray(raw.debtsOwed) ? raw.debtsOwed.map(d => ({ ...d, assignedBank: mapLegacyAcc(d.assignedBank) })) : [],
         loansLent: Array.isArray(raw.loansLent) ? raw.loansLent : [],
         lastUpdated: raw.lastUpdated || new Date().toISOString()
       };
@@ -1371,26 +1669,84 @@
       return tx.reconScope || '';
     }
 
-    function isSalaryOrUsedTx(tx) {
-      if (tx.type !== 'Expense') return false;
+    function hasActiveSplits(tx) {
+      return Boolean(tx && tx.type !== 'Transfer' && Array.isArray(tx.reconSplits) && tx.reconSplits.length > 0);
+    }
+
+    function getTxAllocations(tx) {
+      if (!tx || tx.type === 'Transfer') return [];
+      const totalAmt = getTxAmount(tx);
+      if (hasActiveSplits(tx)) {
+        const clean = normalizeReconSplits(tx);
+        if (clean.length > 0) {
+          const sumSplits = clean.reduce((s, x) => s + x.amount, 0);
+          const diff = Number((totalAmt - sumSplits).toFixed(2));
+          if (diff > 0.01) {
+            return [...clean, { id: 'sp_rem', scope: '', amount: diff, note: 'Unallocated remainder' }];
+          }
+          if (diff < -0.01 && sumSplits > 0) {
+            // Scale proportionally if transaction total was reduced externally
+            const ratio = totalAmt / sumSplits;
+            let running = 0;
+            return clean.map((item, i) => {
+              const scaled = (i === clean.length - 1)
+                ? Math.max(0, Number((totalAmt - running).toFixed(2)))
+                : Number((item.amount * ratio).toFixed(2));
+              running += scaled;
+              return { ...item, amount: scaled };
+            }).filter(x => x.amount > 0);
+          }
+          return clean;
+        }
+      }
+      return [{ id: 'single', scope: getTxScope(tx), amount: totalAmt, note: '' }];
+    }
+
+    function txMatchesScopeFilter(tx, scopeFilter) {
+      if (!scopeFilter || scopeFilter === 'ALL') return true;
+      if (!tx || tx.type === 'Transfer') return false;
+      if (scopeFilter === 'SPLIT') return hasActiveSplits(tx);
+      const allocs = getTxAllocations(tx);
+      if (scopeFilter === 'UNREVIEWED') {
+        return allocs.some(a => !a.scope && a.amount > 0.005);
+      }
+      if (scopeFilter === 'REVIEWED') {
+        return allocs.length > 0 && allocs.every(a => Boolean(a.scope));
+      }
+      return allocs.some(a => a.scope === scopeFilter && a.amount > 0.005);
+    }
+
+    function getTxScopeShareAmount(tx, targetScope) {
+      if (!tx || tx.type === 'Transfer') return 0;
+      if (hasActiveSplits(tx)) {
+        return getTxAllocations(tx)
+          .filter(a => a.scope === targetScope)
+          .reduce((s, a) => s + a.amount, 0);
+      }
       const sc = getTxScope(tx);
-      if (sc) return sc === 'SALARY_USED';
-      const cat = (tx.category || '').toLowerCase();
-      return tx.category === SALARY_CATEGORY || cat.includes('my salary') || cat.includes('salary withdrawal');
+      if (sc) return sc === targetScope ? getTxAmount(tx) : 0;
+      if (targetScope === 'SALARY_USED' && tx.type === 'Expense') {
+        const cat = (tx.category || '').toLowerCase();
+        if (tx.category === SALARY_CATEGORY || cat.includes('my salary') || cat.includes('salary withdrawal')) return getTxAmount(tx);
+      }
+      if (targetScope === 'COMPANY_IN' && tx.type === 'Income' && tx.category === OFFICE_IN_CATEGORY) return getTxAmount(tx);
+      if (targetScope === 'COMPANY_PAID' && tx.type === 'Expense' && tx.category === OFFICE_PAID_CATEGORY) return getTxAmount(tx);
+      return 0;
+    }
+
+    function isSalaryOrUsedTx(tx) {
+      if (!tx || tx.type !== 'Expense') return false;
+      return getTxScopeShareAmount(tx, 'SALARY_USED') > 0;
     }
 
     function isCompanyInTx(tx) {
-      if (tx.type !== 'Income') return false;
-      const sc = getTxScope(tx);
-      if (sc) return sc === 'COMPANY_IN';
-      return tx.category === OFFICE_IN_CATEGORY;
+      if (!tx || tx.type !== 'Income') return false;
+      return getTxScopeShareAmount(tx, 'COMPANY_IN') > 0;
     }
 
     function isCompanyPaidTx(tx) {
-      if (tx.type !== 'Expense') return false;
-      const sc = getTxScope(tx);
-      if (sc) return sc === 'COMPANY_PAID';
-      return tx.category === OFFICE_PAID_CATEGORY;
+      if (!tx || tx.type !== 'Expense') return false;
+      return getTxScopeShareAmount(tx, 'COMPANY_PAID') > 0;
     }
 
     function inDateWindow(dateStr, fromDate, toDate) {
@@ -1505,21 +1861,26 @@
         if (!inDateWindow(tx.date || '', fromDate, toDate)) continue;
 
         totalEligibleCount++;
-        const amt = getTxAmount(tx);
-        const scope = getTxScope(tx);
+        const allocs = getTxAllocations(tx);
+        const hasUnreviewedPart = allocs.some(a => !a.scope && a.amount > 0.005);
 
-        if (scope) reviewedCount++;
+        if (!hasUnreviewedPart && allocs.length > 0) reviewedCount++;
         else unreviewedCount++;
 
-        if (tx.type === 'Income') {
-          if (scope === 'COMPANY_IN') companyIn += amt;
-          else if (scope === 'PERSONAL_IN') personalIn += amt;
-          else unreviewedIn += amt;
-        } else if (tx.type === 'Expense') {
-          if (scope === 'SALARY_USED') salaryUsed += amt;
-          else if (scope === 'COMPANY_PAID') companyPaid += amt;
-          else if (scope === 'PERSONAL_OUT') personalOut += amt;
-          else unreviewedOut += amt;
+        for (const part of allocs) {
+          const partAmt = Number(part.amount) || 0;
+          if (partAmt <= 0) continue;
+          const sc = part.scope || '';
+          if (tx.type === 'Income') {
+            if (sc === 'COMPANY_IN') companyIn += partAmt;
+            else if (sc === 'PERSONAL_IN') personalIn += partAmt;
+            else unreviewedIn += partAmt;
+          } else if (tx.type === 'Expense') {
+            if (sc === 'SALARY_USED') salaryUsed += partAmt;
+            else if (sc === 'COMPANY_PAID') companyPaid += partAmt;
+            else if (sc === 'PERSONAL_OUT') personalOut += partAmt;
+            else unreviewedOut += partAmt;
+          }
         }
       }
 
@@ -1705,9 +2066,25 @@
       syncSelect('debtBankSelect', accounts, null);
       syncSelect('txAccountSelect', accounts, null);
       syncSelect('txToAccountSelect', accounts, null);
+      syncSelect('salClaimFromBankSelect', accounts, null);
+      syncSelect('salClaimToBankSelect', accounts, null);
+
+      const quickNepalEl = document.getElementById('nepalBankQuickSelect');
+      if (quickNepalEl) {
+        const availableNepal = NEPAL_QUICK_BANKS.filter(b => !appState.accounts.includes(b));
+        quickNepalEl.innerHTML = `<option value="">+ Quick-pick a Nepal Bank (Optional)...</option>` +
+          availableNepal.map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('');
+      }
 
       const allCats = [...new Set([...appState.incomeCategories, ...appState.expenseCategories])];
       syncSelect('filterTxCategory', allCats, 'All Categories');
+    }
+
+    function getDynamicAccountGridClass(count) {
+      if (count <= 1) return 'grid grid-cols-1 gap-3';
+      if (count === 2) return 'grid grid-cols-1 sm:grid-cols-2 gap-3';
+      if (count === 3) return 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3';
+      return 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3';
     }
 
     // -------------------- DASHBOARD RENDERER --------------------
@@ -1752,16 +2129,17 @@
 
       const grid = document.getElementById('dashBanksGrid');
       if (grid) {
+        grid.className = getDynamicAccountGridClass(summaries.length);
         const cur = getActiveCurrency();
         const locale = (cur === 'NPR' || cur === 'INR') ? 'en-IN' : 'en-US';
-        grid.innerHTML = summaries.map((b, idx) => {
-          const isPrimary = idx < 2;
+        grid.innerHTML = summaries.map((b) => {
+          const isBank = b.account.toLowerCase() !== 'npr cash';
           return `
             <div onclick="openBankStatement('${escapeJs(b.account)}')"
-              class="cursor-pointer rounded-2xl p-4 border transition hover:shadow-md ${isPrimary ? 'bg-white border-navy/30 ring-1 ring-navy/10' : 'bg-white border-slate-200'}">
+              class="cursor-pointer rounded-2xl p-4 border transition hover:shadow-md ${isBank ? 'bg-white border-navy/30 ring-1 ring-navy/10' : 'bg-white border-slate-200'}">
               <div class="flex items-center justify-between gap-1">
                 <span class="text-xs font-bold text-slate-900 truncate">${escapeHtml(b.account)}</span>
-                ${isPrimary ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-blue-100 text-navy font-bold">Primary</span>' : ''}
+                <span class="text-[10px] px-1.5 py-0.5 rounded ${isBank ? 'bg-blue-100 text-navy' : 'bg-slate-100 text-slate-600'} font-bold">${isBank ? 'Bank' : 'Cash'}</span>
               </div>
               <p class="text-lg font-extrabold ${b.remainingBalance >= 0 ? 'text-navy' : 'text-rose-600'} mt-2">${fmtNPR(b.remainingBalance)}</p>
               <div class="mt-2 pt-2 border-t border-slate-100 flex justify-between text-[11px] text-slate-500">
@@ -1790,7 +2168,7 @@
             datasets: [{
               label: `Remaining Balance (${cur})`,
               data: summaries.map(s => Number(s.remainingBalance.toFixed(2))),
-              backgroundColor: ['#1B365D', '#335C67', '#059669', '#D97706', '#64748B'],
+              backgroundColor: summaries.map((_, i) => ['#1B365D', '#335C67', '#059669', '#D97706', '#4F46E5', '#0D9488', '#64748B'][i % 7]),
               borderRadius: 6
             }]
           },
@@ -1874,14 +2252,12 @@
           if (!inDateWindow(tx.date || '', fromD, toD)) return false;
 
           if (scopeFilter !== 'ALL') {
-            if (tx.type === 'Transfer') return false;
-            const sc = getTxScope(tx);
-            if (scopeFilter === 'UNREVIEWED' && sc !== '') return false;
-            if (scopeFilter !== 'UNREVIEWED' && sc !== scopeFilter) return false;
+            if (!txMatchesScopeFilter(tx, scopeFilter)) return false;
           }
 
           if (q) {
-            const hay = `${tx.description || ''} ${tx.notes || ''} ${tx.category || ''} ${tx.account || ''} ${tx.toAccount || ''}`.toLowerCase();
+            const splitNotes = hasActiveSplits(tx) ? tx.reconSplits.map(s => s.note || '').join(' ') : '';
+            const hay = `${tx.description || ''} ${tx.notes || ''} ${tx.category || ''} ${tx.account || ''} ${tx.toAccount || ''} ${splitNotes}`.toLowerCase();
             if (!hay.includes(q)) return false;
           }
           return true;
@@ -1891,7 +2267,6 @@
 
     function renderScopeBadgeHtml(tx) {
       if (tx.type === 'Transfer') return '';
-      const sc = getTxScope(tx);
       const styles = {
         '': 'bg-slate-100 text-slate-600 border border-slate-200',
         'COMPANY_IN': 'bg-amber-100 text-amber-900',
@@ -1900,6 +2275,16 @@
         'COMPANY_PAID': 'bg-amber-100 text-amber-900',
         'PERSONAL_OUT': 'bg-teal-100 text-teal-800'
       };
+      if (hasActiveSplits(tx)) {
+        const allocs = getTxAllocations(tx);
+        const pills = allocs.map(a => {
+          const sc = a.scope || '';
+          const lbl = SCOPE_LABELS[sc] || 'Unreviewed';
+          return `<span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold ${styles[sc] || styles['']}">${escapeHtml(lbl)}: ${fmtNPR(a.amount)}${a.note ? ' (' + escapeHtml(a.note) + ')' : ''}</span>`;
+        }).join(' ');
+        return `<div class="mt-1 flex flex-wrap items-center gap-1"><span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-purple-100 text-purple-900">⇄ Split (${allocs.length})</span>${pills}</div>`;
+      }
+      const sc = getTxScope(tx);
       return `<span class="inline-block mt-1 px-2 py-0.5 rounded text-[10px] font-bold ${styles[sc] || styles['']}">${escapeHtml(SCOPE_LABELS[sc] || 'Unreviewed')}</span>`;
     }
 
@@ -1920,8 +2305,8 @@
         } else if (tx.type === 'Expense') {
           outSum += amt;
           outCount++;
-          if (isSalaryOrUsedTx(tx)) usedSum += amt;
-          if (isCompanyPaidTx(tx)) compPaidSum += amt;
+          usedSum += getTxScopeShareAmount(tx, 'SALARY_USED');
+          compPaidSum += getTxScopeShareAmount(tx, 'COMPANY_PAID');
         } else if (tx.type === 'Transfer') {
           transferSum += amt;
         }
@@ -1995,6 +2380,7 @@
             </td>
             <td class="py-2.5 px-3 text-right whitespace-nowrap font-bold ${amtColor}">${sign}${fmtNPR(amt)}</td>
             <td class="py-2.5 px-3 text-center whitespace-nowrap">
+              ${tx.type !== 'Transfer' ? `<button onclick="openReconSplitModal('${escapeJs(tx.id)}')" class="text-indigo-700 hover:underline font-semibold mr-2" title="Split tally breakdown">Split</button>` : ''}
               <button onclick="editTransaction('${escapeJs(tx.id)}')" class="text-navy hover:underline font-semibold mr-2">Edit</button>
               <button onclick="deleteTransaction('${escapeJs(tx.id)}')" class="text-rose-600 hover:underline font-semibold">Delete</button>
             </td>
@@ -2019,15 +2405,16 @@
       const allSummaries = accounts.map(a => computeBankSummary(a));
 
       if (selector) {
-        selector.innerHTML = allSummaries.map((b, idx) => {
+        selector.className = getDynamicAccountGridClass(allSummaries.length);
+        selector.innerHTML = allSummaries.map((b) => {
           const isSelected = b.account === selectedStatementBank;
-          const isPrimary = idx < 2;
+          const isBank = b.account.toLowerCase() !== 'npr cash';
           return `
             <div onclick="selectedStatementBank='${escapeJs(b.account)}'; renderBanksTab();"
               class="bank-pill ${isSelected ? 'active' : 'bg-white border-slate-200'} cursor-pointer rounded-2xl p-4 border transition">
               <div class="flex items-center justify-between gap-1">
                 <span class="text-xs font-bold text-slate-900 truncate">${escapeHtml(b.account)}</span>
-                ${isPrimary ? '<span class="text-[10px] bg-navy text-white px-1.5 py-0.5 rounded font-semibold">Primary</span>' : ''}
+                <span class="text-[10px] ${isSelected ? 'bg-navy text-white' : 'bg-slate-100 text-slate-700'} px-1.5 py-0.5 rounded font-semibold">${isBank ? 'Statement' : 'Cash'}</span>
               </div>
               <p class="text-base font-extrabold text-navy mt-2">${fmtNPR(b.remainingBalance)}</p>
               <p class="text-[11px] text-slate-500 mt-1">Open: ${fmtNPR(b.openingBalance)}</p>
@@ -2133,6 +2520,7 @@
               <div class="flex items-center gap-2">
                 <strong class="text-slate-900">${fmtNPR(b.amount)}</strong>
                 ${!b.paid ? `<button onclick="payUpcomingBillNow('${escapeJs(b.id)}')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded-lg font-semibold">Pay &amp; Deduct</button>` : '<span class="text-emerald-700 font-bold">Paid</span>'}
+                <button onclick="editUpcomingBill('${escapeJs(b.id)}')" class="text-navy hover:underline font-semibold">Edit</button>
                 <button onclick="deleteUpcomingBill('${escapeJs(b.id)}')" class="text-rose-600 hover:underline font-semibold">Delete</button>
               </div>
             </div>
@@ -2163,7 +2551,7 @@
           </div>
         `;
 
-        const perBankHtml = allSummaries.slice(0, 3).map(b => {
+        const perBankHtml = allSummaries.map(b => {
           const billsForBank = payables.unpaidBills.filter(x => x.bank === b.account).reduce((s, x) => s + (Number(x.amount) || 0), 0);
           const emiForBank = payables.debtDetails.filter(d => d.assignedBank === b.account).reduce((s, d) => s + d.nextDue, 0);
           const totalAssigned = billsForBank + emiForBank;
@@ -2202,12 +2590,24 @@
     }
 
     function addUpcomingBill() {
+      const editId = document.getElementById('billEditIdInput')?.value || '';
       const title = (document.getElementById('billTitleInput')?.value || '').trim();
       const amount = Number(document.getElementById('billAmountInput')?.value) || 0;
       const bank = document.getElementById('billBankSelect')?.value || appState.accounts[0] || 'Muktinath Bank';
       const dueDate = document.getElementById('billDueInput')?.value || '';
       if (!title || amount <= 0) {
         showToast(`Enter bill title and a valid ${getActiveCurrency()} amount.`);
+        return;
+      }
+      if (editId) {
+        const idx = appState.upcomingBills.findIndex(b => b.id === editId);
+        if (idx !== -1) {
+          appState.upcomingBills[idx] = { ...appState.upcomingBills[idx], title, amount, bank, dueDate };
+        }
+        cancelEditUpcomingBill();
+        saveState();
+        renderAll();
+        showToast('Updated payable item.');
         return;
       }
       appState.upcomingBills.push({
@@ -2218,11 +2618,38 @@
         dueDate,
         paid: false
       });
-      document.getElementById('billTitleInput').value = '';
-      document.getElementById('billAmountInput').value = '';
+      cancelEditUpcomingBill();
       saveState();
       renderAll();
       showToast('Added upcoming payable item.');
+    }
+
+    function editUpcomingBill(billId) {
+      const b = appState.upcomingBills.find(x => x.id === billId);
+      if (!b) return;
+      document.getElementById('billEditIdInput').value = b.id;
+      document.getElementById('billTitleInput').value = b.title || '';
+      document.getElementById('billAmountInput').value = b.amount || '';
+      if (b.bank && appState.accounts.includes(b.bank)) {
+        document.getElementById('billBankSelect').value = b.bank;
+      }
+      document.getElementById('billDueInput').value = b.dueDate || '';
+      setText('billSubmitBtn', 'Save');
+      document.getElementById('billCancelEditBtn')?.classList.remove('hidden');
+      document.getElementById('billTitleInput')?.focus();
+    }
+
+    function cancelEditUpcomingBill() {
+      const idEl = document.getElementById('billEditIdInput');
+      if (idEl) idEl.value = '';
+      const tEl = document.getElementById('billTitleInput');
+      if (tEl) tEl.value = '';
+      const aEl = document.getElementById('billAmountInput');
+      if (aEl) aEl.value = '';
+      const dEl = document.getElementById('billDueInput');
+      if (dEl) dEl.value = '';
+      setText('billSubmitBtn', '+ Add');
+      document.getElementById('billCancelEditBtn')?.classList.add('hidden');
     }
 
     function payUpcomingBillNow(billId) {
@@ -2259,10 +2686,353 @@
     function setTransactionReconScope(txId, newScope) {
       const tx = appState.transactions.find(t => t.id === txId);
       if (!tx) return;
+      // Clear any multi-part split if user explicitly assigns or clears a single scope
+      tx.reconSplits = [];
       // Clicking the already-active scope toggles back to Unreviewed ('')
       tx.reconScope = (tx.reconScope === newScope) ? '' : newScope;
       saveState();
       renderAll();
+    }
+
+    // -------------------- FLEXIBLE PER-TRANSACTION TALLY SPLIT ENGINE --------------------
+    let activeSplitDraftRows = [];
+
+    function openReconSplitModal(txId) {
+      const tx = appState.transactions.find(t => t.id === txId);
+      if (!tx || tx.type === 'Transfer') return;
+
+      const modal = document.getElementById('reconSplitModal');
+      if (!modal) return;
+
+      document.getElementById('splitTxIdInput').value = tx.id;
+      const isInc = tx.type === 'Income';
+      const badge = document.getElementById('splitTxTypeBadge');
+      if (badge) {
+        badge.textContent = isInc ? 'Income (+)' : 'Expense (-)';
+        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold ' + (isInc ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800');
+      }
+      setText('splitTxDateBank', `${tx.date || '—'} • ${tx.account || ''}`);
+      setText('splitTxDesc', tx.description || tx.category || 'Transaction');
+      const totalAmt = getTxAmount(tx);
+      setText('splitTxTotalVal', fmtNPR(totalAmt));
+
+      const presetBtn = document.getElementById('splitPresetAllBucketsBtn');
+      if (presetBtn) {
+        presetBtn.textContent = isInc
+          ? '2-Way Preset (Company / My Own)'
+          : '3-Way Preset (Used / Company / Own)';
+      }
+
+      if (hasActiveSplits(tx)) {
+        activeSplitDraftRows = getTxAllocations(tx).map((a, idx) => ({
+          id: a.id || ('sp_' + idx + '_' + Date.now()),
+          scope: a.scope || '',
+          amount: Number(a.amount.toFixed(2)),
+          note: a.note || ''
+        }));
+      } else {
+        const defaultFirstScope = tx.reconScope || (isInc ? 'COMPANY_IN' : 'SALARY_USED');
+        const defaultSecondScope = isInc
+          ? (defaultFirstScope === 'COMPANY_IN' ? 'PERSONAL_IN' : 'COMPANY_IN')
+          : (defaultFirstScope === 'SALARY_USED' ? 'COMPANY_PAID' : 'SALARY_USED');
+        const half1 = Number((totalAmt / 2).toFixed(2));
+        const half2 = Number((totalAmt - half1).toFixed(2));
+        activeSplitDraftRows = [
+          { id: 'sp_1_' + Date.now(), scope: defaultFirstScope, amount: half1, note: '' },
+          { id: 'sp_2_' + Date.now(), scope: defaultSecondScope, amount: half2, note: '' }
+        ];
+      }
+
+      modal.classList.remove('hidden');
+      renderReconSplitDraftRows();
+    }
+
+    function closeReconSplitModal() {
+      document.getElementById('reconSplitModal')?.classList.add('hidden');
+      activeSplitDraftRows = [];
+    }
+
+    function openSplitFromTxModal() {
+      const txId = document.getElementById('txIdInput')?.value;
+      if (!txId) return;
+      closeTxModal();
+      openReconSplitModal(txId);
+    }
+
+    function getDraftSplitTx() {
+      const txId = document.getElementById('splitTxIdInput')?.value;
+      return appState.transactions.find(t => t.id === txId) || null;
+    }
+
+    function addReconSplitRow() {
+      const tx = getDraftSplitTx();
+      if (!tx) return;
+      const totalAmt = getTxAmount(tx);
+      const currentSum = activeSplitDraftRows.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+      const rem = Math.max(0, Number((totalAmt - currentSum).toFixed(2)));
+      const options = tx.type === 'Income'
+        ? ['COMPANY_IN', 'PERSONAL_IN', '']
+        : ['SALARY_USED', 'COMPANY_PAID', 'PERSONAL_OUT', ''];
+      const usedScopes = activeSplitDraftRows.map(r => r.scope);
+      const nextScope = options.find(o => o && !usedScopes.includes(o)) || options[0];
+
+      activeSplitDraftRows.push({
+        id: 'sp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        scope: nextScope,
+        amount: rem,
+        note: ''
+      });
+      renderReconSplitDraftRows();
+    }
+
+    function removeReconSplitRow(idx) {
+      if (activeSplitDraftRows.length <= 1) {
+        showToast('Keep at least 1 share part, or click Reset to Single / Unsplit.');
+        return;
+      }
+      activeSplitDraftRows.splice(idx, 1);
+      renderReconSplitDraftRows();
+    }
+
+    function updateReconSplitDraftField(idx, field, val) {
+      if (!activeSplitDraftRows[idx]) return;
+      if (field === 'amount') {
+        activeSplitDraftRows[idx].amount = val === '' ? '' : Number(val);
+        updateReconSplitValidationOnly();
+        updateReconSplitRowPercentages();
+        return;
+      }
+      if (field === 'note') {
+        activeSplitDraftRows[idx].note = val;
+        return;
+      }
+      if (field === 'scope') {
+        activeSplitDraftRows[idx].scope = val;
+      }
+    }
+
+    function fillRemainingIntoSplitRow(idx) {
+      const tx = getDraftSplitTx();
+      if (!tx || !activeSplitDraftRows[idx]) return;
+      const totalAmt = getTxAmount(tx);
+      const othersSum = activeSplitDraftRows.reduce((s, r, i) => i === idx ? s : s + (Number(r.amount) || 0), 0);
+      const rem = Math.max(0, Number((totalAmt - othersSum).toFixed(2)));
+      activeSplitDraftRows[idx].amount = rem;
+      renderReconSplitDraftRows();
+    }
+
+    function distributeReconSplitsEqually() {
+      const tx = getDraftSplitTx();
+      if (!tx || activeSplitDraftRows.length === 0) return;
+      const totalAmt = getTxAmount(tx);
+      const count = activeSplitDraftRows.length;
+      const baseShare = Math.floor((totalAmt / count) * 100) / 100;
+      let running = 0;
+      activeSplitDraftRows = activeSplitDraftRows.map((row, idx) => {
+        const amt = (idx === count - 1)
+          ? Number((totalAmt - running).toFixed(2))
+          : Number(baseShare.toFixed(2));
+        running += amt;
+        return { ...row, amount: amt };
+      });
+      renderReconSplitDraftRows();
+    }
+
+    function applyAllBucketsSplitPreset() {
+      const tx = getDraftSplitTx();
+      if (!tx) return;
+      const scopes = tx.type === 'Income'
+        ? ['COMPANY_IN', 'PERSONAL_IN']
+        : ['SALARY_USED', 'COMPANY_PAID', 'PERSONAL_OUT'];
+      activeSplitDraftRows = scopes.map((sc, idx) => ({
+        id: 'sp_preset_' + idx + '_' + Date.now(),
+        scope: sc,
+        amount: 0,
+        note: ''
+      }));
+      distributeReconSplitsEqually();
+    }
+
+    function renderReconSplitDraftRows() {
+      const tx = getDraftSplitTx();
+      const container = document.getElementById('reconSplitRowsContainer');
+      if (!tx || !container) return;
+
+      const totalAmt = getTxAmount(tx);
+      const isInc = tx.type === 'Income';
+      const scopeChoices = isInc
+        ? [
+            { value: 'COMPANY_IN', label: 'Company Money (+)' },
+            { value: 'PERSONAL_IN', label: 'My Own Money (+)' },
+            { value: '', label: 'Unreviewed Portion' }
+          ]
+        : [
+            { value: 'SALARY_USED', label: 'Money I Used (-)' },
+            { value: 'COMPANY_PAID', label: 'Paid for Company (-)' },
+            { value: 'PERSONAL_OUT', label: 'From My Own Money (-)' },
+            { value: '', label: 'Unreviewed Portion' }
+          ];
+
+      container.innerHTML = activeSplitDraftRows.map((row, idx) => {
+        const numAmt = Number(row.amount) || 0;
+        const pct = totalAmt > 0 ? ((numAmt / totalAmt) * 100).toFixed(1) : '0.0';
+        const optionsHtml = scopeChoices.map(ch =>
+          `<option value="${ch.value}" ${row.scope === ch.value ? 'selected' : ''}>${escapeHtml(ch.label)}</option>`
+        ).join('');
+
+        return `
+          <div class="p-3 rounded-xl border border-slate-200 bg-white shadow-2xs space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold text-slate-600">Part #${idx + 1} <span id="splitRowPct_${idx}" class="text-indigo-700 font-semibold">(${pct}%)</span></span>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="fillRemainingIntoSplitRow(${idx})" class="text-[11px] font-semibold text-navy hover:underline" title="Set this part to the exact remaining unallocated balance">
+                  Fill Remaining
+                </button>
+                ${activeSplitDraftRows.length > 1 ? `<button type="button" onclick="removeReconSplitRow(${idx})" class="text-rose-600 hover:text-rose-800 font-bold px-1.5 py-0.5 rounded hover:bg-rose-50" title="Remove this part">&times;</button>` : ''}
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+              <div class="sm:col-span-5">
+                <select onchange="updateReconSplitDraftField(${idx}, 'scope', this.value)" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold bg-white">
+                  ${optionsHtml}
+                </select>
+              </div>
+              <div class="sm:col-span-3">
+                <input type="number" step="0.01" min="0" placeholder="0.00" value="${row.amount === '' ? '' : row.amount}"
+                  oninput="updateReconSplitDraftField(${idx}, 'amount', this.value)"
+                  class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold bg-white text-right" />
+              </div>
+              <div class="sm:col-span-4">
+                <input type="text" placeholder="Optional note (e.g. my share)" value="${escapeHtml(row.note || '')}"
+                  oninput="updateReconSplitDraftField(${idx}, 'note', this.value)"
+                  class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      updateReconSplitValidationOnly();
+    }
+
+    function updateReconSplitRowPercentages() {
+      const tx = getDraftSplitTx();
+      if (!tx) return;
+      const totalAmt = getTxAmount(tx);
+      activeSplitDraftRows.forEach((row, idx) => {
+        const el = document.getElementById('splitRowPct_' + idx);
+        if (el) {
+          const pct = totalAmt > 0 ? (((Number(row.amount) || 0) / totalAmt) * 100).toFixed(1) : '0.0';
+          el.textContent = `(${pct}%)`;
+        }
+      });
+    }
+
+    function updateReconSplitValidationOnly() {
+      const tx = getDraftSplitTx();
+      if (!tx) return;
+      const totalAmt = getTxAmount(tx);
+      const allocSum = Number(activeSplitDraftRows.reduce((s, r) => s + (Number(r.amount) || 0), 0).toFixed(2));
+      const rem = Number((totalAmt - allocSum).toFixed(2));
+      const isExact = Math.abs(rem) <= 0.01 && activeSplitDraftRows.every(r => (Number(r.amount) || 0) > 0);
+
+      setText('splitAllocatedVal', fmtNPR(allocSum));
+      const remEl = document.getElementById('splitRemainingVal');
+      const boxEl = document.getElementById('splitValidationBox');
+      const msgEl = document.getElementById('splitValidationMsg');
+      const saveBtn = document.getElementById('saveReconSplitBtn');
+
+      if (Math.abs(rem) <= 0.01) {
+        setText('splitRemainingVal', 'Exact Match ✓');
+        if (remEl) remEl.className = 'text-sm font-extrabold text-emerald-700';
+        if (boxEl) boxEl.className = 'p-3.5 rounded-xl border border-emerald-200 bg-emerald-50/70 flex flex-wrap items-center justify-between gap-2';
+        if (msgEl) {
+          msgEl.textContent = activeSplitDraftRows.every(r => (Number(r.amount) || 0) > 0)
+            ? '100% of transaction accounted for with zero double-counting.'
+            : 'Remove or fill any 0.00 row before saving.';
+        }
+      } else if (rem > 0) {
+        setText('splitRemainingVal', fmtNPR(rem) + ' left');
+        if (remEl) remEl.className = 'text-sm font-extrabold text-amber-700';
+        if (boxEl) boxEl.className = 'p-3.5 rounded-xl border border-amber-200 bg-amber-50/70 flex flex-wrap items-center justify-between gap-2';
+        if (msgEl) msgEl.textContent = `Allocate ${fmtNPR(rem)} more (or click "Fill Remaining" on a row).`;
+      } else {
+        setText('splitRemainingVal', 'Over by ' + fmtNPR(Math.abs(rem)));
+        if (remEl) remEl.className = 'text-sm font-extrabold text-rose-600';
+        if (boxEl) boxEl.className = 'p-3.5 rounded-xl border border-rose-200 bg-rose-50/70 flex flex-wrap items-center justify-between gap-2';
+        if (msgEl) msgEl.textContent = `Reduce shares by ${fmtNPR(Math.abs(rem))} to match bank entry.`;
+      }
+
+      if (saveBtn) {
+        saveBtn.disabled = !isExact;
+        saveBtn.className = 'px-5 py-2 rounded-xl font-semibold transition ' + (isExact ? 'bg-navy hover:bg-slate-800 text-white cursor-pointer' : 'bg-slate-300 text-slate-500 cursor-not-allowed');
+      }
+    }
+
+    function saveReconSplitModal() {
+      const tx = getDraftSplitTx();
+      if (!tx) return;
+      const totalAmt = getTxAmount(tx);
+      const validRows = activeSplitDraftRows
+        .map((r, idx) => ({
+          id: r.id || ('sp_' + idx + '_' + Date.now()),
+          scope: r.scope || '',
+          amount: Number((Number(r.amount) || 0).toFixed(2)),
+          note: (r.note || '').trim()
+        }))
+        .filter(r => r.amount > 0);
+
+      if (validRows.length === 0) {
+        showToast('Enter at least one valid share amount.');
+        return;
+      }
+      const sum = Number(validRows.reduce((s, r) => s + r.amount, 0).toFixed(2));
+      if (Math.abs(totalAmt - sum) > 0.01) {
+        showToast(`Split total (${fmtNPR(sum)}) must equal the exact transaction amount (${fmtNPR(totalAmt)}).`);
+        return;
+      }
+
+      // Fix any 1-cent rounding drift on final row
+      const drift = Number((totalAmt - sum).toFixed(2));
+      if (Math.abs(drift) > 0 && Math.abs(drift) <= 0.01) {
+        validRows[validRows.length - 1].amount = Number((validRows[validRows.length - 1].amount + drift).toFixed(2));
+      }
+
+      // If user chose 1 single part with no note, store cleanly as standard single reconScope
+      if (validRows.length === 1 && !validRows[0].note) {
+        tx.reconScope = validRows[0].scope;
+        tx.reconSplits = [];
+      } else {
+        tx.reconSplits = validRows;
+        // Keep primary reconScope empty or informative fallback while reconSplits drives getTxAllocations
+        tx.reconScope = validRows.every(r => r.scope === validRows[0].scope) ? validRows[0].scope : '';
+      }
+
+      closeReconSplitModal();
+      saveState();
+      renderAll();
+      showToast(`Saved ${validRows.length}-part tally breakdown for ${fmtNPR(totalAmt)}.`);
+    }
+
+    function clearTransactionSplits(txId) {
+      const tx = appState.transactions.find(t => t.id === txId);
+      if (!tx) return;
+      tx.reconSplits = [];
+      tx.reconScope = '';
+      saveState();
+      renderAll();
+      showToast('Cleared split breakdown back to Unreviewed.');
+    }
+
+    function clearTransactionSplitsFromModal() {
+      const tx = getDraftSplitTx();
+      if (!tx) return;
+      tx.reconSplits = [];
+      tx.reconScope = '';
+      closeReconSplitModal();
+      saveState();
+      renderAll();
+      showToast('Reset transaction to single unsplit entry.');
     }
 
     function resetReconFilters() {
@@ -2280,6 +3050,7 @@
     }
 
     function addSalaryPeriod() {
+      const editId = document.getElementById('salPeriodEditIdInput')?.value || '';
       const fromDate = document.getElementById('salPeriodFrom')?.value || '';
       const toDate = document.getElementById('salPeriodTo')?.value || '';
       const entryDate = document.getElementById('salPeriodEntryDate')?.value || toDate || fromDate || new Date().toISOString().slice(0, 10);
@@ -2296,6 +3067,18 @@
         return;
       }
 
+      if (editId) {
+        const idx = appState.salaryPeriods.findIndex(p => p.id === editId);
+        if (idx !== -1) {
+          appState.salaryPeriods[idx] = { ...appState.salaryPeriods[idx], fromDate, toDate, entryDate, title, amount };
+        }
+        cancelEditSalaryPeriod();
+        saveState();
+        renderAll();
+        showToast(`Updated salary cycle (${fmtNPR(amount)}).`);
+        return;
+      }
+
       appState.salaryPeriods.push({
         id: 'salp_' + Date.now(),
         fromDate,
@@ -2305,11 +3088,164 @@
         amount
       });
 
-      document.getElementById('salPeriodTitle').value = '';
-      document.getElementById('salPeriodAmount').value = appState.monthlySalaryTarget > 0 ? appState.monthlySalaryTarget : '';
+      cancelEditSalaryPeriod();
       saveState();
       renderAll();
       showToast(`Added salary cycle (${fmtNPR(amount)}) — tallied without touching bank balances.`);
+    }
+
+    function editSalaryPeriod(periodId) {
+      const sp = appState.salaryPeriods.find(p => p.id === periodId);
+      if (!sp) return;
+      document.getElementById('salPeriodEditIdInput').value = sp.id;
+      document.getElementById('salPeriodFrom').value = sp.fromDate || '';
+      document.getElementById('salPeriodTo').value = sp.toDate || '';
+      document.getElementById('salPeriodEntryDate').value = sp.entryDate || '';
+      document.getElementById('salPeriodTitle').value = sp.title || '';
+      document.getElementById('salPeriodAmount').value = sp.amount || '';
+      setText('salPeriodSubmitBtn', 'Save Cycle');
+      document.getElementById('salPeriodCancelBtn')?.classList.remove('hidden');
+      document.getElementById('salPeriodTitle')?.focus();
+    }
+
+    function cancelEditSalaryPeriod() {
+      const idEl = document.getElementById('salPeriodEditIdInput');
+      if (idEl) idEl.value = '';
+      ['salPeriodFrom', 'salPeriodTo', 'salPeriodEntryDate', 'salPeriodTitle'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      const amtEl = document.getElementById('salPeriodAmount');
+      if (amtEl) amtEl.value = appState.monthlySalaryTarget > 0 ? appState.monthlySalaryTarget : '';
+      setText('salPeriodSubmitBtn', '+ Add Salary Cycle');
+      document.getElementById('salPeriodCancelBtn')?.classList.add('hidden');
+    }
+
+    // -------------------- 1-CLICK SALARY PAYOUT / BANK-TO-BANK SALARY TRANSFER --------------------
+    function openSalaryClaimModal() {
+      const modal = document.getElementById('salaryClaimModal');
+      if (!modal) return;
+      populateCurrencySelectors();
+      populateSharedSelects();
+
+      const recon = computeReconciliationSummary();
+      const avail = Math.max(0, Number(recon.salaryNet.toFixed(2)));
+      setText('salClaimAvailableBadge', fmtNPR(avail));
+
+      document.getElementById('salClaimDateInput').value = new Date().toISOString().slice(0, 10);
+      const fromSel = document.getElementById('salClaimFromBankSelect');
+      const toSel = document.getElementById('salClaimToBankSelect');
+      if (fromSel && appState.accounts.length > 0) {
+        fromSel.value = selectedStatementBank || appState.accounts[0];
+      }
+      if (toSel && appState.accounts.length > 0) {
+        const alt = appState.accounts.find(a => a !== fromSel?.value) || appState.accounts[0];
+        toSel.value = alt;
+      }
+
+      document.getElementById('salClaimAmountInput').value = avail > 0
+        ? avail
+        : (appState.monthlySalaryTarget > 0 ? appState.monthlySalaryTarget : '');
+      document.getElementById('salClaimNoteInput').value = 'My Salary Withdrawal';
+      setSalaryClaimMode('WITHDRAW');
+      modal.classList.remove('hidden');
+    }
+
+    function closeSalaryClaimModal() {
+      document.getElementById('salaryClaimModal')?.classList.add('hidden');
+    }
+
+    function setSalaryClaimMode(mode) {
+      document.getElementById('salClaimModeInput').value = mode;
+      const bW = document.getElementById('salClaimModeWithdrawBtn');
+      const bT = document.getElementById('salClaimModeTransferBtn');
+      const toWrap = document.getElementById('salClaimToBankWrap');
+
+      if (bW) bW.className = 'py-2 px-3 rounded-xl font-bold border text-center ' + (mode === 'WITHDRAW' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 text-slate-700 border-slate-200');
+      if (bT) bT.className = 'py-2 px-3 rounded-xl font-bold border text-center ' + (mode === 'TRANSFER' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 text-slate-700 border-slate-200');
+      if (toWrap) toWrap.classList.toggle('hidden', mode !== 'TRANSFER');
+      setText('salClaimFromLabel', mode === 'TRANSFER' ? 'From Company / Source Bank' : 'Deduct From Bank');
+
+      const noteEl = document.getElementById('salClaimNoteInput');
+      if (noteEl && (noteEl.value === 'My Salary Withdrawal' || noteEl.value === 'My Salary Transfer to Personal Account')) {
+        noteEl.value = mode === 'TRANSFER' ? 'My Salary Transfer to Personal Account' : 'My Salary Withdrawal';
+      }
+    }
+
+    function fillFullAvailableSalary() {
+      const avail = Math.max(0, Number(computeReconciliationSummary().salaryNet.toFixed(2)));
+      if (avail > 0) {
+        document.getElementById('salClaimAmountInput').value = avail;
+      } else {
+        showToast('Current remaining earned salary balance is 0.00.');
+      }
+    }
+
+    function submitSalaryClaimModal(e) {
+      e.preventDefault();
+      const mode = document.getElementById('salClaimModeInput')?.value || 'WITHDRAW';
+      const date = document.getElementById('salClaimDateInput')?.value || new Date().toISOString().slice(0, 10);
+      const fromBank = document.getElementById('salClaimFromBankSelect')?.value || appState.accounts[0];
+      const toBank = document.getElementById('salClaimToBankSelect')?.value || '';
+      const amt = Number(document.getElementById('salClaimAmountInput')?.value) || 0;
+      const desc = (document.getElementById('salClaimNoteInput')?.value || '').trim() || 'My Salary Withdrawal';
+
+      if (amt <= 0) {
+        showToast(`Enter a valid salary amount in ${getActiveCurrency()}.`);
+        return;
+      }
+      if (mode === 'TRANSFER' && (!toBank || fromBank === toBank)) {
+        showToast('Choose two different accounts to transfer your salary between banks.');
+        return;
+      }
+
+      const nowTs = Date.now();
+      // 1. Outgoing entry from source bank tagged as SALARY_USED (deducts from Earned Salary balance & source bank)
+      appState.transactions.push({
+        id: 'tx_' + nowTs,
+        date,
+        type: 'Expense',
+        category: SALARY_CATEGORY,
+        description: mode === 'TRANSFER' ? `${desc} (→ ${toBank})` : desc,
+        audAmount: 0,
+        actualRate: 1,
+        directNprAmount: Number(amt.toFixed(2)),
+        account: fromBank,
+        toAccount: '',
+        status: 'Cleared',
+        notes: mode === 'TRANSFER' ? `1-Click Salary Transfer to ${toBank}` : '1-Click Salary Payout',
+        reconScope: 'SALARY_USED',
+        reconSplits: [],
+        isSample: false
+      });
+
+      // 2. If transferring to another personal bank/cash account, credit destination bank tagged as PERSONAL_IN (My Own Money +)
+      if (mode === 'TRANSFER') {
+        appState.transactions.push({
+          id: 'tx_' + (nowTs + 1),
+          date,
+          type: 'Income',
+          category: 'Salary / Wages',
+          description: `${desc} (← ${fromBank})`,
+          audAmount: 0,
+          actualRate: 1,
+          directNprAmount: Number(amt.toFixed(2)),
+          account: toBank,
+          toAccount: '',
+          status: 'Cleared',
+          notes: `1-Click Salary Received from ${fromBank}`,
+          reconScope: 'PERSONAL_IN',
+          reconSplits: [],
+          isSample: false
+        });
+      }
+
+      closeSalaryClaimModal();
+      saveState();
+      renderAll();
+      showToast(mode === 'TRANSFER'
+        ? `Transferred ${fmtNPR(amt)} salary from ${fromBank} → ${toBank} (My Own Money).`
+        : `Recorded ${fmtNPR(amt)} salary payout from ${fromBank}.`);
     }
 
     function deleteSalaryPeriod(periodId) {
@@ -2447,6 +3383,7 @@
               </div>
               <div class="flex items-center gap-3">
                 <strong class="text-indigo-800 text-sm">${fmtNPR(sp.amount)}</strong>
+                <button onclick="editSalaryPeriod('${escapeJs(sp.id)}')" class="text-navy hover:underline font-semibold">Edit</button>
                 <button onclick="deleteSalaryPeriod('${escapeJs(sp.id)}')" class="text-rose-600 hover:underline font-semibold">Remove</button>
               </div>
             </div>
@@ -2460,14 +3397,11 @@
           if (tx.type === 'Transfer') return false;
           if (bankFilter !== 'ALL' && tx.account !== bankFilter) return false;
           if (!inDateWindow(tx.date || '', fromDate, toDate)) return false;
-
-          const sc = getTxScope(tx);
-          if (scopeFilter === 'UNREVIEWED' && sc !== '') return false;
-          if (scopeFilter === 'REVIEWED' && sc === '') return false;
-          if (!['ALL', 'UNREVIEWED', 'REVIEWED'].includes(scopeFilter) && sc !== scopeFilter) return false;
+          if (!txMatchesScopeFilter(tx, scopeFilter)) return false;
 
           if (searchQ) {
-            const hay = `${tx.description || ''} ${tx.notes || ''} ${tx.category || ''} ${tx.account || ''}`.toLowerCase();
+            const splitNotes = hasActiveSplits(tx) ? tx.reconSplits.map(s => s.note || '').join(' ') : '';
+            const hay = `${tx.description || ''} ${tx.notes || ''} ${tx.category || ''} ${tx.account || ''} ${splitNotes}`.toLowerCase();
             if (!hay.includes(searchQ)) return false;
           }
           return true;
@@ -2475,6 +3409,15 @@
         .sort((a, b) => (b.date || '').localeCompare(a.date || '') || String(b.id).localeCompare(String(a.id)));
 
       setText('salarySheetRowCount', `${rows.length} row${rows.length === 1 ? '' : 's'} shown`);
+
+      const pillStyles = {
+        '': 'bg-slate-100 text-slate-700 border-slate-300',
+        'COMPANY_IN': 'bg-amber-100 text-amber-900 border-amber-300',
+        'PERSONAL_IN': 'bg-emerald-100 text-emerald-800 border-emerald-300',
+        'SALARY_USED': 'bg-indigo-100 text-indigo-800 border-indigo-300',
+        'COMPANY_PAID': 'bg-amber-100 text-amber-900 border-amber-300',
+        'PERSONAL_OUT': 'bg-teal-100 text-teal-800 border-teal-300'
+      };
 
       const tbody = document.getElementById('salarySheetTableBody');
       if (tbody) {
@@ -2484,10 +3427,36 @@
           tbody.innerHTML = rows.map(tx => {
             const amt = getTxAmount(tx);
             const sc = getTxScope(tx);
+            const isSplit = hasActiveSplits(tx);
+            const allocs = getTxAllocations(tx);
+            const hasUnreviewed = allocs.some(a => !a.scope && a.amount > 0.005);
             const isInc = tx.type === 'Income';
 
             let buttonsHtml = '';
-            if (isInc) {
+            if (isSplit) {
+              const breakdownPills = allocs.map(a => {
+                const aSc = a.scope || '';
+                const lbl = SCOPE_LABELS[aSc] || 'Unreviewed';
+                return `<span class="px-2 py-0.5 rounded-lg text-[11px] font-bold border ${pillStyles[aSc] || pillStyles['']}">${escapeHtml(lbl)}: ${fmtNPR(a.amount)}${a.note ? ' • ' + escapeHtml(a.note) : ''}</span>`;
+              }).join('');
+              buttonsHtml = `
+                <div class="space-y-1.5">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="px-2 py-0.5 rounded-lg text-[10px] font-extrabold bg-purple-100 text-purple-900 border border-purple-200">⇄ Split (${allocs.length} Parts)</span>
+                    ${breakdownPills}
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="openReconSplitModal('${escapeJs(tx.id)}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-navy text-white hover:bg-slate-800 transition">
+                      ⇄ Edit Split
+                    </button>
+                    <button onclick="clearTransactionSplits('${escapeJs(tx.id)}')" class="text-[11px] text-rose-600 hover:underline font-semibold">
+                      Clear Split
+                    </button>
+                    ${hasUnreviewed ? '<span class="text-[10px] font-semibold text-rose-500">• Has Unreviewed Share</span>' : ''}
+                  </div>
+                </div>
+              `;
+            } else if (isInc) {
               buttonsHtml = `
                 <div class="flex flex-wrap items-center gap-1.5">
                   <button onclick="setTransactionReconScope('${escapeJs(tx.id)}', 'COMPANY_IN')"
@@ -2497,6 +3466,10 @@
                   <button onclick="setTransactionReconScope('${escapeJs(tx.id)}', 'PERSONAL_IN')"
                     class="scope-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border ${sc === 'PERSONAL_IN' ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs' : 'bg-white text-slate-700 border-slate-300 hover:bg-emerald-50'}">
                     My Own Money
+                  </button>
+                  <button onclick="openReconSplitModal('${escapeJs(tx.id)}')"
+                    class="scope-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border border-purple-300 bg-purple-50 text-purple-900 hover:bg-purple-100" title="Split into multiple shares">
+                    ⇄ Split
                   </button>
                   ${sc ? `<button onclick="setTransactionReconScope('${escapeJs(tx.id)}', '')" class="text-[11px] text-slate-400 hover:text-slate-700 px-1.5">Clear</button>` : '<span class="text-[10px] font-semibold text-rose-500 ml-1">• Unreviewed</span>'}
                 </div>
@@ -2516,13 +3489,17 @@
                     class="scope-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border ${sc === 'PERSONAL_OUT' ? 'bg-teal-600 text-white border-teal-600 shadow-xs' : 'bg-white text-slate-700 border-slate-300 hover:bg-teal-50'}">
                     From My Own Money
                   </button>
+                  <button onclick="openReconSplitModal('${escapeJs(tx.id)}')"
+                    class="scope-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border border-purple-300 bg-purple-50 text-purple-900 hover:bg-purple-100" title="Split into equal or uneven shares">
+                    ⇄ Split
+                  </button>
                   ${sc ? `<button onclick="setTransactionReconScope('${escapeJs(tx.id)}', '')" class="text-[11px] text-slate-400 hover:text-slate-700 px-1.5">Clear</button>` : '<span class="text-[10px] font-semibold text-rose-500 ml-1">• Unreviewed</span>'}
                 </div>
               `;
             }
 
             return `
-              <tr class="hover:bg-slate-50/90 ${sc === '' ? 'bg-amber-50/20' : ''}">
+              <tr class="hover:bg-slate-50/90 ${hasUnreviewed ? 'bg-amber-50/20' : ''}">
                 <td class="py-2.5 px-3 whitespace-nowrap font-medium text-slate-700">${escapeHtml(tx.date || '')}</td>
                 <td class="py-2.5 px-3 font-semibold text-slate-800 whitespace-nowrap">${escapeHtml(tx.account || '')}</td>
                 <td class="py-2.5 px-3">
@@ -2565,6 +3542,7 @@
               <div class="flex items-center gap-2">
                 <strong class="text-amber-900">${fmtNPR(d.amount)}</strong>
                 ${!d.paid ? `<button onclick="settleOfficeDueNow('${escapeJs(d.id)}')" class="bg-amber-600 hover:bg-amber-700 text-white px-3 py-1 rounded-lg font-semibold">Pay &amp; Deduct Bank</button>` : '<span class="text-emerald-700 font-bold">Settled</span>'}
+                <button onclick="editOfficeDueItem('${escapeJs(d.id)}')" class="text-navy hover:underline font-semibold">Edit</button>
                 <button onclick="deleteOfficeDue('${escapeJs(d.id)}')" class="text-rose-600 hover:underline font-semibold">Delete</button>
               </div>
             </div>
@@ -2588,12 +3566,24 @@
     }
 
     function addOfficeDueItem() {
+      const editId = document.getElementById('officeDueEditIdInput')?.value || '';
       const title = (document.getElementById('officeDueTitle')?.value || '').trim();
       const amount = Number(document.getElementById('officeDueAmount')?.value) || 0;
       const bank = document.getElementById('officeDueBank')?.value || appState.accounts[0] || 'Muktinath Bank';
       const dueDate = document.getElementById('officeDueDate')?.value || '';
       if (!title || amount <= 0) {
         showToast(`Enter office due description and ${getActiveCurrency()} amount.`);
+        return;
+      }
+      if (editId) {
+        const idx = appState.officeDues.findIndex(d => d.id === editId);
+        if (idx !== -1) {
+          appState.officeDues[idx] = { ...appState.officeDues[idx], title, amount, bank, dueDate };
+        }
+        cancelEditOfficeDue();
+        saveState();
+        renderAll();
+        showToast('Updated manual office payable item.');
         return;
       }
       appState.officeDues.push({
@@ -2604,11 +3594,36 @@
         dueDate,
         paid: false
       });
-      document.getElementById('officeDueTitle').value = '';
-      document.getElementById('officeDueAmount').value = '';
+      cancelEditOfficeDue();
       saveState();
       renderAll();
       showToast('Added manual office payable item.');
+    }
+
+    function editOfficeDueItem(dueId) {
+      const d = appState.officeDues.find(x => x.id === dueId);
+      if (!d) return;
+      document.getElementById('officeDueEditIdInput').value = d.id;
+      document.getElementById('officeDueTitle').value = d.title || '';
+      document.getElementById('officeDueAmount').value = d.amount || '';
+      if (d.bank && appState.accounts.includes(d.bank)) {
+        document.getElementById('officeDueBank').value = d.bank;
+      }
+      document.getElementById('officeDueDate').value = d.dueDate || '';
+      setText('officeDueSubmitBtn', 'Save');
+      document.getElementById('officeDueCancelBtn')?.classList.remove('hidden');
+      document.getElementById('officeDueTitle')?.focus();
+    }
+
+    function cancelEditOfficeDue() {
+      const idEl = document.getElementById('officeDueEditIdInput');
+      if (idEl) idEl.value = '';
+      ['officeDueTitle', 'officeDueAmount', 'officeDueDate'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      setText('officeDueSubmitBtn', '+ Add Due');
+      document.getElementById('officeDueCancelBtn')?.classList.add('hidden');
     }
 
     function settleOfficeDueNow(dueId) {
@@ -2657,7 +3672,10 @@
         <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-2 text-xs">
           <div class="flex items-center justify-between">
             <h4 class="font-bold text-sm text-slate-900">${escapeHtml(d.name)}</h4>
-            <button onclick="deleteDebtRecord('${escapeJs(d.id)}')" class="text-rose-600 hover:underline font-semibold">Delete</button>
+            <div class="flex items-center gap-2.5">
+              <button onclick="editDebtRecord('${escapeJs(d.id)}')" class="text-navy hover:underline font-semibold">Edit</button>
+              <button onclick="deleteDebtRecord('${escapeJs(d.id)}')" class="text-rose-600 hover:underline font-semibold">Delete</button>
+            </div>
           </div>
           <p class="text-slate-500">Bank: <strong>${escapeHtml(d.assignedBank)}</strong> • Due: ${escapeHtml(d.dueDate || '—')}</p>
           <div class="grid grid-cols-3 gap-2 pt-1">
@@ -2677,6 +3695,7 @@
     }
 
     function addDebtRecord() {
+      const editId = document.getElementById('debtEditIdInput')?.value || '';
       const name = (document.getElementById('debtNameInput')?.value || '').trim();
       const priorBorrowed = Number(document.getElementById('debtBorrowedInput')?.value) || 0;
       const monthlyEmi = Number(document.getElementById('debtEmiInput')?.value) || 0;
@@ -2684,6 +3703,25 @@
       const dueDate = document.getElementById('debtDueInput')?.value || '';
       if (!name || priorBorrowed <= 0) {
         showToast('Enter lender name and borrowed amount.');
+        return;
+      }
+      if (editId) {
+        const idx = appState.debtsOwed.findIndex(d => d.id === editId);
+        if (idx !== -1) {
+          const oldName = appState.debtsOwed[idx].name;
+          appState.debtsOwed[idx] = { ...appState.debtsOwed[idx], name, priorBorrowed, monthlyEmi, assignedBank, dueDate };
+          if (oldName && oldName !== name) {
+            appState.transactions.forEach(t => {
+              if (t.type === 'Expense' && t.category === 'Loan & EMI Repayment' && (t.description || '').includes(oldName)) {
+                t.description = t.description.replace(oldName, name);
+              }
+            });
+          }
+        }
+        cancelEditDebtRecord();
+        saveState();
+        renderAll();
+        showToast('Updated debt/loan record.');
         return;
       }
       appState.debtsOwed.push({
@@ -2696,12 +3734,37 @@
         dueDate,
         isSample: false
       });
-      document.getElementById('debtNameInput').value = '';
-      document.getElementById('debtBorrowedInput').value = '';
-      document.getElementById('debtEmiInput').value = '';
+      cancelEditDebtRecord();
       saveState();
       renderAll();
       showToast('Added debt/loan record.');
+    }
+
+    function editDebtRecord(debtId) {
+      const d = appState.debtsOwed.find(x => x.id === debtId);
+      if (!d) return;
+      document.getElementById('debtEditIdInput').value = d.id;
+      document.getElementById('debtNameInput').value = d.name || '';
+      document.getElementById('debtBorrowedInput').value = d.priorBorrowed || '';
+      document.getElementById('debtEmiInput').value = d.monthlyEmi || '';
+      if (d.assignedBank && appState.accounts.includes(d.assignedBank)) {
+        document.getElementById('debtBankSelect').value = d.assignedBank;
+      }
+      document.getElementById('debtDueInput').value = d.dueDate || '';
+      setText('debtSubmitBtn', 'Save');
+      document.getElementById('debtCancelBtn')?.classList.remove('hidden');
+      document.getElementById('debtNameInput')?.focus();
+    }
+
+    function cancelEditDebtRecord() {
+      const idEl = document.getElementById('debtEditIdInput');
+      if (idEl) idEl.value = '';
+      ['debtNameInput', 'debtBorrowedInput', 'debtEmiInput', 'debtDueInput'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      setText('debtSubmitBtn', '+ Add');
+      document.getElementById('debtCancelBtn')?.classList.add('hidden');
     }
 
     function quickRecordDebtRepayment(debtId) {
@@ -2737,7 +3800,10 @@
         <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-2 text-xs">
           <div class="flex items-center justify-between">
             <h4 class="font-bold text-sm text-slate-900">${escapeHtml(l.name)}</h4>
-            <button onclick="deleteLentRecord('${escapeJs(l.id)}')" class="text-rose-600 hover:underline font-semibold">Delete</button>
+            <div class="flex items-center gap-2.5">
+              <button onclick="editLentRecord('${escapeJs(l.id)}')" class="text-navy hover:underline font-semibold">Edit</button>
+              <button onclick="deleteLentRecord('${escapeJs(l.id)}')" class="text-rose-600 hover:underline font-semibold">Delete</button>
+            </div>
           </div>
           <p class="text-slate-500">Due Date: ${escapeHtml(l.dueDate || 'Open')}</p>
           <div class="grid grid-cols-3 gap-2 pt-1">
@@ -2757,12 +3823,32 @@
     }
 
     function addLentRecord() {
+      const editId = document.getElementById('lentEditIdInput')?.value || '';
       const name = (document.getElementById('lentNameInput')?.value || '').trim();
       const priorLent = Number(document.getElementById('lentAmountInput')?.value) || 0;
       const priorRepaid = Number(document.getElementById('lentRepaidInput')?.value) || 0;
       const dueDate = document.getElementById('lentDueInput')?.value || '';
       if (!name || priorLent <= 0) {
         showToast('Enter borrower name and lent amount.');
+        return;
+      }
+      if (editId) {
+        const idx = appState.loansLent.findIndex(l => l.id === editId);
+        if (idx !== -1) {
+          const oldName = appState.loansLent[idx].name;
+          appState.loansLent[idx] = { ...appState.loansLent[idx], name, priorLent, priorRepaid, dueDate };
+          if (oldName && oldName !== name) {
+            appState.transactions.forEach(t => {
+              if ((t.category === 'Loan Given (Money Lent Out)' || t.category === 'Loan Repayment Received (From Borrower)') && (t.description || '').includes(oldName)) {
+                t.description = t.description.replace(oldName, name);
+              }
+            });
+          }
+        }
+        cancelEditLentRecord();
+        saveState();
+        renderAll();
+        showToast(`Updated borrower ${name}.`);
         return;
       }
       appState.loansLent.push({
@@ -2773,12 +3859,34 @@
         priorRepaid,
         isSample: false
       });
-      document.getElementById('lentNameInput').value = '';
-      document.getElementById('lentAmountInput').value = '';
-      document.getElementById('lentRepaidInput').value = '';
+      cancelEditLentRecord();
       saveState();
       renderAll();
       showToast(`Added borrower ${name}.`);
+    }
+
+    function editLentRecord(lentId) {
+      const l = appState.loansLent.find(x => x.id === lentId);
+      if (!l) return;
+      document.getElementById('lentEditIdInput').value = l.id;
+      document.getElementById('lentNameInput').value = l.name || '';
+      document.getElementById('lentAmountInput').value = l.priorLent || '';
+      document.getElementById('lentRepaidInput').value = l.priorRepaid || 0;
+      document.getElementById('lentDueInput').value = l.dueDate || '';
+      setText('lentSubmitBtn', 'Save');
+      document.getElementById('lentCancelBtn')?.classList.remove('hidden');
+      document.getElementById('lentNameInput')?.focus();
+    }
+
+    function cancelEditLentRecord() {
+      const idEl = document.getElementById('lentEditIdInput');
+      if (idEl) idEl.value = '';
+      ['lentNameInput', 'lentAmountInput', 'lentRepaidInput', 'lentDueInput'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      setText('lentSubmitBtn', '+ Add');
+      document.getElementById('lentCancelBtn')?.classList.add('hidden');
     }
 
     function quickRecordLentRepayment(name, remaining) {
@@ -2798,33 +3906,43 @@
     // ============================================================================
     // 5. TRANSACTION MODAL (ADD / EDIT / DELETE + OPTIONAL TALLY CLASSIFICATION)
     // ============================================================================
-    function populateModalScopeOptions(type, selectedScope = '') {
+    function populateModalScopeOptions(type, selectedScope = '', hasSplits = false) {
       const wrap = document.getElementById('txScopeWrap');
       const sel = document.getElementById('txScopeSelect');
+      const splitBtn = document.getElementById('txModalOpenSplitBtn');
+      const editingId = document.getElementById('txIdInput')?.value || '';
       if (!wrap || !sel) return;
 
       if (type === 'Transfer') {
         wrap.classList.add('hidden');
+        if (splitBtn) splitBtn.classList.add('hidden');
         sel.innerHTML = `<option value="">Not Applicable</option>`;
         return;
       }
       wrap.classList.remove('hidden');
+      if (splitBtn) splitBtn.classList.toggle('hidden', !editingId);
+
+      const splitOpt = hasSplits
+        ? `<option value="__KEEP_SPLITS__">⇄ Keep Existing Multi-Part Split Breakdown</option>`
+        : '';
 
       if (type === 'Income') {
         sel.innerHTML = `
-          <option value="">Leave Unreviewed (Tag 1-by-1 Later)</option>
+          ${splitOpt}
+          <option value="">Leave Unreviewed (Tag or Split Later)</option>
           <option value="COMPANY_IN">Company Money (Received from Company / Clients)</option>
           <option value="PERSONAL_IN">My Own Money (Personal Income / Non-Company)</option>
         `;
       } else {
         sel.innerHTML = `
-          <option value="">Leave Unreviewed (Tag 1-by-1 Later)</option>
+          ${splitOpt}
+          <option value="">Leave Unreviewed (Tag or Split Later)</option>
           <option value="SALARY_USED">Money I Used (Counts Against My Earned Salary)</option>
           <option value="COMPANY_PAID">Paid for Company (Company Expense / Sent to Office)</option>
           <option value="PERSONAL_OUT">From My Own Money (Spent From My Separate Pocket)</option>
         `;
       }
-      sel.value = selectedScope || '';
+      sel.value = hasSplits ? '__KEEP_SPLITS__' : (selectedScope || '');
     }
 
     function autoSuggestModalScope() {
@@ -2848,7 +3966,7 @@
       if (editTx) {
         setText('txModalTitle', 'Edit Transaction');
         document.getElementById('txIdInput').value = editTx.id;
-        setModalTxType(editTx.type || 'Expense', editTx.reconScope || '');
+        setModalTxType(editTx.type || 'Expense', editTx.reconScope || '', hasActiveSplits(editTx));
         document.getElementById('txDateInput').value = editTx.date || new Date().toISOString().slice(0, 10);
         document.getElementById('txAccountSelect').value = editTx.account || appState.accounts[0];
         if (editTx.toAccount) document.getElementById('txToAccountSelect').value = editTx.toAccount;
@@ -2880,7 +3998,7 @@
       document.getElementById('txModal')?.classList.add('hidden');
     }
 
-    function setModalTxType(type, preserveScope = '') {
+    function setModalTxType(type, preserveScope = '', hasSplits = false) {
       document.getElementById('txTypeInput').value = type;
       const bInc = document.getElementById('typeBtnIncome');
       const bExp = document.getElementById('typeBtnExpense');
@@ -2901,7 +4019,7 @@
         catSelect.innerHTML = cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
       }
 
-      populateModalScopeOptions(type, preserveScope);
+      populateModalScopeOptions(type, preserveScope, hasSplits);
     }
 
     function updateModalAmountPreview() {
@@ -2918,7 +4036,7 @@
       const toAccount = type === 'Transfer' ? document.getElementById('txToAccountSelect').value : '';
       const category = type === 'Transfer' ? 'Bank Transfer' : document.getElementById('txCategorySelect').value;
       const status = type === 'Transfer' ? 'Cleared' : document.getElementById('txStatusSelect').value;
-      const reconScope = type === 'Transfer' ? '' : (document.getElementById('txScopeSelect')?.value || '');
+      const rawSelectedScope = type === 'Transfer' ? '' : (document.getElementById('txScopeSelect')?.value || '');
       const description = document.getElementById('txDescInput').value.trim();
       const directNprAmount = Number(document.getElementById('txDirectNprInput').value) || 0;
       const notes = document.getElementById('txNotesInput').value.trim();
@@ -2930,6 +4048,28 @@
       if (type === 'Transfer' && account === toAccount) {
         showToast('Source and destination bank must be different for a transfer.');
         return;
+      }
+
+      const prevTx = id ? appState.transactions.find(t => t.id === id) : null;
+      let reconScope = rawSelectedScope === '__KEEP_SPLITS__' ? (prevTx?.reconScope || '') : rawSelectedScope;
+      let reconSplits = [];
+
+      if (type !== 'Transfer' && rawSelectedScope === '__KEEP_SPLITS__' && prevTx && prevTx.type === type && hasActiveSplits(prevTx)) {
+        const oldSplits = normalizeReconSplits(prevTx);
+        const oldSum = oldSplits.reduce((s, x) => s + x.amount, 0);
+        if (Math.abs(directNprAmount - oldSum) <= 0.01) {
+          reconSplits = oldSplits;
+        } else if (oldSum > 0) {
+          const ratio = directNprAmount / oldSum;
+          let running = 0;
+          reconSplits = oldSplits.map((sp, i) => {
+            const scaled = (i === oldSplits.length - 1)
+              ? Math.max(0, Number((directNprAmount - running).toFixed(2)))
+              : Number((sp.amount * ratio).toFixed(2));
+            running += scaled;
+            return { ...sp, amount: scaled };
+          }).filter(x => x.amount > 0);
+        }
       }
 
       const entry = {
@@ -2946,6 +4086,7 @@
         status,
         notes,
         reconScope,
+        reconSplits,
         isSample: false
       };
 
@@ -3011,17 +4152,129 @@
       const renderEditableList = (ulId, listKey) => {
         const ul = document.getElementById(ulId);
         if (!ul) return;
-        ul.innerHTML = (appState[listKey] || []).map(item => `
-          <li class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200">
-            <span class="font-medium text-slate-800 truncate">${escapeHtml(item)}</span>
-            <button onclick="deleteListItem('${listKey}', '${escapeJs(item)}')" class="text-rose-600 hover:underline font-semibold shrink-0">Delete</button>
-          </li>
-        `).join('');
+        ul.innerHTML = (appState[listKey] || []).map((item, idx) => {
+          const isEditing = activeInlineListEdit.listKey === listKey && activeInlineListEdit.oldVal === item;
+          if (isEditing) {
+            const editInputId = `inlineEdit_${listKey}_${idx}`;
+            return `
+              <li class="flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-blue-50/80 border border-navy/30">
+                <input id="${editInputId}" type="text" value="${escapeHtml(item)}"
+                  onkeydown="if(event.key==='Enter'){saveInlineListEdit('${listKey}','${escapeJs(item)}','${editInputId}');} else if(event.key==='Escape'){cancelInlineListEdit();}"
+                  class="flex-1 min-w-0 border border-slate-300 rounded px-2 py-1 text-xs font-semibold bg-white" />
+                <button onclick="saveInlineListEdit('${listKey}', '${escapeJs(item)}', '${editInputId}')" class="bg-navy text-white px-2 py-1 rounded text-[11px] font-semibold shrink-0">Save</button>
+                <button onclick="cancelInlineListEdit()" class="text-slate-500 hover:text-slate-800 px-1.5 py-1 text-[11px] font-semibold shrink-0">Cancel</button>
+              </li>
+            `;
+          }
+          return `
+            <li class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200">
+              <span class="font-medium text-slate-800 truncate">${escapeHtml(item)}</span>
+              <div class="flex items-center gap-2.5 shrink-0">
+                <button onclick="startInlineListEdit('${listKey}', '${escapeJs(item)}')" class="text-navy hover:underline font-semibold">Edit</button>
+                <button onclick="deleteListItem('${listKey}', '${escapeJs(item)}')" class="text-rose-600 hover:underline font-semibold">Delete</button>
+              </div>
+            </li>
+          `;
+        }).join('');
       };
 
       renderEditableList('settingsAccountsList', 'accounts');
       renderEditableList('settingsIncomeCatsList', 'incomeCategories');
       renderEditableList('settingsExpenseCatsList', 'expenseCategories');
+    }
+
+    let activeInlineListEdit = { listKey: '', oldVal: '' };
+
+    function startInlineListEdit(listKey, itemVal) {
+      activeInlineListEdit = { listKey, oldVal: itemVal };
+      renderSettingsTab();
+    }
+
+    function cancelInlineListEdit() {
+      activeInlineListEdit = { listKey: '', oldVal: '' };
+      renderSettingsTab();
+    }
+
+    function saveInlineListEdit(listKey, oldVal, inputId) {
+      const newVal = (document.getElementById(inputId)?.value || '').trim();
+      activeInlineListEdit = { listKey: '', oldVal: '' };
+      if (!newVal || newVal === oldVal) {
+        renderSettingsTab();
+        return;
+      }
+
+      const list = appState[listKey] || [];
+      const existingIdx = list.indexOf(oldVal);
+      if (existingIdx === -1) {
+        renderSettingsTab();
+        return;
+      }
+
+      if (list.includes(newVal)) {
+        // Merge into already-existing target name cleanly
+        list.splice(existingIdx, 1);
+      } else {
+        list[existingIdx] = newVal;
+      }
+
+      // Tombstone oldVal if it was a default starter item so it never resurrects on reload or Gist sync
+      if (!appState.deletedLists[listKey]) appState.deletedLists[listKey] = [];
+      if (!appState.deletedLists[listKey].includes(oldVal)) {
+        appState.deletedLists[listKey].push(oldVal);
+      }
+      appState.deletedLists[listKey] = appState.deletedLists[listKey].filter(x => x !== newVal);
+
+      // Cascade rename across entire ledger so zero transactions, balances, bills, or loans break
+      if (listKey === 'accounts') {
+        const oldProf = appState.bankProfiles[oldVal] || { openingBalance: 0, isPrimary: false };
+        if (!appState.bankProfiles[newVal]) {
+          appState.bankProfiles[newVal] = { ...oldProf };
+        } else if (Number(oldProf.openingBalance) !== 0 && Number(appState.bankProfiles[newVal].openingBalance) === 0) {
+          appState.bankProfiles[newVal].openingBalance = Number(oldProf.openingBalance);
+        }
+        delete appState.bankProfiles[oldVal];
+
+        appState.transactions.forEach(t => {
+          if (t.account === oldVal) t.account = newVal;
+          if (t.toAccount === oldVal) t.toAccount = newVal;
+        });
+        appState.upcomingBills.forEach(b => { if (b.bank === oldVal) b.bank = newVal; });
+        appState.officeDues.forEach(d => { if (d.bank === oldVal) d.bank = newVal; });
+        appState.debtsOwed.forEach(d => { if (d.assignedBank === oldVal) d.assignedBank = newVal; });
+        if (selectedStatementBank === oldVal) selectedStatementBank = newVal;
+      } else if (listKey === 'incomeCategories') {
+        appState.transactions.forEach(t => {
+          if (t.type === 'Income' && t.category === oldVal) t.category = newVal;
+        });
+      } else if (listKey === 'expenseCategories') {
+        appState.transactions.forEach(t => {
+          if (t.type === 'Expense' && t.category === oldVal) t.category = newVal;
+        });
+      }
+
+      saveState();
+      renderAll();
+      showToast(`Renamed "${oldVal}" → "${newVal}" across your ledger.`);
+    }
+
+    function addSelectedNepalBank() {
+      const sel = document.getElementById('nepalBankQuickSelect');
+      const val = (sel?.value || '').trim();
+      if (!val) {
+        showToast('Select a Nepal bank from the quick-pick list first.');
+        return;
+      }
+      if (!appState.accounts.includes(val)) {
+        appState.accounts.push(val);
+      }
+      appState.deletedLists.accounts = (appState.deletedLists.accounts || []).filter(x => x !== val);
+      if (!appState.bankProfiles[val]) {
+        appState.bankProfiles[val] = { openingBalance: 0, isPrimary: false };
+      }
+      sel.value = '';
+      saveState();
+      renderAll();
+      showToast(`Added "${val}" to your active accounts.`);
     }
 
     function addListItem(listKey, inputId) {
@@ -3129,7 +4382,8 @@
           directNprAmount: resolvedAmount,
           account: normalizeAccountName(rawTx.account, shouldNormalize),
           toAccount: rawTx.toAccount ? normalizeAccountName(rawTx.toAccount, shouldNormalize) : '',
-          reconScope: inferLegacyReconScope(rawTx)
+          reconScope: inferLegacyReconScope(rawTx),
+          reconSplits: normalizeReconSplits(rawTx)
         };
         const fp = buildTxFingerprint(tx);
         const existingMatch = byIdMap.get(tx.id) || byPrintMap.get(fp);
@@ -3138,9 +4392,14 @@
           byIdMap.set(tx.id, tx);
           byPrintMap.set(fp, tx);
           addedCount++;
-        } else if (!existingMatch.reconScope && tx.reconScope) {
-          // Sync 1-by-1 tally tags across devices when pulling from Gist or backup
-          existingMatch.reconScope = tx.reconScope;
+        } else {
+          // Sync 1-by-1 tally tags and multi-part splits across devices when pulling from Gist or backup
+          if (!hasActiveSplits(existingMatch) && hasActiveSplits(tx)) {
+            existingMatch.reconSplits = tx.reconSplits;
+          }
+          if (!existingMatch.reconScope && tx.reconScope) {
+            existingMatch.reconScope = tx.reconScope;
+          }
         }
       });
 
@@ -3195,7 +4454,8 @@
                 directNprAmount: getTxAmount(t),
                 account: normalizeAccountName(t.account, shouldNormalize),
                 toAccount: t.toAccount ? normalizeAccountName(t.toAccount, shouldNormalize) : '',
-                reconScope: inferLegacyReconScope(t)
+                reconScope: inferLegacyReconScope(t),
+                reconSplits: normalizeReconSplits(t)
               }));
             }
             if (shouldNormalize) {
@@ -3241,7 +4501,7 @@
       appState.accounts = cleaned;
       saveState();
       renderAll();
-      showToast(`Normalized ${changed} transaction(s) to Muktinath Bank / Sunrise Bank / Esewa.`);
+      showToast(`Normalized ${changed} transaction(s) to Muktinath Bank / Sunrise Bank.`);
     }
 
     function exportFullJSON() {
@@ -3269,6 +4529,16 @@
     }
 
     // -------------------- CSV EXPORTS (DYNAMIC ACTIVE CURRENCY + RECONCILIATION TALLY) --------------------
+    function formatTxClassificationSummary(tx) {
+      if (!tx || tx.type === 'Transfer') return 'Transfer';
+      if (hasActiveSplits(tx)) {
+        return 'Split: ' + getTxAllocations(tx)
+          .map(a => `${SCOPE_LABELS[a.scope || ''] || 'Unreviewed'} ${a.amount.toFixed(2)}${a.note ? ' (' + a.note + ')' : ''}`)
+          .join(' | ');
+      }
+      return SCOPE_LABELS[getTxScope(tx)] || 'Unreviewed';
+    }
+
     function exportFilteredTransactionsCSV() {
       const cur = getActiveCurrency();
       const rows = getFilteredTransactions();
@@ -3281,7 +4551,7 @@
           csvCell(tx.account),
           csvCell(tx.toAccount),
           csvCell(tx.category),
-          csvCell(SCOPE_LABELS[getTxScope(tx)] || 'Unreviewed'),
+          csvCell(formatTxClassificationSummary(tx)),
           csvCell(tx.description),
           getTxAmount(tx).toFixed(2),
           tx.status || 'Cleared',
@@ -3346,19 +4616,27 @@
         .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
 
       rows.forEach(tx => {
-        const amt = getTxAmount(tx);
-        const sc = getTxScope(tx);
-        const cCompIn = sc === 'COMPANY_IN' ? amt : 0;
-        const cUsed = sc === 'SALARY_USED' ? amt : 0;
-        const cCompPaid = sc === 'COMPANY_PAID' ? amt : 0;
-        const cOwnNet = sc === 'PERSONAL_IN' ? amt : (sc === 'PERSONAL_OUT' ? -amt : 0);
+        const allocs = getTxAllocations(tx);
+        let cCompIn = 0;
+        let cUsed = 0;
+        let cCompPaid = 0;
+        let cOwnNet = 0;
+        allocs.forEach(a => {
+          const sc = a.scope || '';
+          const partAmt = Number(a.amount) || 0;
+          if (sc === 'COMPANY_IN') cCompIn += partAmt;
+          else if (sc === 'SALARY_USED') cUsed += partAmt;
+          else if (sc === 'COMPANY_PAID') cCompPaid += partAmt;
+          else if (sc === 'PERSONAL_IN') cOwnNet += partAmt;
+          else if (sc === 'PERSONAL_OUT') cOwnNet -= partAmt;
+        });
         lines.push([
-          'Transaction',
+          hasActiveSplits(tx) ? 'Transaction_Split' : 'Transaction',
           tx.date || '',
           '',
           csvCell(tx.account),
           csvCell(tx.description),
-          csvCell(SCOPE_LABELS[sc] || 'Unreviewed'),
+          csvCell(formatTxClassificationSummary(tx)),
           cCompIn.toFixed(2),
           '0.00',
           cUsed.toFixed(2),
