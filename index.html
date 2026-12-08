@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>DhanSetu v1.5.0 — Global Multi-Bank Statements, Salary &amp; Office Ledger</title>
+  <title>DhanSetu v1.6.0 — Multi-Bank Statements, Backdated Salary &amp; Company Reconciliation</title>
   <meta name="theme-color" content="#1B365D" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -42,6 +42,9 @@
       background-color: #EFF6FF;
       box-shadow: 0 0 0 2px rgba(27, 54, 93, 0.15);
     }
+    .scope-btn {
+      transition: all 0.15s ease;
+    }
     ::-webkit-scrollbar { width: 7px; height: 7px; }
     ::-webkit-scrollbar-track { background: #F1F5F9; }
     ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 4px; }
@@ -77,9 +80,9 @@
         <div>
           <div class="flex items-center gap-2">
             <h1 class="font-bold text-base sm:text-lg leading-tight">DhanSetu</h1>
-            <span class="text-[11px] bg-amberbrand/90 text-white font-semibold px-2 py-0.5 rounded-full">v1.5.0</span>
+            <span class="text-[11px] bg-amberbrand/90 text-white font-semibold px-2 py-0.5 rounded-full">v1.6.0</span>
           </div>
-          <p class="text-[11px] text-slate-200">Bank Passbooks • Salary &amp; Office Sheet • Multi-Currency Ledger</p>
+          <p class="text-[11px] text-slate-200">Bank Passbooks • Salary &amp; Company Tally • Global Currency Ledger</p>
         </div>
       </div>
 
@@ -117,13 +120,13 @@
           Dashboard
         </button>
         <button data-tab="transactions" onclick="switchTab('transactions')" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs font-semibold transition">
-          Transactions (In / Out Filter)
+          Transactions (In / Out)
         </button>
         <button data-tab="banks" onclick="switchTab('banks')" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs font-semibold transition">
           Bank Statements &amp; Payables
         </button>
         <button data-tab="salary" onclick="switchTab('salary')" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs font-semibold transition">
-          Salary &amp; Office Sheet
+          Salary &amp; Office Tally
         </button>
         <button data-tab="debts" onclick="switchTab('debts')" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs font-semibold transition">
           Debts I Owe
@@ -158,7 +161,7 @@
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-slate-500 uppercase">Combined Bank &amp; Wallet Balance</span>
+            <span class="text-xs font-semibold text-slate-500 uppercase">Actual Bank &amp; Wallet Balance</span>
             <span id="dashActiveCurBadge" class="text-xs px-2 py-0.5 rounded-full bg-blue-50 text-navy font-bold">NPR</span>
           </div>
           <p id="dashTotalBalance" class="text-2xl font-extrabold text-navy mt-2">NPR 0.00</p>
@@ -171,25 +174,25 @@
             <button onclick="jumpToFilteredTx('Income')" class="text-[11px] text-emerald-700 font-semibold hover:underline">View Inflows →</button>
           </div>
           <p id="dashTotalIncome" class="text-2xl font-extrabold text-emerald-600 mt-2">NPR 0.00</p>
-          <p id="dashTotalIncomeSub" class="text-xs text-slate-500 mt-1">Deposits, Remittances &amp; Consulting</p>
+          <p id="dashTotalIncomeSub" class="text-xs text-slate-500 mt-1">Company In: 0 • My Own In: 0</p>
         </div>
 
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-slate-500 uppercase">Total Outgoing (Incl. Salary/Office)</span>
+            <span class="text-xs font-semibold text-slate-500 uppercase">Total Outgoing Money</span>
             <button onclick="jumpToFilteredTx('Expense')" class="text-[11px] text-rose-600 font-semibold hover:underline">View Expenses →</button>
           </div>
           <p id="dashTotalExpense" class="text-2xl font-extrabold text-rose-600 mt-2">NPR 0.00</p>
-          <p id="dashTotalExpenseSub" class="text-xs text-slate-500 mt-1">Salary: 0 • Office Paid: 0</p>
+          <p id="dashTotalExpenseSub" class="text-xs text-slate-500 mt-1">Money I Used: 0 • Paid Company: 0</p>
         </div>
 
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-slate-500 uppercase">Need to Pay (Bills + Office + EMI)</span>
-            <button onclick="switchTab('banks')" class="text-[11px] text-amber-700 font-semibold hover:underline">Details →</button>
+            <span class="text-xs font-semibold text-slate-500 uppercase">Need to Pay (Company + Bills + EMI)</span>
+            <button onclick="switchTab('salary')" class="text-[11px] text-amber-700 font-semibold hover:underline">Open Tally →</button>
           </div>
           <p id="dashNeedToPay" class="text-2xl font-extrabold text-amber-600 mt-2">NPR 0.00</p>
-          <p id="dashNeedToPaySub" class="text-xs text-slate-500 mt-1">Office Due: 0 • Bills/EMI: 0</p>
+          <p id="dashNeedToPaySub" class="text-xs text-slate-500 mt-1">Company Due: 0 • Bills/EMI: 0</p>
         </div>
       </div>
 
@@ -202,33 +205,33 @@
         <div id="dashBanksGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3"></div>
       </div>
 
-      <!-- Salary & Office Quick Snapshot + Charts -->
+      <!-- Salary & Company Reconciliation Snapshot + Charts -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-3">
-              <h3 class="text-sm font-bold text-slate-800">Salary &amp; Office Settlement Snapshot</h3>
-              <button onclick="switchTab('salary')" class="text-xs font-semibold text-navy hover:underline">Open Sheet →</button>
+              <h3 class="text-sm font-bold text-slate-800">Salary &amp; Company Tally Snapshot</h3>
+              <button onclick="switchTab('salary')" class="text-xs font-semibold text-navy hover:underline">Sort 1-by-1 →</button>
             </div>
             <div class="space-y-3 text-xs">
               <div class="p-3 rounded-xl bg-indigo-50/70 border border-indigo-100 flex items-center justify-between">
                 <div>
-                  <p class="text-slate-500 font-medium">My Salary Taken (This Month)</p>
-                  <p id="dashSalaryThisMonth" class="text-base font-bold text-indigo-900 mt-0.5">NPR 0.00</p>
+                  <p id="dashSalaryPositionLabel" class="text-slate-500 font-medium">My Salary Balance</p>
+                  <p id="dashSalaryPositionVal" class="text-base font-bold text-indigo-900 mt-0.5">NPR 0.00</p>
                 </div>
                 <div class="text-right">
-                  <p class="text-slate-500">Monthly Target</p>
-                  <p id="dashSalaryTarget" class="font-semibold text-slate-800">NPR 0.00</p>
+                  <p class="text-slate-500">Earned vs Used</p>
+                  <p id="dashSalaryEarnedVsUsed" class="font-semibold text-slate-800">0 / 0</p>
                 </div>
               </div>
               <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-100 flex items-center justify-between">
                 <div>
-                  <p class="text-slate-500 font-medium">Remaining Payable to Office</p>
+                  <p class="text-slate-500 font-medium">Net Payable to Company</p>
                   <p id="dashOfficePayable" class="text-base font-bold text-amber-800 mt-0.5">NPR 0.00</p>
                 </div>
                 <div class="text-right">
-                  <p class="text-slate-500">Settled to Office</p>
-                  <p id="dashOfficePaid" class="font-semibold text-emerald-700">NPR 0.00</p>
+                  <p class="text-slate-500">Unreviewed Rows</p>
+                  <p id="dashUnreviewedCount" class="font-bold text-slate-800">0 rows</p>
                 </div>
               </div>
               <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
@@ -243,11 +246,11 @@
             </div>
           </div>
           <div class="mt-4 pt-3 border-t border-slate-100 flex gap-2">
-            <button onclick="openSalaryDrawModal()" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold py-2 rounded-xl transition">
-              + Take Salary
+            <button onclick="switchTab('salary')" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold py-2 rounded-xl transition">
+              Review &amp; Tag Entries
             </button>
             <button onclick="openOfficePayModal()" class="flex-1 bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold py-2 rounded-xl transition">
-              + Pay Office
+              + Record Office Payment
             </button>
           </div>
         </div>
@@ -260,7 +263,7 @@
         </div>
 
         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
-          <h3 class="text-sm font-bold text-slate-800 mb-3">Outgoing Breakdown (Expenses vs Salary vs Office)</h3>
+          <h3 class="text-sm font-bold text-slate-800 mb-3">Tally Breakdown (Money I Used vs Company vs Unreviewed)</h3>
           <div class="h-56">
             <canvas id="chartExpenseSplit"></canvas>
           </div>
@@ -268,9 +271,8 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 2: TRANSACTIONS (FILTERABLE INCOMING / EXPENSE TABS) ==================== -->
+    <!-- ==================== TAB 2: TRANSACTIONS (MASTER LEDGER — UNTOUCHED PASSBOOK ENTRIES) ==================== -->
     <section id="tab-transactions" class="tab-panel hidden space-y-5">
-      <!-- Dedicated Incoming / Expense / Salary / Office Sub-Tabs -->
       <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap items-center gap-1.5">
@@ -284,10 +286,10 @@
               Expenses Out (-)
             </button>
             <button data-txview="SALARY" onclick="setTxViewFilter('SALARY')" class="subtab-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-50 text-indigo-800 hover:bg-indigo-100 transition">
-              My Salary Taken
+              Money I Used / Salary
             </button>
             <button data-txview="OFFICE" onclick="setTxViewFilter('OFFICE')" class="subtab-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-50 text-amber-800 hover:bg-amber-100 transition">
-              Office Funds &amp; Paid
+              Company In &amp; Paid
             </button>
             <button data-txview="Transfer" onclick="setTxViewFilter('Transfer')" class="subtab-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-blue-50 text-blue-800 hover:bg-blue-100 transition">
               Bank Transfers (⇄)
@@ -303,8 +305,8 @@
           </div>
         </div>
 
-        <!-- Filter Controls -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pt-2 border-t border-slate-100">
+        <!-- Filter Controls (Exact Dates Supported) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 pt-2 border-t border-slate-100">
           <div>
             <label class="block text-[11px] font-semibold text-slate-500 mb-1">Bank / Account</label>
             <select id="filterTxAccount" onchange="renderTransactionsTab()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white">
@@ -318,21 +320,28 @@
             </select>
           </div>
           <div>
-            <label class="block text-[11px] font-semibold text-slate-500 mb-1">Month Filter</label>
-            <input id="filterTxMonth" type="month" onchange="renderTransactionsTab()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white" />
+            <label class="block text-[11px] font-semibold text-slate-500 mb-1">From Date</label>
+            <input id="filterTxFromDate" type="date" onchange="renderTransactionsTab()" class="w-full border border-slate-300 rounded-xl px-2.5 py-2 text-xs bg-white" />
           </div>
           <div>
-            <label class="block text-[11px] font-semibold text-slate-500 mb-1">Status</label>
-            <select id="filterTxStatus" onchange="renderTransactionsTab()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white">
-              <option value="ALL">All Statuses</option>
-              <option value="Cleared">Cleared</option>
-              <option value="Pending">Pending</option>
-              <option value="Recurring">Recurring</option>
+            <label class="block text-[11px] font-semibold text-slate-500 mb-1">To Date</label>
+            <input id="filterTxToDate" type="date" onchange="renderTransactionsTab()" class="w-full border border-slate-300 rounded-xl px-2.5 py-2 text-xs bg-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-500 mb-1">Tally Tag</label>
+            <select id="filterTxScope" onchange="renderTransactionsTab()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white">
+              <option value="ALL">All Tags</option>
+              <option value="UNREVIEWED">Unreviewed Only</option>
+              <option value="COMPANY_IN">Company Money (+)</option>
+              <option value="PERSONAL_IN">My Own Money (+)</option>
+              <option value="SALARY_USED">Money I Used (-)</option>
+              <option value="COMPANY_PAID">Paid for Company (-)</option>
+              <option value="PERSONAL_OUT">From My Own Money (-)</option>
             </select>
           </div>
           <div>
             <label class="block text-[11px] font-semibold text-slate-500 mb-1">Search Description / Notes</label>
-            <input id="filterTxSearch" type="text" oninput="renderTransactionsTab()" placeholder="e.g. Remit, CMPAY, Salary..."
+            <input id="filterTxSearch" type="text" oninput="renderTransactionsTab()" placeholder="Search text or ref..."
               class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" />
           </div>
         </div>
@@ -353,7 +362,7 @@
         <div class="bg-white border border-slate-200 rounded-2xl p-4">
           <span class="text-[11px] font-bold uppercase text-slate-500">Filtered Net (Incoming − Expenses)</span>
           <p id="txCardNet" class="text-xl font-extrabold text-slate-900 mt-1">NPR 0.00</p>
-          <p id="txCardTransferInfo" class="text-[11px] text-slate-500 mt-0.5">Transfers: NPR 0.00</p>
+          <p id="txCardTransferInfo" class="text-[11px] text-slate-500 mt-0.5">Transfers: 0.00</p>
         </div>
         <div class="bg-blue-50/70 border border-blue-200 rounded-2xl p-4">
           <span id="txCardBankLabel" class="text-[11px] font-bold uppercase text-navy">All Accounts Remaining Balance</span>
@@ -362,10 +371,10 @@
         </div>
       </div>
 
-      <!-- Ledger Table -->
+      <!-- Master Ledger Table -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="px-4 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
-          <h3 id="txTableHeading" class="text-sm font-bold text-slate-800">Transactions Ledger</h3>
+          <h3 id="txTableHeading" class="text-sm font-bold text-slate-800">Transactions Master Ledger</h3>
           <button onclick="openTxModal('Expense')" class="bg-navy hover:bg-slate-800 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">
             + Add New Entry
           </button>
@@ -377,7 +386,7 @@
                 <th class="py-3 px-3 font-semibold">Date</th>
                 <th class="py-3 px-3 font-semibold">Type</th>
                 <th class="py-3 px-3 font-semibold">Bank / Account</th>
-                <th class="py-3 px-3 font-semibold">Category</th>
+                <th class="py-3 px-3 font-semibold">Category &amp; Tally Tag</th>
                 <th class="py-3 px-3 font-semibold">Description &amp; Notes</th>
                 <th class="py-3 px-3 font-semibold text-right">Amount (<span class="cur-code">NPR</span>)</th>
                 <th class="py-3 px-3 font-semibold text-center">Actions</th>
@@ -391,7 +400,6 @@
 
     <!-- ==================== TAB 3: BANK STATEMENTS & HOW MUCH I NEED TO PAY ==================== -->
     <section id="tab-banks" class="tab-panel hidden space-y-6">
-      <!-- Primary Banks Selector Cards -->
       <div>
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
@@ -416,7 +424,6 @@
             <p id="stmtBankMeta" class="text-xs text-slate-500 mt-1">Opening Balance + Money In − Money Out ± Transfers = Remaining Balance</p>
           </div>
 
-          <!-- Inline Opening Balance Editor -->
           <div class="flex flex-wrap items-end gap-2">
             <div>
               <label class="block text-[11px] font-semibold text-slate-600 mb-1">Statement Opening Balance (<span class="cur-code">NPR</span>)</label>
@@ -446,7 +453,6 @@
           </div>
         </div>
 
-        <!-- Statement 4 KPI Strip -->
         <div class="grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 border-b border-slate-200 bg-white">
           <div class="p-4">
             <span class="text-[11px] font-semibold text-slate-500 uppercase">Opening Balance</span>
@@ -466,7 +472,6 @@
           </div>
         </div>
 
-        <!-- Running Balance Passbook Table -->
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs">
             <thead>
@@ -486,12 +491,11 @@
 
       <!-- "HOW MUCH I NEED TO PAY" & PER-BANK COVERAGE CHECK -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <!-- Upcoming Bills & Obligations -->
         <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 class="text-base font-bold text-slate-900">How Much I Need to Pay (Upcoming Bills, Office Dues &amp; EMIs)</h3>
-              <p class="text-xs text-slate-500">Track upcoming obligations assigned to your bank accounts and settle them in 1 click.</p>
+              <h3 class="text-base font-bold text-slate-900">How Much I Need to Pay (Company Payable, Upcoming Bills &amp; EMIs)</h3>
+              <p class="text-xs text-slate-500">Combines your live Company Payable tally with upcoming bills and scheduled loan EMIs.</p>
             </div>
             <div class="text-right">
               <span class="text-[11px] text-slate-500 uppercase font-semibold">Total Need to Pay</span>
@@ -499,7 +503,6 @@
             </div>
           </div>
 
-          <!-- Quick Add Upcoming Bill Form -->
           <div class="grid grid-cols-1 sm:grid-cols-5 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
             <input id="billTitleInput" type="text" placeholder="Bill / Payable Title" class="sm:col-span-2 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
             <input id="billAmountInput" type="number" step="0.01" placeholder="Amount" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
@@ -515,89 +518,219 @@
           <div id="upcomingBillsList" class="space-y-2"></div>
         </div>
 
-        <!-- Per-Bank Coverage Check -->
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
           <div>
             <h3 class="text-base font-bold text-slate-900">Bank Balance Coverage Check</h3>
-            <p class="text-xs text-slate-500">Compares each bank's current remaining balance against assigned bills, office dues, and EMIs.</p>
+            <p class="text-xs text-slate-500">Compares your remaining bank balances against assigned bills, EMIs, and company payables.</p>
           </div>
           <div id="bankCoverageList" class="space-y-3"></div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== TAB 4: SALARY & OFFICE SHEET ==================== -->
+    <!-- ==================== TAB 4: SALARY & OFFICE RECONCILIATION TALLY ==================== -->
     <section id="tab-salary" class="tab-panel hidden space-y-6">
-      <!-- Header & Quick Actions -->
+      <!-- Top Explanation & Controls Banner -->
       <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-4">
         <div>
-          <span class="text-[11px] font-bold uppercase px-2 py-0.5 rounded bg-indigo-100 text-indigo-800">Personal Salary + Office Ledger</span>
-          <h2 class="text-lg font-extrabold text-slate-900 mt-1">Incoming, Outgoing, My Salary &amp; Office Payable Sheet</h2>
-          <p class="text-xs text-slate-500">See total inflows, take your monthly salary from any bank, and track how much you need to pay to the office.</p>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-[11px] font-bold uppercase px-2.5 py-0.5 rounded bg-indigo-100 text-indigo-800">Zero Double-Counting Tally</span>
+            <span id="reconProgressBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded bg-slate-100 text-slate-700">0 / 0 Reviewed</span>
+          </div>
+          <h2 class="text-lg font-extrabold text-slate-900 mt-1">Backdated Salary, Money I Used &amp; Company Payable Reconciliation</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Your raw bank transactions stay untouched in Transactions &amp; Bank Statements. Tag each entry below one by one to tally how much salary you earned vs. used, and what you owe the company.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <input id="salarySheetMonth" type="month" onchange="renderSalaryOfficeTab()" class="border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white" />
-          <select id="salarySheetBank" onchange="renderSalaryOfficeTab()" class="border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white">
-            <option value="ALL">All Banks &amp; Accounts</option>
-          </select>
-          <button onclick="openSalaryDrawModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl">
-            + Take My Salary
-          </button>
           <button onclick="openOfficePayModal()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl">
-            + Pay to Office
+            + Record Payment to Company
           </button>
           <button onclick="exportSalaryOfficeSheetCSV()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold px-3.5 py-2 rounded-xl">
-            Export Sheet CSV
+            Export Reconciliation CSV
           </button>
         </div>
       </div>
 
-      <!-- 4 KPI Cards for Salary & Office -->
+      <!-- LIVE 4-BOX SETTLEMENT SCOREBOARD -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-          <span class="text-[11px] font-bold uppercase text-emerald-700">1. Total Incoming Money</span>
-          <p id="salSheetIncoming" class="text-2xl font-extrabold text-emerald-600 mt-1">NPR 0.00</p>
-          <p id="salSheetIncomingSub" class="text-xs text-slate-500 mt-1">Deposits, Consulting &amp; Office Inflows</p>
-        </div>
-
-        <div class="bg-indigo-50/70 rounded-2xl p-4 border border-indigo-200 shadow-sm">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold uppercase text-indigo-900">2. My Salary Taken</span>
-            <span id="salSheetRemainingBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">Left: 0</span>
+        <!-- Box 1: My Salary Position -->
+        <div class="bg-indigo-50/70 rounded-2xl p-4 border border-indigo-200 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase text-indigo-900">1. My Salary Balance</span>
+              <span id="salStatusBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">Tally</span>
+            </div>
+            <p id="salNetBalanceVal" class="text-2xl font-extrabold text-indigo-800 mt-1.5">NPR 0.00</p>
+            <p id="salEarnedVsUsedSub" class="text-xs text-slate-600 mt-1">Earned: 0.00 − Money I Used: 0.00</p>
           </div>
-          <p id="salSheetSalaryTaken" class="text-2xl font-extrabold text-indigo-700 mt-1">NPR 0.00</p>
-          <div class="mt-2 flex items-center gap-1.5">
-            <span class="text-[11px] text-slate-600">Monthly Salary:</span>
-            <input id="monthlySalaryTargetInput" type="number" step="100" placeholder="0"
-              class="w-24 border border-indigo-300 rounded-lg px-2 py-0.5 text-xs font-semibold bg-white" />
-            <button onclick="saveMonthlySalaryTarget()" class="bg-indigo-700 text-white text-[11px] font-semibold px-2 py-0.5 rounded-lg">Save</button>
+          <div class="mt-3 pt-2.5 border-t border-indigo-200/70 flex items-center gap-1.5">
+            <span class="text-[11px] text-slate-600 whitespace-nowrap">Default Salary:</span>
+            <input id="monthlySalaryTargetInput" type="number" step="0.01" placeholder="0.00"
+              class="w-24 border border-indigo-300 rounded-lg px-2 py-1 text-xs font-semibold bg-white" />
+            <button onclick="saveMonthlySalaryTarget()" class="bg-indigo-700 hover:bg-indigo-800 text-white text-[11px] font-semibold px-2.5 py-1 rounded-lg">Save</button>
           </div>
         </div>
 
-        <div class="bg-amber-50/70 rounded-2xl p-4 border border-amber-200 shadow-sm">
-          <span class="text-[11px] font-bold uppercase text-amber-900">3. How Much to Pay Office</span>
-          <p id="salSheetOfficePayable" class="text-2xl font-extrabold text-amber-700 mt-1">NPR 0.00</p>
-          <p id="salSheetOfficeSub" class="text-xs text-amber-900/80 mt-1">Office In/Dues: 0 − Paid Office: 0</p>
+        <!-- Box 2: Company Money Summary -->
+        <div class="bg-amber-50/70 rounded-2xl p-4 border border-amber-200 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase text-amber-900">2. Need to Pay Company</span>
+              <span id="compStatusBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">Custody</span>
+            </div>
+            <p id="compNetPayableVal" class="text-2xl font-extrabold text-amber-800 mt-1.5">NPR 0.00</p>
+            <p id="compFormulaSub" class="text-xs text-amber-950/80 mt-1">Company In: 0 − Salary: 0 − Paid Co: 0</p>
+          </div>
+          <p id="compExtraDuesSub" class="text-[11px] text-amber-800 mt-3 pt-2 border-t border-amber-200/70">Manual Extra Office Dues: 0.00</p>
         </div>
 
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-          <span class="text-[11px] font-bold uppercase text-rose-700">4. Other Outgoing Expenses</span>
-          <p id="salSheetOtherOut" class="text-2xl font-extrabold text-rose-600 mt-1">NPR 0.00</p>
-          <p id="salSheetNetLeft" class="text-xs text-slate-600 font-semibold mt-1">Net Left After All Out: NPR 0.00</p>
+        <!-- Box 3: My Own Separate Money & Unreviewed Counter -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase text-emerald-800">3. My Own Separate Money</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800">Personal</span>
+            </div>
+            <p id="ownMoneyNetVal" class="text-2xl font-extrabold text-emerald-700 mt-1.5">NPR 0.00</p>
+            <p id="ownMoneySub" class="text-xs text-slate-500 mt-1">Own In: 0.00 − Own Out: 0.00</p>
+          </div>
+          <p id="unreviewedSummarySub" class="text-[11px] font-semibold text-slate-600 mt-3 pt-2 border-t border-slate-100">Unreviewed: 0 entries (0.00)</p>
+        </div>
+
+        <!-- Box 4: Actual Bank Cash vs Company Payable Reality Check -->
+        <div class="bg-blue-50/70 rounded-2xl p-4 border border-blue-200 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase text-navy">4. Bank Cash Reality Check</span>
+              <span id="realityVerdictBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-navy">Live Check</span>
+            </div>
+            <p id="realityDiffVal" class="text-2xl font-extrabold text-navy mt-1.5">NPR 0.00</p>
+            <p id="realityBankVsCompSub" class="text-xs text-slate-600 mt-1">Bank Cash Left: 0 − Company Due: 0</p>
+          </div>
+          <p id="realityExplainSub" class="text-[11px] font-semibold text-slate-700 mt-3 pt-2 border-t border-blue-200/70">Compares real bank cash against company payable</p>
         </div>
       </div>
 
-      <!-- Office Dues / Payables Tracker -->
+      <!-- EXACT-DATE BACKDATED SALARY ENTITLEMENT SCHEDULE (TALLY ONLY — NEVER DOUBLE-DEDUCTS FROM BANK) -->
       <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 class="text-sm font-bold text-slate-900">Office Payables &amp; Settlement Items ("How Much I Have to Pay to Office")</h3>
-            <p class="text-xs text-slate-500">Log amounts received on behalf of the office or pending office settlements. Clicking "Pay Office from Bank" automatically deducts from the chosen bank.</p>
+            <h3 class="text-sm font-bold text-slate-900">Exact-Date &amp; Backdated Salary Entitlement Cycles (Tally Only — Does Not Deduct From Bank Twice)</h3>
+            <p class="text-xs text-slate-500">Add each salary cycle with exact From Date, To Date, and Record/Settlement Date so overlapping or delayed cycles tally accurately against the money you used.</p>
+          </div>
+          <div class="text-right">
+            <span class="text-[11px] font-semibold text-slate-500 uppercase">Total Earned Salary</span>
+            <p id="salaryPeriodsTotalDisplay" class="text-base font-extrabold text-indigo-700">NPR 0.00</p>
           </div>
         </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 bg-indigo-50/50 p-3.5 rounded-xl border border-indigo-200 text-xs">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Period From Date</label>
+            <input id="salPeriodFrom" type="date" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Period To Date</label>
+            <input id="salPeriodTo" type="date" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Settled / Entry Date</label>
+            <input id="salPeriodEntryDate" type="date" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Cycle Label / Note</label>
+            <input id="salPeriodTitle" type="text" placeholder="e.g. Cycle 1 / Backdated" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Earned Salary (<span class="cur-code">NPR</span>)</label>
+            <input id="salPeriodAmount" type="number" step="0.01" placeholder="0.00" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold bg-white" />
+          </div>
+          <div class="flex items-end">
+            <button onclick="addSalaryPeriod()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-1.5 px-3 rounded-lg transition">
+              + Add Salary Cycle
+            </button>
+          </div>
+        </div>
+
+        <div id="salaryPeriodsList" class="space-y-2"></div>
+      </div>
+
+      <!-- ONE-BY-ONE TRANSACTION RECONCILIATION WORKSPACE -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-slate-200 bg-slate-50 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">One-by-One Transaction Sorting &amp; Tally Sheet</h3>
+              <p class="text-xs text-slate-500">Click a tag button on any row to classify it without changing your bank passbook balance. Every click updates the 4 boxes above live.</p>
+            </div>
+            <span id="salarySheetRowCount" class="text-xs font-semibold text-slate-600">0 rows</span>
+          </div>
+
+          <!-- Sorting & Date Range Filters -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 text-xs">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Review / Tag Filter</label>
+              <select id="reconFilterScope" onchange="renderSalaryOfficeTab()" class="w-full border border-slate-300 rounded-xl px-2.5 py-1.5 bg-white font-medium">
+                <option value="ALL">All Transactions</option>
+                <option value="UNREVIEWED">Unreviewed Only (Sort Next)</option>
+                <option value="REVIEWED">Reviewed Only</option>
+                <option value="COMPANY_IN">Company Money (+)</option>
+                <option value="PERSONAL_IN">My Own Money (+)</option>
+                <option value="SALARY_USED">Money I Used (-)</option>
+                <option value="COMPANY_PAID">Paid for Company (-)</option>
+                <option value="PERSONAL_OUT">From My Own Money (-)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Bank / Account</label>
+              <select id="salarySheetBank" onchange="renderSalaryOfficeTab()" class="w-full border border-slate-300 rounded-xl px-2.5 py-1.5 bg-white">
+                <option value="ALL">All Banks &amp; Accounts</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">From Exact Date</label>
+              <input id="reconFromDate" type="date" onchange="renderSalaryOfficeTab()" class="w-full border border-slate-300 rounded-xl px-2.5 py-1.5 bg-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">To Exact Date</label>
+              <input id="reconToDate" type="date" onchange="renderSalaryOfficeTab()" class="w-full border border-slate-300 rounded-xl px-2.5 py-1.5 bg-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Search Entry</label>
+              <div class="flex gap-1.5">
+                <input id="reconSearchInput" type="text" oninput="renderSalaryOfficeTab()" placeholder="Search description..."
+                  class="w-full border border-slate-300 rounded-xl px-2.5 py-1.5 bg-white" />
+                <button onclick="resetReconFilters()" class="px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-slate-600 hover:text-slate-900 font-semibold">Reset</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b border-slate-200 uppercase text-[11px]">
+                <th class="py-3 px-3 font-semibold">Date</th>
+                <th class="py-3 px-3 font-semibold">Bank / Account</th>
+                <th class="py-3 px-3 font-semibold">Description &amp; Category</th>
+                <th class="py-3 px-3 font-semibold text-right">Amount (<span class="cur-code">NPR</span>)</th>
+                <th class="py-3 px-3 font-semibold">One-by-One Tally Classification (Click to Assign)</th>
+              </tr>
+            </thead>
+            <tbody id="salarySheetTableBody" class="divide-y divide-slate-100"></tbody>
+            <tfoot id="salarySheetTableFoot" class="bg-slate-900 text-white font-bold text-xs"></tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- Optional Extra Manual Office Dues -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+        <div>
+          <h3 class="text-sm font-bold text-slate-900">Additional Manual Office Payables (Optional Non-Bank / Extra Items)</h3>
+          <p class="text-xs text-slate-500">Only use this for extra company dues that are NOT already an incoming deposit in your bank ledger above.</p>
+        </div>
         <div class="grid grid-cols-1 sm:grid-cols-5 gap-2 bg-amber-50/50 p-3 rounded-xl border border-amber-200">
-          <input id="officeDueTitle" type="text" placeholder="Office Due / Client Reference" class="sm:col-span-2 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
-          <input id="officeDueAmount" type="number" step="0.01" placeholder="Amount Owed to Office" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
+          <input id="officeDueTitle" type="text" placeholder="Extra Office Due Reference" class="sm:col-span-2 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
+          <input id="officeDueAmount" type="number" step="0.01" placeholder="Amount" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
           <select id="officeDueBank" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white"></select>
           <div class="flex gap-1.5">
             <input id="officeDueDate" type="date" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-xs bg-white" />
@@ -607,32 +740,6 @@
           </div>
         </div>
         <div id="officeDuesList" class="space-y-2"></div>
-      </div>
-
-      <!-- Side-by-Side Financial Sheet Table -->
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="px-4 py-3 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
-          <h3 class="text-sm font-bold text-slate-800">Complete Side-by-Side Sheet: Incoming vs. My Salary vs. Paid to Office vs. Other Expenses</h3>
-          <span id="salarySheetRowCount" class="text-xs text-slate-500 font-medium">0 rows</span>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr class="bg-slate-100 text-slate-700 border-b border-slate-200 uppercase text-[11px]">
-                <th class="py-3 px-3 font-semibold">Date</th>
-                <th class="py-3 px-3 font-semibold">Bank / Account</th>
-                <th class="py-3 px-3 font-semibold">Description &amp; Category</th>
-                <th class="py-3 px-3 font-semibold text-right text-emerald-700">Incoming (+<span class="cur-code">NPR</span>)</th>
-                <th class="py-3 px-3 font-semibold text-right text-indigo-700">My Salary (-<span class="cur-code">NPR</span>)</th>
-                <th class="py-3 px-3 font-semibold text-right text-amber-700">Paid Office (-<span class="cur-code">NPR</span>)</th>
-                <th class="py-3 px-3 font-semibold text-right text-rose-700">Other Out (-<span class="cur-code">NPR</span>)</th>
-                <th class="py-3 px-3 font-semibold text-right text-navy">Running Sheet Net</th>
-              </tr>
-            </thead>
-            <tbody id="salarySheetTableBody" class="divide-y divide-slate-100"></tbody>
-            <tfoot id="salarySheetTableFoot" class="bg-slate-900 text-white font-bold text-xs"></tfoot>
-          </table>
-        </div>
       </div>
     </section>
 
@@ -674,7 +781,7 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-5 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
-          <input id="lentNameInput" type="text" placeholder="Borrower Name (e.g. Ajay Nagarkoti)" class="sm:col-span-2 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
+          <input id="lentNameInput" type="text" placeholder="Borrower Name" class="sm:col-span-2 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
           <input id="lentAmountInput" type="number" step="0.01" placeholder="Initial / Prior Lent" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
           <input id="lentRepaidInput" type="number" step="0.01" placeholder="Prior Repaid" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
           <div class="flex gap-1.5">
@@ -695,7 +802,7 @@
           <div class="flex items-center justify-between">
             <div>
               <h3 class="text-base font-bold text-slate-900">GitHub Secret Gist Cloud Sync</h3>
-              <p class="text-xs text-slate-500">Sync privately across phone &amp; laptop using a Secret Gist (`dhansetu_cloud_backup.json`).</p>
+              <p class="text-xs text-slate-500">Sync privately across phone &amp; laptop using a Secret Gist (`dhansetu_cloud_backup.json`), including all 1-by-1 tally tags and salary cycles.</p>
             </div>
             <span id="gistStatusBadge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Not Configured</span>
           </div>
@@ -798,7 +905,6 @@
 
       <!-- Customize Accounts & Categories (With Tombstone Deletion Persistence) -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <!-- Banks & Payment Accounts -->
         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
           <div>
             <h3 class="text-sm font-bold text-slate-900">Banks &amp; Payment Accounts</h3>
@@ -811,7 +917,6 @@
           <ul id="settingsAccountsList" class="space-y-1.5 text-xs"></ul>
         </div>
 
-        <!-- Income Categories -->
         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
           <div>
             <h3 class="text-sm font-bold text-slate-900">Incoming Categories</h3>
@@ -824,11 +929,10 @@
           <ul id="settingsIncomeCatsList" class="space-y-1.5 text-xs"></ul>
         </div>
 
-        <!-- Expense Categories -->
         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
           <div>
             <h3 class="text-sm font-bold text-slate-900">Expense, Salary &amp; Office Categories</h3>
-            <p class="text-[11px] text-slate-500">Includes My Salary Withdrawal &amp; Paid to Office tracking.</p>
+            <p class="text-[11px] text-slate-500">Includes personal spending, salary draw, and company settlement categories.</p>
           </div>
           <div class="flex gap-1.5">
             <input id="newExpenseCatInput" type="text" placeholder="Add expense category..." class="flex-1 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs" />
@@ -841,7 +945,7 @@
 
   </main>
 
-  <!-- MOBILE BOTTOM NAVIGATION (UPGRADED READABLE FONT & SAFE-AREA PADDING) -->
+  <!-- MOBILE BOTTOM NAVIGATION (READABLE FONT & SAFE-AREA PADDING) -->
   <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t-2 border-slate-200 shadow-[0_-4px_12px_rgba(15,23,42,0.08)] z-30 grid grid-cols-5 text-xs sm:text-sm font-bold text-slate-700 pb-[env(safe-area-inset-bottom)]">
     <button data-tab="dashboard" onclick="switchTab('dashboard')" class="tab-btn active py-3.5 px-1 flex flex-col items-center justify-center rounded-none"><span>Home</span></button>
     <button data-tab="transactions" onclick="switchTab('transactions')" class="tab-btn py-3.5 px-1 flex flex-col items-center justify-center rounded-none"><span>In / Out</span></button>
@@ -850,7 +954,7 @@
     <button data-tab="settings" onclick="switchTab('settings')" class="tab-btn py-3.5 px-1 flex flex-col items-center justify-center rounded-none"><span>Settings</span></button>
   </nav>
 
-  <!-- ADD / EDIT TRANSACTION MODAL (SINGLE ACTIVE CURRENCY) -->
+  <!-- ADD / EDIT TRANSACTION MODAL (SINGLE ACTIVE CURRENCY + OPTIONAL TALLY TAG) -->
   <div id="txModal" class="fixed inset-0 z-40 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200">
       <div class="px-5 py-3.5 bg-navy text-white flex items-center justify-between">
@@ -886,7 +990,7 @@
         <div id="txCategoryWrap" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block font-semibold text-slate-700 mb-1">Category</label>
-            <select id="txCategorySelect" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white"></select>
+            <select id="txCategorySelect" onchange="autoSuggestModalScope()" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white"></select>
           </div>
           <div>
             <label class="block font-semibold text-slate-700 mb-1">Status</label>
@@ -898,9 +1002,15 @@
           </div>
         </div>
 
+        <!-- Salary & Company Tally Classification Dropdown -->
+        <div id="txScopeWrap">
+          <label class="block font-semibold text-slate-700 mb-1">Salary &amp; Office Tally Classification (Can also tag 1-by-1 later)</label>
+          <select id="txScopeSelect" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white font-medium"></select>
+        </div>
+
         <div>
           <label class="block font-semibold text-slate-700 mb-1">Description</label>
-          <input id="txDescInput" type="text" required placeholder="e.g. Consulting Deposit, Monthly Salary Draw, Groceries..."
+          <input id="txDescInput" type="text" required placeholder="Enter transaction description..."
             class="w-full border border-slate-300 rounded-xl px-3 py-2" />
         </div>
 
@@ -910,13 +1020,13 @@
             <label for="txDirectNprInput" class="font-bold text-slate-700">Transaction Amount (<span id="modalCurrencyCode" class="cur-code">NPR</span>)</label>
             <span id="txComputedPreview" class="font-extrabold text-navy">NPR 0.00</span>
           </div>
-          <input id="txDirectNprInput" type="number" step="0.01" required placeholder="e.g. 5000" oninput="updateModalAmountPreview()"
+          <input id="txDirectNprInput" type="number" step="0.01" required placeholder="0.00" oninput="updateModalAmountPreview()"
             class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold bg-white" />
         </div>
 
         <div>
           <label class="block font-semibold text-slate-700 mb-1">Reference / Notes (Optional)</label>
-          <input id="txNotesInput" type="text" placeholder="e.g. NEPALREMIT, CMPAY, Office Settlement ref..."
+          <input id="txNotesInput" type="text" placeholder="Reference code or note..."
             class="w-full border border-slate-300 rounded-xl px-3 py-2" />
         </div>
 
@@ -937,7 +1047,7 @@
 
   <script>
     // ============================================================================
-    // 1. CONSTANTS, DEFAULTS & CUSTOMIZABLE STARTER ACCOUNTS
+    // 1. CONSTANTS, DEFAULTS & CUSTOMIZABLE STARTER ACCOUNTS (ZERO HYPOTHETICAL DIGITS)
     // ============================================================================
     const STORAGE_KEY = 'dhansetu_app_state_v1';
     const PIN_STORAGE_KEY = 'dhansetu_pin_hash_v1';
@@ -991,86 +1101,37 @@
       'AUD Bank Account (CommBank/ANZ)': 'Remittance'
     };
 
+    // Tally Scope Constants:
+    // '' (Unreviewed) | 'COMPANY_IN' | 'PERSONAL_IN' | 'SALARY_USED' | 'COMPANY_PAID' | 'PERSONAL_OUT'
+    const SCOPE_LABELS = {
+      '': 'Unreviewed',
+      'COMPANY_IN': 'Company Money (+)',
+      'PERSONAL_IN': 'My Own Money (+)',
+      'SALARY_USED': 'Money I Used (-)',
+      'COMPANY_PAID': 'Paid for Company (-)',
+      'PERSONAL_OUT': 'From My Own Money (-)'
+    };
+
     let activeTab = 'dashboard';
-    let activeTxViewFilter = 'ALL'; // ALL | Income | Expense | SALARY | OFFICE | Transfer
+    let activeTxViewFilter = 'ALL';
     let selectedStatementBank = 'Muktinath Bank';
     let bankChartInstance = null;
     let expenseChartInstance = null;
 
-    function getDefaultSampleTransactions() {
-      return [
-        {
-          id: 'sample_tx_1',
-          date: '2026-12-01',
-          type: 'Income',
-          category: 'Freelance / Consulting',
-          description: 'Consulting Payment Received',
-          audAmount: 0,
-          actualRate: 1,
-          directNprAmount: 240500,
-          account: 'Muktinath Bank',
-          status: 'Cleared',
-          notes: 'Sample entry — clear or import your JSON anytime',
-          isSample: true
-        },
-        {
-          id: 'sample_tx_2',
-          date: '2026-12-02',
-          type: 'Income',
-          category: OFFICE_IN_CATEGORY,
-          description: 'Client Project Settlement Received (Office Share Included)',
-          audAmount: 0,
-          actualRate: 1,
-          directNprAmount: 120000,
-          account: 'Sunrise Bank',
-          status: 'Cleared',
-          notes: 'Sample office fund received',
-          isSample: true
-        },
-        {
-          id: 'sample_tx_3',
-          date: '2026-12-03',
-          type: 'Expense',
-          category: SALARY_CATEGORY,
-          description: 'Monthly Personal Salary Draw',
-          audAmount: 0,
-          actualRate: 1,
-          directNprAmount: 65000,
-          account: 'Muktinath Bank',
-          status: 'Cleared',
-          notes: 'December salary taken',
-          isSample: true
-        },
-        {
-          id: 'sample_tx_4',
-          date: '2026-12-04',
-          type: 'Expense',
-          category: OFFICE_PAID_CATEGORY,
-          description: 'Office Settlement Transfer',
-          audAmount: 0,
-          actualRate: 1,
-          directNprAmount: 45000,
-          account: 'Sunrise Bank',
-          status: 'Cleared',
-          notes: 'Partial office payment settled',
-          isSample: true
-        }
-      ];
-    }
-
     function createFreshDefaultState() {
       return {
-        version: '1.5.0',
+        version: '1.6.0',
         currency: 'NPR',
         baselineRate: 95,
-        monthlySalaryTarget: 75000,
+        monthlySalaryTarget: 0,
         accounts: [...DEFAULT_ACCOUNTS],
         incomeCategories: [...DEFAULT_INCOME_CATEGORIES],
         expenseCategories: [...DEFAULT_EXPENSE_CATEGORIES],
         deletedLists: {
           accounts: [],
           incomeCategories: [],
-          expenseCategories: []
+          expenseCategories: [],
+          salaryPeriods: []
         },
         bankProfiles: {
           'Muktinath Bank': { openingBalance: 0, isPrimary: true },
@@ -1079,7 +1140,8 @@
           'Remittance': { openingBalance: 0, isPrimary: false },
           'NPR Cash': { openingBalance: 0, isPrimary: false }
         },
-        transactions: getDefaultSampleTransactions(),
+        transactions: [],
+        salaryPeriods: [],
         upcomingBills: [],
         officeDues: [],
         debtsOwed: [],
@@ -1093,6 +1155,18 @@
     // ============================================================================
     // 2. STATE LOADING, TOMBSTONE PERSISTENCE & LEGACY COMPATIBILITY
     // ============================================================================
+    function inferLegacyReconScope(tx) {
+      if (!tx || tx.type === 'Transfer') return '';
+      if (typeof tx.reconScope === 'string' && SCOPE_LABELS[tx.reconScope] !== undefined) {
+        return tx.reconScope;
+      }
+      // Only auto-set if user explicitly used one of the dedicated salary/office categories; otherwise leave '' (Unreviewed) for 1-by-1 sorting
+      if (tx.type === 'Income' && tx.category === OFFICE_IN_CATEGORY) return 'COMPANY_IN';
+      if (tx.type === 'Expense' && tx.category === SALARY_CATEGORY) return 'SALARY_USED';
+      if (tx.type === 'Expense' && tx.category === OFFICE_PAID_CATEGORY) return 'COMPANY_PAID';
+      return '';
+    }
+
     function ensureStateIntegrity(raw) {
       const base = createFreshDefaultState();
       if (!raw || typeof raw !== 'object') return base;
@@ -1104,7 +1178,8 @@
       const deleted = {
         accounts: Array.isArray(raw.deletedLists?.accounts) ? raw.deletedLists.accounts : [],
         incomeCategories: Array.isArray(raw.deletedLists?.incomeCategories) ? raw.deletedLists.incomeCategories : [],
-        expenseCategories: Array.isArray(raw.deletedLists?.expenseCategories) ? raw.deletedLists.expenseCategories : []
+        expenseCategories: Array.isArray(raw.deletedLists?.expenseCategories) ? raw.deletedLists.expenseCategories : [],
+        salaryPeriods: Array.isArray(raw.deletedLists?.salaryPeriods) ? raw.deletedLists.salaryPeriods : []
       };
 
       const buildList = (savedArr, defaultArr, deletedArr) => {
@@ -1138,17 +1213,29 @@
         }
       });
 
+      const normalizedTx = Array.isArray(raw.transactions)
+        ? raw.transactions.map(tx => ({
+            ...tx,
+            reconScope: inferLegacyReconScope(tx)
+          }))
+        : [];
+
+      const validSalaryPeriods = Array.isArray(raw.salaryPeriods)
+        ? raw.salaryPeriods.filter(sp => sp && sp.id && !deleted.salaryPeriods.includes(sp.id))
+        : [];
+
       return {
-        version: '1.5.0',
+        version: '1.6.0',
         currency: activeCur,
         baselineRate: Number(raw.baselineRate) > 0 ? Number(raw.baselineRate) : 95,
-        monthlySalaryTarget: Number(raw.monthlySalaryTarget) >= 0 ? Number(raw.monthlySalaryTarget) : 75000,
+        monthlySalaryTarget: Number(raw.monthlySalaryTarget) >= 0 ? Number(raw.monthlySalaryTarget) : 0,
         accounts,
         incomeCategories: buildList(raw.incomeCategories, DEFAULT_INCOME_CATEGORIES, deleted.incomeCategories),
         expenseCategories: buildList(raw.expenseCategories, DEFAULT_EXPENSE_CATEGORIES, deleted.expenseCategories),
         deletedLists: deleted,
         bankProfiles,
-        transactions: Array.isArray(raw.transactions) ? raw.transactions : [],
+        transactions: normalizedTx,
+        salaryPeriods: validSalaryPeriods,
         upcomingBills: Array.isArray(raw.upcomingBills) ? raw.upcomingBills : [],
         officeDues: Array.isArray(raw.officeDues) ? raw.officeDues : [],
         debtsOwed: Array.isArray(raw.debtsOwed) ? raw.debtsOwed : [],
@@ -1197,7 +1284,7 @@
     }
 
     // ============================================================================
-    // 3. GLOBAL SINGLE-CURRENCY ENGINE & CORE CALCULATIONS
+    // 3. GLOBAL SINGLE-CURRENCY ENGINE & CORE RECONCILIATION MATH
     // ============================================================================
     function getActiveCurrency() {
       return (appState.currency || 'NPR').toUpperCase();
@@ -1271,7 +1358,6 @@
       return sign + code + ' ' + Math.abs(n).toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
-    // Reads direct amount first; seamlessly falls back to audAmount * actualRate for legacy backups
     function getTxAmount(tx) {
       const direct = Number(tx.amount ?? tx.directNprAmount) || 0;
       if (direct > 0) return direct;
@@ -1280,22 +1366,38 @@
       return aud * rate;
     }
 
-    function isSalaryTx(tx) {
-      if (tx.type !== 'Expense') return false;
-      const cat = (tx.category || '').toLowerCase();
-      return tx.category === SALARY_CATEGORY || cat.includes('my salary') || cat.includes('salary withdrawal') || cat.includes('salary draw');
+    function getTxScope(tx) {
+      if (!tx || tx.type === 'Transfer') return '';
+      return tx.reconScope || '';
     }
 
-    function isOfficeInTx(tx) {
+    function isSalaryOrUsedTx(tx) {
+      if (tx.type !== 'Expense') return false;
+      const sc = getTxScope(tx);
+      if (sc) return sc === 'SALARY_USED';
+      const cat = (tx.category || '').toLowerCase();
+      return tx.category === SALARY_CATEGORY || cat.includes('my salary') || cat.includes('salary withdrawal');
+    }
+
+    function isCompanyInTx(tx) {
       if (tx.type !== 'Income') return false;
-      const cat = (tx.category || '').toLowerCase();
-      return tx.category === OFFICE_IN_CATEGORY || cat.includes('payable to office') || cat.includes('office fund');
+      const sc = getTxScope(tx);
+      if (sc) return sc === 'COMPANY_IN';
+      return tx.category === OFFICE_IN_CATEGORY;
     }
 
-    function isOfficePaidTx(tx) {
+    function isCompanyPaidTx(tx) {
       if (tx.type !== 'Expense') return false;
-      const cat = (tx.category || '').toLowerCase();
-      return tx.category === OFFICE_PAID_CATEGORY || cat.includes('paid to office') || cat.includes('office settlement');
+      const sc = getTxScope(tx);
+      if (sc) return sc === 'COMPANY_PAID';
+      return tx.category === OFFICE_PAID_CATEGORY;
+    }
+
+    function inDateWindow(dateStr, fromDate, toDate) {
+      if (!dateStr) return true;
+      if (fromDate && dateStr < fromDate) return false;
+      if (toDate && dateStr > toDate) return false;
+      return true;
     }
 
     function getOrderedStatementAccounts() {
@@ -1382,28 +1484,93 @@
       };
     }
 
-    function computeOfficePayableSummary(monthPrefix = '', bankFilter = 'ALL') {
-      let officeTxIn = 0;
-      let officeTxPaid = 0;
+    // Master Non-Destructive Reconciliation Tally Engine
+    function computeReconciliationSummary(fromDate = '', toDate = '', bankFilter = 'ALL') {
+      let companyIn = 0;
+      let personalIn = 0;
+      let unreviewedIn = 0;
+
+      let salaryUsed = 0;
+      let companyPaid = 0;
+      let personalOut = 0;
+      let unreviewedOut = 0;
+
+      let totalEligibleCount = 0;
+      let reviewedCount = 0;
+      let unreviewedCount = 0;
 
       for (const tx of appState.transactions) {
-        if (monthPrefix && !(tx.date || '').startsWith(monthPrefix)) continue;
+        if (tx.type === 'Transfer') continue;
         if (bankFilter !== 'ALL' && tx.account !== bankFilter) continue;
+        if (!inDateWindow(tx.date || '', fromDate, toDate)) continue;
+
+        totalEligibleCount++;
         const amt = getTxAmount(tx);
-        if (isOfficeInTx(tx)) officeTxIn += amt;
-        if (isOfficePaidTx(tx)) officeTxPaid += amt;
+        const scope = getTxScope(tx);
+
+        if (scope) reviewedCount++;
+        else unreviewedCount++;
+
+        if (tx.type === 'Income') {
+          if (scope === 'COMPANY_IN') companyIn += amt;
+          else if (scope === 'PERSONAL_IN') personalIn += amt;
+          else unreviewedIn += amt;
+        } else if (tx.type === 'Expense') {
+          if (scope === 'SALARY_USED') salaryUsed += amt;
+          else if (scope === 'COMPANY_PAID') companyPaid += amt;
+          else if (scope === 'PERSONAL_OUT') personalOut += amt;
+          else unreviewedOut += amt;
+        }
       }
 
+      // Earned salary from exact-date salaryPeriods within window (if dates filtered, checks entryDate or toDate)
+      const matchingPeriods = appState.salaryPeriods.filter(sp => {
+        const refDate = sp.toDate || sp.entryDate || sp.fromDate || '';
+        return inDateWindow(refDate, fromDate, toDate);
+      });
+      const earnedSalary = matchingPeriods.reduce((s, sp) => s + (Number(sp.amount) || 0), 0);
+
+      // Extra manual office dues (unpaid)
       const unpaidOfficeDues = appState.officeDues
-        .filter(d => !d.paid && (bankFilter === 'ALL' || d.bank === bankFilter))
+        .filter(d => !d.paid && (bankFilter === 'ALL' || d.bank === bankFilter) && inDateWindow(d.dueDate || '', fromDate, toDate))
         .reduce((s, d) => s + (Number(d.amount) || 0), 0);
 
-      const netOfficePayable = Math.max(0, officeTxIn - officeTxPaid) + unpaidOfficeDues;
+      // Core Custodian Formulas:
+      // 1. Salary Net = Earned Salary - Money I Used (+ means salary left to take; - means overused beyond salary)
+      const salaryNet = earnedSalary - salaryUsed;
+
+      // 2. Raw Company Balance = Company Money In - Earned Salary - Paid for Company + Extra Manual Office Dues
+      const rawCompanyPayable = (companyIn - earnedSalary - companyPaid) + unpaidOfficeDues;
+      const netPayableToCompany = Math.max(0, rawCompanyPayable);
+
+      // 3. My Own Separate Pocket = My Own Money In - From My Own Money Out
+      const ownMoneyNet = personalIn - personalOut;
+
+      // 4. Actual Bank Cash Remaining (for selected bank or all accounts)
+      const accounts = bankFilter !== 'ALL' ? [bankFilter] : getOrderedStatementAccounts();
+      const actualBankCash = accounts.reduce((s, a) => s + computeBankSummary(a).remainingBalance, 0);
+      const bankVsCompanyDiff = actualBankCash - netPayableToCompany;
+
       return {
-        officeTxIn,
-        officeTxPaid,
+        companyIn,
+        personalIn,
+        unreviewedIn,
+        salaryUsed,
+        companyPaid,
+        personalOut,
+        unreviewedOut,
+        totalEligibleCount,
+        reviewedCount,
+        unreviewedCount,
+        earnedSalary,
+        salaryPeriodsCount: matchingPeriods.length,
         unpaidOfficeDues,
-        netOfficePayable
+        salaryNet,
+        rawCompanyPayable,
+        netPayableToCompany,
+        ownMoneyNet,
+        actualBankCash,
+        bankVsCompanyDiff
       };
     }
 
@@ -1433,8 +1600,8 @@
         return { ...d, assignedBank: d.assignedBank || defaultPrimaryBank, ledgerPaid, totalRepaid, remaining, nextDue };
       });
 
-      const officeSummary = computeOfficePayableSummary();
-      const grandNeedToPay = billsTotal + pendingExpensesTotal + scheduledEmiTotal + officeSummary.netOfficePayable;
+      const recon = computeReconciliationSummary();
+      const grandNeedToPay = billsTotal + pendingExpensesTotal + scheduledEmiTotal + recon.netPayableToCompany;
 
       return {
         unpaidBills,
@@ -1443,7 +1610,7 @@
         scheduledEmiTotal,
         totalDebtRemaining,
         debtDetails,
-        officeNetPayable: officeSummary.netOfficePayable,
+        officeNetPayable: recon.netPayableToCompany,
         grandNeedToPay
       };
     }
@@ -1551,41 +1718,36 @@
 
       let totalIn = 0;
       let totalOut = 0;
-      let totalSalary = 0;
-      let totalOfficePaid = 0;
-      const curMonth = new Date().toISOString().slice(0, 7);
-      let salaryThisMonth = 0;
-
       for (const tx of appState.transactions) {
         const amt = getTxAmount(tx);
-        if (tx.type === 'Income') {
-          totalIn += amt;
-        } else if (tx.type === 'Expense') {
-          totalOut += amt;
-          if (isSalaryTx(tx)) {
-            totalSalary += amt;
-            if ((tx.date || '').startsWith(curMonth)) salaryThisMonth += amt;
-          }
-          if (isOfficePaidTx(tx)) {
-            totalOfficePaid += amt;
-          }
-        }
+        if (tx.type === 'Income') totalIn += amt;
+        else if (tx.type === 'Expense') totalOut += amt;
       }
 
+      const recon = computeReconciliationSummary();
       const payables = computeDebtsAndPayables();
       const lent = computeLentDetails();
 
       setText('dashTotalBalance', fmtNPR(combinedRemaining));
       setText('dashTotalIncome', fmtNPR(totalIn));
+      setText('dashTotalIncomeSub', `Company In: ${fmtNPR(recon.companyIn)} • My Own In: ${fmtNPR(recon.personalIn)}`);
       setText('dashTotalExpense', fmtNPR(totalOut));
-      setText('dashTotalExpenseSub', `My Salary: ${fmtNPR(totalSalary)} • Paid Office: ${fmtNPR(totalOfficePaid)}`);
+      setText('dashTotalExpenseSub', `Money I Used: ${fmtNPR(recon.salaryUsed)} • Paid Co: ${fmtNPR(recon.companyPaid)}`);
       setText('dashNeedToPay', fmtNPR(payables.grandNeedToPay));
-      setText('dashNeedToPaySub', `Office Due: ${fmtNPR(payables.officeNetPayable)} • Bills/EMI: ${fmtNPR(payables.billsTotal + payables.scheduledEmiTotal)}`);
+      setText('dashNeedToPaySub', `Company Due: ${fmtNPR(recon.netPayableToCompany)} • Bills/EMI: ${fmtNPR(payables.billsTotal + payables.scheduledEmiTotal)}`);
 
-      setText('dashSalaryThisMonth', fmtNPR(salaryThisMonth));
-      setText('dashSalaryTarget', fmtNPR(appState.monthlySalaryTarget || 0));
-      setText('dashOfficePayable', fmtNPR(payables.officeNetPayable));
-      setText('dashOfficePaid', fmtNPR(totalOfficePaid));
+      if (recon.salaryNet >= 0) {
+        setText('dashSalaryPositionLabel', 'Salary Left to Take');
+        setText('dashSalaryPositionVal', fmtNPR(recon.salaryNet));
+        document.getElementById('dashSalaryPositionVal').className = 'text-base font-bold text-emerald-700 mt-0.5';
+      } else {
+        setText('dashSalaryPositionLabel', 'Overused Beyond Salary');
+        setText('dashSalaryPositionVal', fmtNPR(Math.abs(recon.salaryNet)));
+        document.getElementById('dashSalaryPositionVal').className = 'text-base font-bold text-rose-600 mt-0.5';
+      }
+      setText('dashSalaryEarnedVsUsed', `${fmtNPR(recon.earnedSalary)} / ${fmtNPR(recon.salaryUsed)}`);
+      setText('dashOfficePayable', fmtNPR(recon.netPayableToCompany));
+      setText('dashUnreviewedCount', `${recon.unreviewedCount} of ${recon.totalEligibleCount}`);
       setText('dashLoansReceivable', fmtNPR(lent.totalReceivable));
 
       const grid = document.getElementById('dashBanksGrid');
@@ -1611,10 +1773,10 @@
         }).join('');
       }
 
-      renderDashboardCharts(summaries, totalSalary, totalOfficePaid, Math.max(0, totalOut - totalSalary - totalOfficePaid));
+      renderDashboardCharts(summaries, recon);
     }
 
-    function renderDashboardCharts(summaries, salaryTotal, officePaidTotal, otherExpenseTotal) {
+    function renderDashboardCharts(summaries, recon) {
       if (typeof Chart === 'undefined') return;
       const cur = getActiveCurrency();
 
@@ -1644,13 +1806,17 @@
       const ctx2 = document.getElementById('chartExpenseSplit');
       if (ctx2) {
         if (expenseChartInstance) expenseChartInstance.destroy();
+        const slices = [recon.salaryUsed, recon.companyPaid, recon.personalOut, recon.unreviewedOut];
+        const sumSlices = slices.reduce((a, b) => a + b, 0);
         expenseChartInstance = new Chart(ctx2, {
           type: 'doughnut',
           data: {
-            labels: ['My Salary Taken', 'Paid to Office', 'Other Expenses'],
+            labels: sumSlices > 0
+              ? ['Money I Used', 'Paid for Company', 'From My Own Money', 'Unreviewed Out']
+              : ['No Expenses Yet'],
             datasets: [{
-              data: [salaryTotal, officePaidTotal, otherExpenseTotal],
-              backgroundColor: ['#4F46E5', '#D97706', '#E11D48']
+              data: sumSlices > 0 ? slices : [1],
+              backgroundColor: sumSlices > 0 ? ['#4F46E5', '#D97706', '#059669', '#94A3B8'] : ['#E2E8F0']
             }]
           },
           options: {
@@ -1662,7 +1828,7 @@
       }
     }
 
-    // -------------------- TRANSACTIONS (FILTERABLE INCOMING / EXPENSE) --------------------
+    // -------------------- TRANSACTIONS (MASTER LEDGER) --------------------
     function setTxViewFilter(view) {
       activeTxViewFilter = view;
       document.querySelectorAll('.subtab-btn').forEach(btn => {
@@ -1676,24 +1842,23 @@
       document.querySelectorAll('.subtab-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.txview === 'ALL');
       });
-      const fAcc = document.getElementById('filterTxAccount');
-      const fCat = document.getElementById('filterTxCategory');
-      const fMon = document.getElementById('filterTxMonth');
-      const fSta = document.getElementById('filterTxStatus');
-      const fSea = document.getElementById('filterTxSearch');
-      if (fAcc) fAcc.value = 'ALL';
-      if (fCat) fCat.value = 'ALL';
-      if (fMon) fMon.value = '';
-      if (fSta) fSta.value = 'ALL';
-      if (fSea) fSea.value = '';
+      ['filterTxAccount', 'filterTxCategory', 'filterTxScope'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = 'ALL';
+      });
+      ['filterTxFromDate', 'filterTxToDate', 'filterTxSearch'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
       renderTransactionsTab();
     }
 
     function getFilteredTransactions() {
       const acc = document.getElementById('filterTxAccount')?.value || 'ALL';
       const cat = document.getElementById('filterTxCategory')?.value || 'ALL';
-      const mon = document.getElementById('filterTxMonth')?.value || '';
-      const sta = document.getElementById('filterTxStatus')?.value || 'ALL';
+      const fromD = document.getElementById('filterTxFromDate')?.value || '';
+      const toD = document.getElementById('filterTxToDate')?.value || '';
+      const scopeFilter = document.getElementById('filterTxScope')?.value || 'ALL';
       const q = (document.getElementById('filterTxSearch')?.value || '').trim().toLowerCase();
 
       return [...appState.transactions]
@@ -1701,13 +1866,19 @@
           if (activeTxViewFilter === 'Income' && tx.type !== 'Income') return false;
           if (activeTxViewFilter === 'Expense' && tx.type !== 'Expense') return false;
           if (activeTxViewFilter === 'Transfer' && tx.type !== 'Transfer') return false;
-          if (activeTxViewFilter === 'SALARY' && !isSalaryTx(tx)) return false;
-          if (activeTxViewFilter === 'OFFICE' && !(isOfficeInTx(tx) || isOfficePaidTx(tx))) return false;
+          if (activeTxViewFilter === 'SALARY' && !isSalaryOrUsedTx(tx)) return false;
+          if (activeTxViewFilter === 'OFFICE' && !(isCompanyInTx(tx) || isCompanyPaidTx(tx))) return false;
 
           if (acc !== 'ALL' && tx.account !== acc && tx.toAccount !== acc) return false;
           if (cat !== 'ALL' && tx.category !== cat) return false;
-          if (mon && !(tx.date || '').startsWith(mon)) return false;
-          if (sta !== 'ALL' && (tx.status || 'Cleared') !== sta) return false;
+          if (!inDateWindow(tx.date || '', fromD, toD)) return false;
+
+          if (scopeFilter !== 'ALL') {
+            if (tx.type === 'Transfer') return false;
+            const sc = getTxScope(tx);
+            if (scopeFilter === 'UNREVIEWED' && sc !== '') return false;
+            if (scopeFilter !== 'UNREVIEWED' && sc !== scopeFilter) return false;
+          }
 
           if (q) {
             const hay = `${tx.description || ''} ${tx.notes || ''} ${tx.category || ''} ${tx.account || ''} ${tx.toAccount || ''}`.toLowerCase();
@@ -1718,13 +1889,27 @@
         .sort((a, b) => (b.date || '').localeCompare(a.date || '') || String(b.id).localeCompare(String(a.id)));
     }
 
+    function renderScopeBadgeHtml(tx) {
+      if (tx.type === 'Transfer') return '';
+      const sc = getTxScope(tx);
+      const styles = {
+        '': 'bg-slate-100 text-slate-600 border border-slate-200',
+        'COMPANY_IN': 'bg-amber-100 text-amber-900',
+        'PERSONAL_IN': 'bg-emerald-100 text-emerald-800',
+        'SALARY_USED': 'bg-indigo-100 text-indigo-800',
+        'COMPANY_PAID': 'bg-amber-100 text-amber-900',
+        'PERSONAL_OUT': 'bg-teal-100 text-teal-800'
+      };
+      return `<span class="inline-block mt-1 px-2 py-0.5 rounded text-[10px] font-bold ${styles[sc] || styles['']}">${escapeHtml(SCOPE_LABELS[sc] || 'Unreviewed')}</span>`;
+    }
+
     function renderTransactionsTab() {
       const filtered = getFilteredTransactions();
       const accFilter = document.getElementById('filterTxAccount')?.value || 'ALL';
 
       let inSum = 0, inCount = 0;
       let outSum = 0, outCount = 0;
-      let salSum = 0, offPaidSum = 0;
+      let usedSum = 0, compPaidSum = 0;
       let transferSum = 0;
 
       for (const tx of filtered) {
@@ -1735,8 +1920,8 @@
         } else if (tx.type === 'Expense') {
           outSum += amt;
           outCount++;
-          if (isSalaryTx(tx)) salSum += amt;
-          if (isOfficePaidTx(tx)) offPaidSum += amt;
+          if (isSalaryOrUsedTx(tx)) usedSum += amt;
+          if (isCompanyPaidTx(tx)) compPaidSum += amt;
         } else if (tx.type === 'Transfer') {
           transferSum += amt;
         }
@@ -1745,7 +1930,7 @@
       setText('txCardIncoming', fmtNPR(inSum));
       setText('txCardIncomingCount', `${inCount} incoming entr${inCount === 1 ? 'y' : 'ies'}`);
       setText('txCardExpense', fmtNPR(outSum));
-      setText('txCardExpenseSub', `${outCount} expenses (Salary: ${fmtNPR(salSum)} • Office: ${fmtNPR(offPaidSum)})`);
+      setText('txCardExpenseSub', `${outCount} expenses (Used: ${fmtNPR(usedSum)} • Paid Co: ${fmtNPR(compPaidSum)})`);
       setText('txCardNet', fmtNPR(inSum - outSum));
       setText('txCardTransferInfo', `Transfers in view: ${fmtNPR(transferSum)}`);
 
@@ -1762,11 +1947,11 @@
       }
 
       const viewTitles = {
-        ALL: 'All Ledger Entries',
+        ALL: 'All Master Ledger Entries',
         Income: 'Incoming Money Only (+)',
         Expense: 'Expenses Out Only (-)',
-        SALARY: 'My Salary Withdrawals',
-        OFFICE: 'Office Funds & Settlements',
+        SALARY: 'Money I Used / Salary Draws',
+        OFFICE: 'Company Money In & Paid',
         Transfer: 'Bank-to-Bank Transfers (⇄)'
       };
       setText('txTableHeading', `${viewTitles[activeTxViewFilter] || 'Transactions'} (${filtered.length})`);
@@ -1775,7 +1960,7 @@
       if (!tbody) return;
 
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">No transactions match your current tab/filter selection.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">No transactions match your current filter selection. Add an entry or import your JSON backup in Settings.</td></tr>`;
         return;
       }
 
@@ -1785,11 +1970,7 @@
           ? 'bg-emerald-100 text-emerald-800'
           : tx.type === 'Transfer'
             ? 'bg-blue-100 text-blue-800'
-            : isSalaryTx(tx)
-              ? 'bg-indigo-100 text-indigo-800'
-              : isOfficePaidTx(tx)
-                ? 'bg-amber-100 text-amber-800'
-                : 'bg-rose-100 text-rose-800';
+            : 'bg-rose-100 text-rose-800';
 
         const sign = tx.type === 'Income' ? '+' : tx.type === 'Expense' ? '-' : '⇄ ';
         const amtColor = tx.type === 'Income' ? 'text-emerald-700' : tx.type === 'Transfer' ? 'text-blue-700' : 'text-rose-700';
@@ -1804,7 +1985,10 @@
               <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeClass}">${escapeHtml(tx.type)}</span>
             </td>
             <td class="py-2.5 px-3 font-semibold text-slate-800">${accDisplay}</td>
-            <td class="py-2.5 px-3 text-slate-600">${escapeHtml(tx.category || 'Transfer')}</td>
+            <td class="py-2.5 px-3 text-slate-600">
+              <div>${escapeHtml(tx.category || 'Transfer')}</div>
+              ${renderScopeBadgeHtml(tx)}
+            </td>
             <td class="py-2.5 px-3">
               <div class="font-semibold text-slate-800">${escapeHtml(tx.description || '')}</div>
               ${tx.notes ? `<div class="text-[11px] text-slate-500">${escapeHtml(tx.notes)}</div>` : ''}
@@ -1913,12 +2097,12 @@
           itemsHtml += `
             <div class="p-3 rounded-xl border border-amber-200 bg-amber-50/70 flex flex-wrap items-center justify-between gap-2 text-xs">
               <div>
-                <span class="font-bold text-amber-900">Net Payable to Office (From Salary &amp; Office Sheet)</span>
-                <p class="text-[11px] text-amber-800">Unsettled office funds &amp; office dues</p>
+                <span class="font-bold text-amber-900">Net Payable to Company (From Salary &amp; Office Tally)</span>
+                <p class="text-[11px] text-amber-800">Company Money In − Earned Salary − Paid for Company</p>
               </div>
               <div class="flex items-center gap-2">
                 <strong class="text-amber-900">${fmtNPR(payables.officeNetPayable)}</strong>
-                <button onclick="switchTab('salary')" class="bg-amber-600 text-white px-2.5 py-1 rounded-lg font-semibold">Settle</button>
+                <button onclick="switchTab('salary')" class="bg-amber-600 text-white px-2.5 py-1 rounded-lg font-semibold">Review Tally</button>
               </div>
             </div>
           `;
@@ -1955,34 +2139,54 @@
           `;
         });
 
-        billsContainer.innerHTML = itemsHtml || `<p class="text-xs text-slate-400 py-4 text-center">No unpaid bills, office payables, or scheduled EMIs right now.</p>`;
+        billsContainer.innerHTML = itemsHtml || `<p class="text-xs text-slate-400 py-4 text-center">No unpaid bills, company payables, or scheduled EMIs right now.</p>`;
       }
 
       const covEl = document.getElementById('bankCoverageList');
       if (covEl) {
-        covEl.innerHTML = allSummaries.slice(0, 3).map(b => {
+        const combinedCash = allSummaries.reduce((s, x) => s + x.remainingBalance, 0);
+        const afterAllPayables = combinedCash - payables.grandNeedToPay;
+        const summaryCard = `
+          <div class="p-3.5 rounded-xl border-2 ${afterAllPayables >= 0 ? 'border-emerald-200 bg-emerald-50/50' : 'border-rose-200 bg-rose-50/50'} text-xs space-y-1.5">
+            <div class="flex items-center justify-between font-bold text-slate-900">
+              <span>All Accounts Cash</span>
+              <span>${fmtNPR(combinedCash)}</span>
+            </div>
+            <div class="flex items-center justify-between text-slate-600">
+              <span>Total Need to Pay (Incl. Company):</span>
+              <span class="font-semibold text-amber-700">-${fmtNPR(payables.grandNeedToPay)}</span>
+            </div>
+            <div class="pt-1.5 border-t border-slate-200 flex items-center justify-between font-extrabold">
+              <span>${afterAllPayables >= 0 ? 'Net Surplus After All:' : 'Net Shortfall:'}</span>
+              <span class="${afterAllPayables >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${fmtNPR(afterAllPayables)}</span>
+            </div>
+          </div>
+        `;
+
+        const perBankHtml = allSummaries.slice(0, 3).map(b => {
           const billsForBank = payables.unpaidBills.filter(x => x.bank === b.account).reduce((s, x) => s + (Number(x.amount) || 0), 0);
           const emiForBank = payables.debtDetails.filter(d => d.assignedBank === b.account).reduce((s, d) => s + d.nextDue, 0);
-          const offForBank = computeOfficePayableSummary('', b.account).netOfficePayable;
-          const totalAssigned = billsForBank + emiForBank + offForBank;
+          const totalAssigned = billsForBank + emiForBank;
           const afterPay = b.remainingBalance - totalAssigned;
           return `
-            <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 text-xs space-y-1.5">
+            <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 text-xs space-y-1">
               <div class="flex items-center justify-between font-bold text-slate-900">
                 <span>${escapeHtml(b.account)}</span>
                 <span>${fmtNPR(b.remainingBalance)}</span>
               </div>
-              <div class="flex items-center justify-between text-slate-600">
-                <span>Assigned Bills / Office / EMI:</span>
-                <span class="font-semibold text-amber-700">-${fmtNPR(totalAssigned)}</span>
+              <div class="flex items-center justify-between text-slate-500">
+                <span>Assigned Bills / EMI:</span>
+                <span>-${fmtNPR(totalAssigned)}</span>
               </div>
-              <div class="pt-1.5 border-t border-slate-200 flex items-center justify-between font-bold">
-                <span>Balance After Paying:</span>
+              <div class="flex items-center justify-between font-semibold">
+                <span>After Bills/EMI:</span>
                 <span class="${afterPay >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${fmtNPR(afterPay)}</span>
               </div>
             </div>
           `;
         }).join('');
+
+        covEl.innerHTML = summaryCard + perBankHtml;
       }
     }
 
@@ -2037,6 +2241,7 @@
         account: bill.bank || appState.accounts[0] || 'Muktinath Bank',
         status: 'Cleared',
         notes: 'Settled from How Much I Need to Pay',
+        reconScope: '',
         isSample: false
       });
       saveState();
@@ -2050,106 +2255,306 @@
       renderAll();
     }
 
-    // -------------------- SALARY & OFFICE SHEET TAB --------------------
+    // -------------------- TAB 4: NON-DESTRUCTIVE SALARY & COMPANY RECONCILIATION --------------------
+    function setTransactionReconScope(txId, newScope) {
+      const tx = appState.transactions.find(t => t.id === txId);
+      if (!tx) return;
+      // Clicking the already-active scope toggles back to Unreviewed ('')
+      tx.reconScope = (tx.reconScope === newScope) ? '' : newScope;
+      saveState();
+      renderAll();
+    }
+
+    function resetReconFilters() {
+      const s = document.getElementById('reconFilterScope');
+      const b = document.getElementById('salarySheetBank');
+      const f = document.getElementById('reconFromDate');
+      const t = document.getElementById('reconToDate');
+      const q = document.getElementById('reconSearchInput');
+      if (s) s.value = 'ALL';
+      if (b) b.value = 'ALL';
+      if (f) f.value = '';
+      if (t) t.value = '';
+      if (q) q.value = '';
+      renderSalaryOfficeTab();
+    }
+
+    function addSalaryPeriod() {
+      const fromDate = document.getElementById('salPeriodFrom')?.value || '';
+      const toDate = document.getElementById('salPeriodTo')?.value || '';
+      const entryDate = document.getElementById('salPeriodEntryDate')?.value || toDate || fromDate || new Date().toISOString().slice(0, 10);
+      const title = (document.getElementById('salPeriodTitle')?.value || '').trim() || 'Salary Entitlement Cycle';
+      const amountInput = Number(document.getElementById('salPeriodAmount')?.value) || 0;
+      const amount = amountInput > 0 ? amountInput : (Number(appState.monthlySalaryTarget) || 0);
+
+      if (!fromDate && !toDate) {
+        showToast('Select at least a From Date or To Date for this salary cycle.');
+        return;
+      }
+      if (amount <= 0) {
+        showToast(`Enter the earned salary amount in ${getActiveCurrency()}.`);
+        return;
+      }
+
+      appState.salaryPeriods.push({
+        id: 'salp_' + Date.now(),
+        fromDate,
+        toDate,
+        entryDate,
+        title,
+        amount
+      });
+
+      document.getElementById('salPeriodTitle').value = '';
+      document.getElementById('salPeriodAmount').value = appState.monthlySalaryTarget > 0 ? appState.monthlySalaryTarget : '';
+      saveState();
+      renderAll();
+      showToast(`Added salary cycle (${fmtNPR(amount)}) — tallied without touching bank balances.`);
+    }
+
+    function deleteSalaryPeriod(periodId) {
+      appState.salaryPeriods = appState.salaryPeriods.filter(p => p.id !== periodId);
+      if (!appState.deletedLists.salaryPeriods) appState.deletedLists.salaryPeriods = [];
+      if (!appState.deletedLists.salaryPeriods.includes(periodId)) {
+        appState.deletedLists.salaryPeriods.push(periodId);
+      }
+      saveState();
+      renderAll();
+      showToast('Removed salary cycle from tally.');
+    }
+
+    function saveMonthlySalaryTarget() {
+      const val = Number(document.getElementById('monthlySalaryTargetInput')?.value) || 0;
+      appState.monthlySalaryTarget = val;
+      const periodAmtEl = document.getElementById('salPeriodAmount');
+      if (periodAmtEl && !periodAmtEl.value && val > 0) {
+        periodAmtEl.value = val;
+      }
+      saveState();
+      renderAll();
+      showToast(`Default cycle salary saved: ${fmtNPR(val)}.`);
+    }
+
     function renderSalaryOfficeTab() {
-      const monthFilter = document.getElementById('salarySheetMonth')?.value || '';
+      const fromDate = document.getElementById('reconFromDate')?.value || '';
+      const toDate = document.getElementById('reconToDate')?.value || '';
       const bankFilter = document.getElementById('salarySheetBank')?.value || 'ALL';
+      const scopeFilter = document.getElementById('reconFilterScope')?.value || 'ALL';
+      const searchQ = (document.getElementById('reconSearchInput')?.value || '').trim().toLowerCase();
 
       const targetInput = document.getElementById('monthlySalaryTargetInput');
       if (targetInput && document.activeElement !== targetInput) {
-        targetInput.value = appState.monthlySalaryTarget || 0;
+        targetInput.value = appState.monthlySalaryTarget > 0 ? appState.monthlySalaryTarget : '';
       }
 
+      const periodAmtInput = document.getElementById('salPeriodAmount');
+      if (periodAmtInput && document.activeElement !== periodAmtInput && !periodAmtInput.value && appState.monthlySalaryTarget > 0) {
+        periodAmtInput.value = appState.monthlySalaryTarget;
+      }
+
+      const recon = computeReconciliationSummary(fromDate, toDate, bankFilter);
+
+      // Progress Badge
+      setText('reconProgressBadge', `${recon.reviewedCount} / ${recon.totalEligibleCount} Reviewed`);
+
+      // Box 1: My Salary Tally
+      const salBadge = document.getElementById('salStatusBadge');
+      const salValEl = document.getElementById('salNetBalanceVal');
+      if (recon.salaryNet > 0) {
+        if (salBadge) {
+          salBadge.textContent = 'Can Still Take';
+          salBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+        }
+        setText('salNetBalanceVal', fmtNPR(recon.salaryNet));
+        if (salValEl) salValEl.className = 'text-2xl font-extrabold text-emerald-700 mt-1.5';
+      } else if (recon.salaryNet < 0) {
+        if (salBadge) {
+          salBadge.textContent = 'Overused Beyond Salary';
+          salBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800';
+        }
+        setText('salNetBalanceVal', '-' + fmtNPR(Math.abs(recon.salaryNet)));
+        if (salValEl) salValEl.className = 'text-2xl font-extrabold text-rose-600 mt-1.5';
+      } else {
+        if (salBadge) {
+          salBadge.textContent = 'Exact / Zero';
+          salBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800';
+        }
+        setText('salNetBalanceVal', fmtNPR(0));
+        if (salValEl) salValEl.className = 'text-2xl font-extrabold text-indigo-800 mt-1.5';
+      }
+      setText('salEarnedVsUsedSub', `Earned (${recon.salaryPeriodsCount} cycles): ${fmtNPR(recon.earnedSalary)} − Used: ${fmtNPR(recon.salaryUsed)}`);
+
+      // Box 2: Need to Pay Company
+      const compBadge = document.getElementById('compStatusBadge');
+      if (recon.rawCompanyPayable >= 0) {
+        if (compBadge) {
+          compBadge.textContent = 'Payable to Company';
+          compBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900';
+        }
+        setText('compNetPayableVal', fmtNPR(recon.rawCompanyPayable));
+      } else {
+        if (compBadge) {
+          compBadge.textContent = 'Company Owes You';
+          compBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+        }
+        setText('compNetPayableVal', fmtNPR(Math.abs(recon.rawCompanyPayable)));
+      }
+      setText('compFormulaSub', `In: ${fmtNPR(recon.companyIn)} − Salary: ${fmtNPR(recon.earnedSalary)} − Paid Co: ${fmtNPR(recon.companyPaid)}`);
+      setText('compExtraDuesSub', `Manual Extra Office Dues: ${fmtNPR(recon.unpaidOfficeDues)}`);
+
+      // Box 3: My Own Separate Money & Unreviewed Counter
+      setText('ownMoneyNetVal', fmtNPR(recon.ownMoneyNet));
+      setText('ownMoneySub', `Own In: ${fmtNPR(recon.personalIn)} − Own Out: ${fmtNPR(recon.personalOut)}`);
+      setText('unreviewedSummarySub', `Unreviewed: ${recon.unreviewedCount} rows (In: ${fmtNPR(recon.unreviewedIn)} / Out: ${fmtNPR(recon.unreviewedOut)})`);
+
+      // Box 4: Bank Cash Reality Check
+      const realBadge = document.getElementById('realityVerdictBadge');
+      const realValEl = document.getElementById('realityDiffVal');
+      setText('realityDiffVal', fmtNPR(recon.bankVsCompanyDiff));
+      setText('realityBankVsCompSub', `Bank Cash: ${fmtNPR(recon.actualBankCash)} − Company Due: ${fmtNPR(recon.netPayableToCompany)}`);
+      if (recon.bankVsCompanyDiff >= 0) {
+        if (realBadge) {
+          realBadge.textContent = 'Covers Company';
+          realBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+        }
+        if (realValEl) realValEl.className = 'text-2xl font-extrabold text-emerald-700 mt-1.5';
+        setText('realityExplainSub', 'Bank balance covers full company payable + personal surplus');
+      } else {
+        if (realBadge) {
+          realBadge.textContent = 'Shortfall vs Company';
+          realBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800';
+        }
+        if (realValEl) realValEl.className = 'text-2xl font-extrabold text-rose-600 mt-1.5';
+        setText('realityExplainSub', 'Gap between remaining bank cash and company money owed');
+      }
+
+      // Render Exact-Date Salary Entitlement Periods List
+      const totalAllPeriods = appState.salaryPeriods.reduce((s, p) => s + (Number(p.amount) || 0), 0);
+      setText('salaryPeriodsTotalDisplay', fmtNPR(totalAllPeriods));
+
+      const spList = document.getElementById('salaryPeriodsList');
+      if (spList) {
+        const sortedPeriods = [...appState.salaryPeriods].sort((a, b) => (a.fromDate || a.entryDate || '').localeCompare(b.fromDate || b.entryDate || ''));
+        if (sortedPeriods.length === 0) {
+          spList.innerHTML = `<p class="text-xs text-slate-400 py-2">No salary cycles added yet. Add your backdated or current exact-date salary cycles above to tally your earned salary.</p>`;
+        } else {
+          spList.innerHTML = sortedPeriods.map(sp => `
+            <div class="p-3 rounded-xl border border-indigo-200 bg-indigo-50/30 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div>
+                <span class="font-bold text-slate-900">${escapeHtml(sp.title)}</span>
+                <span class="ml-2 text-slate-600">Period: <strong>${escapeHtml(sp.fromDate || '—')}</strong> → <strong>${escapeHtml(sp.toDate || '—')}</strong></span>
+                <span class="ml-2 text-[11px] text-slate-500">(Entry Date: ${escapeHtml(sp.entryDate || '—')})</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <strong class="text-indigo-800 text-sm">${fmtNPR(sp.amount)}</strong>
+                <button onclick="deleteSalaryPeriod('${escapeJs(sp.id)}')" class="text-rose-600 hover:underline font-semibold">Remove</button>
+              </div>
+            </div>
+          `).join('');
+        }
+      }
+
+      // Render One-by-One Transaction Reconciliation Rows
       const rows = [...appState.transactions]
         .filter(tx => {
           if (tx.type === 'Transfer') return false;
-          if (monthFilter && !(tx.date || '').startsWith(monthFilter)) return false;
           if (bankFilter !== 'ALL' && tx.account !== bankFilter) return false;
+          if (!inDateWindow(tx.date || '', fromDate, toDate)) return false;
+
+          const sc = getTxScope(tx);
+          if (scopeFilter === 'UNREVIEWED' && sc !== '') return false;
+          if (scopeFilter === 'REVIEWED' && sc === '') return false;
+          if (!['ALL', 'UNREVIEWED', 'REVIEWED'].includes(scopeFilter) && sc !== scopeFilter) return false;
+
+          if (searchQ) {
+            const hay = `${tx.description || ''} ${tx.notes || ''} ${tx.category || ''} ${tx.account || ''}`.toLowerCase();
+            if (!hay.includes(searchQ)) return false;
+          }
           return true;
         })
-        .sort((a, b) => (a.date || '').localeCompare(b.date || '') || String(a.id).localeCompare(String(b.id)));
+        .sort((a, b) => (b.date || '').localeCompare(a.date || '') || String(b.id).localeCompare(String(a.id)));
 
-      let totalIncoming = 0;
-      let totalSalary = 0;
-      let totalPaidOffice = 0;
-      let totalOtherOut = 0;
-      let runningNet = 0;
-
-      const bodyHtml = rows.map(tx => {
-        const amt = getTxAmount(tx);
-        let colIn = 0, colSal = 0, colOff = 0, colOther = 0;
-        if (tx.type === 'Income') {
-          colIn = amt;
-          totalIncoming += amt;
-          runningNet += amt;
-        } else if (tx.type === 'Expense') {
-          if (isSalaryTx(tx)) {
-            colSal = amt;
-            totalSalary += amt;
-          } else if (isOfficePaidTx(tx)) {
-            colOff = amt;
-            totalPaidOffice += amt;
-          } else {
-            colOther = amt;
-            totalOtherOut += amt;
-          }
-          runningNet -= amt;
-        }
-
-        return `
-          <tr class="hover:bg-slate-50">
-            <td class="py-2.5 px-3 whitespace-nowrap text-slate-700">${escapeHtml(tx.date || '')}</td>
-            <td class="py-2.5 px-3 font-semibold text-slate-800">${escapeHtml(tx.account || '')}</td>
-            <td class="py-2.5 px-3">
-              <div class="font-semibold text-slate-800">${escapeHtml(tx.description || '')}</div>
-              <div class="text-[11px] text-slate-500">${escapeHtml(tx.category || '')}${tx.notes ? ' • ' + escapeHtml(tx.notes) : ''}</div>
-            </td>
-            <td class="py-2.5 px-3 text-right font-bold text-emerald-700">${colIn > 0 ? '+' + fmtNPR(colIn) : '—'}</td>
-            <td class="py-2.5 px-3 text-right font-bold text-indigo-700">${colSal > 0 ? '-' + fmtNPR(colSal) : '—'}</td>
-            <td class="py-2.5 px-3 text-right font-bold text-amber-700">${colOff > 0 ? '-' + fmtNPR(colOff) : '—'}</td>
-            <td class="py-2.5 px-3 text-right font-bold text-rose-700">${colOther > 0 ? '-' + fmtNPR(colOther) : '—'}</td>
-            <td class="py-2.5 px-3 text-right font-extrabold text-navy">${fmtNPR(runningNet)}</td>
-          </tr>
-        `;
-      }).join('');
-
-      const offSummary = computeOfficePayableSummary(monthFilter, bankFilter);
-      const salaryTarget = Number(appState.monthlySalaryTarget) || 0;
-      const salaryLeftToTake = Math.max(0, salaryTarget - totalSalary);
-
-      setText('salSheetIncoming', fmtNPR(totalIncoming));
-      setText('salSheetIncomingSub', `Includes Office Inflows: ${fmtNPR(offSummary.officeTxIn)}`);
-      setText('salSheetSalaryTaken', fmtNPR(totalSalary));
-      setText('salSheetRemainingBadge', `Left: ${fmtNPR(salaryLeftToTake)}`);
-      setText('salSheetOfficePayable', fmtNPR(offSummary.netOfficePayable));
-      setText('salSheetOfficeSub', `Office In/Dues: ${fmtNPR(offSummary.officeTxIn + offSummary.unpaidOfficeDues)} − Paid: ${fmtNPR(offSummary.officeTxPaid)}`);
-      setText('salSheetOtherOut', fmtNPR(totalOtherOut));
-      setText('salSheetNetLeft', `Net Left After All Out: ${fmtNPR(runningNet)}`);
-      setText('salarySheetRowCount', `${rows.length} entries`);
+      setText('salarySheetRowCount', `${rows.length} row${rows.length === 1 ? '' : 's'} shown`);
 
       const tbody = document.getElementById('salarySheetTableBody');
       if (tbody) {
-        tbody.innerHTML = bodyHtml || `<tr><td colspan="8" class="py-8 text-center text-slate-400">No entries found for this filter.</td></tr>`;
+        if (rows.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400">No transactions match this filter.</td></tr>`;
+        } else {
+          tbody.innerHTML = rows.map(tx => {
+            const amt = getTxAmount(tx);
+            const sc = getTxScope(tx);
+            const isInc = tx.type === 'Income';
+
+            let buttonsHtml = '';
+            if (isInc) {
+              buttonsHtml = `
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <button onclick="setTransactionReconScope('${escapeJs(tx.id)}', 'COMPANY_IN')"
+                    class="scope-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border ${sc === 'COMPANY_IN' ? 'bg-amber-600 text-white border-amber-600 shadow-xs' : 'bg-white text-slate-700 border-slate-300 hover:bg-amber-50'}">
+                    Company Money
+                  </button>
+                  <button onclick="setTransactionReconScope('${escapeJs(tx.id)}', 'PERSONAL_IN')"
+                    class="scope-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border ${sc === 'PERSONAL_IN' ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs' : 'bg-white text-slate-700 border-slate-300 hover:bg-emerald-50'}">
+                    My Own Money
+                  </button>
+                  ${sc ? `<button onclick="setTransactionReconScope('${escapeJs(tx.id)}', '')" class="text-[11px] text-slate-400 hover:text-slate-700 px-1.5">Clear</button>` : '<span class="text-[10px] font-semibold text-rose-500 ml-1">• Unreviewed</span>'}
+                </div>
+              `;
+            } else {
+              buttonsHtml = `
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <button onclick="setTransactionReconScope('${escapeJs(tx.id)}', 'SALARY_USED')"
+                    class="scope-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border ${sc === 'SALARY_USED' ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs' : 'bg-white text-slate-700 border-slate-300 hover:bg-indigo-50'}">
+                    Money I Used
+                  </button>
+                  <button onclick="setTransactionReconScope('${escapeJs(tx.id)}', 'COMPANY_PAID')"
+                    class="scope-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border ${sc === 'COMPANY_PAID' ? 'bg-amber-600 text-white border-amber-600 shadow-xs' : 'bg-white text-slate-700 border-slate-300 hover:bg-amber-50'}">
+                    Paid for Company
+                  </button>
+                  <button onclick="setTransactionReconScope('${escapeJs(tx.id)}', 'PERSONAL_OUT')"
+                    class="scope-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border ${sc === 'PERSONAL_OUT' ? 'bg-teal-600 text-white border-teal-600 shadow-xs' : 'bg-white text-slate-700 border-slate-300 hover:bg-teal-50'}">
+                    From My Own Money
+                  </button>
+                  ${sc ? `<button onclick="setTransactionReconScope('${escapeJs(tx.id)}', '')" class="text-[11px] text-slate-400 hover:text-slate-700 px-1.5">Clear</button>` : '<span class="text-[10px] font-semibold text-rose-500 ml-1">• Unreviewed</span>'}
+                </div>
+              `;
+            }
+
+            return `
+              <tr class="hover:bg-slate-50/90 ${sc === '' ? 'bg-amber-50/20' : ''}">
+                <td class="py-2.5 px-3 whitespace-nowrap font-medium text-slate-700">${escapeHtml(tx.date || '')}</td>
+                <td class="py-2.5 px-3 font-semibold text-slate-800 whitespace-nowrap">${escapeHtml(tx.account || '')}</td>
+                <td class="py-2.5 px-3">
+                  <div class="font-semibold text-slate-800">${escapeHtml(tx.description || '')}</div>
+                  <div class="text-[11px] text-slate-500">${escapeHtml(tx.category || '')}${tx.notes ? ' • ' + escapeHtml(tx.notes) : ''}</div>
+                </td>
+                <td class="py-2.5 px-3 text-right whitespace-nowrap font-bold ${isInc ? 'text-emerald-700' : 'text-rose-700'}">
+                  ${isInc ? '+' : '-'}${fmtNPR(amt)}
+                </td>
+                <td class="py-2.5 px-3">${buttonsHtml}</td>
+              </tr>
+            `;
+          }).join('');
+        }
       }
 
       const tfoot = document.getElementById('salarySheetTableFoot');
       if (tfoot) {
         tfoot.innerHTML = `
           <tr>
-            <td colspan="3" class="py-3 px-3 uppercase">Sheet Totals</td>
-            <td class="py-3 px-3 text-right text-emerald-300">+${fmtNPR(totalIncoming)}</td>
-            <td class="py-3 px-3 text-right text-indigo-300">-${fmtNPR(totalSalary)}</td>
-            <td class="py-3 px-3 text-right text-amber-300">-${fmtNPR(totalPaidOffice)}</td>
-            <td class="py-3 px-3 text-right text-rose-300">-${fmtNPR(totalOtherOut)}</td>
-            <td class="py-3 px-3 text-right text-white">${fmtNPR(runningNet)}</td>
+            <td colspan="3" class="py-3 px-3 uppercase">Tally Totals (Current Date/Bank Filter)</td>
+            <td class="py-3 px-3 text-right text-emerald-300">Co In: ${fmtNPR(recon.companyIn)}</td>
+            <td class="py-3 px-3 text-indigo-200">Money I Used: ${fmtNPR(recon.salaryUsed)} &nbsp;|&nbsp; Paid Co: ${fmtNPR(recon.companyPaid)} &nbsp;|&nbsp; Own Net: ${fmtNPR(recon.ownMoneyNet)}</td>
           </tr>
         `;
       }
 
+      // Render Optional Extra Manual Office Dues
       const duesEl = document.getElementById('officeDuesList');
       if (duesEl) {
         if (appState.officeDues.length === 0) {
-          duesEl.innerHTML = `<p class="text-xs text-slate-400 py-2">No separate manual office due items added yet. You can add specific office payables above or categorize incoming funds under "${OFFICE_IN_CATEGORY}".</p>`;
+          duesEl.innerHTML = `<p class="text-xs text-slate-400 py-1">No extra manual office dues added.</p>`;
         } else {
           duesEl.innerHTML = appState.officeDues.map(d => `
             <div class="p-3 rounded-xl border ${d.paid ? 'border-slate-200 bg-slate-50 opacity-70' : 'border-amber-200 bg-amber-50/40'} flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -2159,7 +2564,7 @@
               </div>
               <div class="flex items-center gap-2">
                 <strong class="text-amber-900">${fmtNPR(d.amount)}</strong>
-                ${!d.paid ? `<button onclick="settleOfficeDueNow('${escapeJs(d.id)}')" class="bg-amber-600 hover:bg-amber-700 text-white px-3 py-1 rounded-lg font-semibold">Pay Office from Bank</button>` : '<span class="text-emerald-700 font-bold">Settled</span>'}
+                ${!d.paid ? `<button onclick="settleOfficeDueNow('${escapeJs(d.id)}')" class="bg-amber-600 hover:bg-amber-700 text-white px-3 py-1 rounded-lg font-semibold">Pay &amp; Deduct Bank</button>` : '<span class="text-emerald-700 font-bold">Settled</span>'}
                 <button onclick="deleteOfficeDue('${escapeJs(d.id)}')" class="text-rose-600 hover:underline font-semibold">Delete</button>
               </div>
             </div>
@@ -2168,38 +2573,16 @@
       }
     }
 
-    function saveMonthlySalaryTarget() {
-      const val = Number(document.getElementById('monthlySalaryTargetInput')?.value) || 0;
-      appState.monthlySalaryTarget = val;
-      saveState();
-      renderAll();
-      showToast(`Monthly salary target updated to ${fmtNPR(val)}.`);
-    }
-
-    function openSalaryDrawModal() {
-      openTxModal('Expense');
-      const catSel = document.getElementById('txCategorySelect');
-      if (catSel) catSel.value = SALARY_CATEGORY;
-      document.getElementById('txDescInput').value = 'Monthly Personal Salary Draw';
-      const curMonth = new Date().toISOString().slice(0, 7);
-      const takenSoFar = appState.transactions
-        .filter(t => isSalaryTx(t) && (t.date || '').startsWith(curMonth))
-        .reduce((s, t) => s + getTxAmount(t), 0);
-      const suggested = Math.max(0, (Number(appState.monthlySalaryTarget) || 0) - takenSoFar);
-      if (suggested > 0) {
-        document.getElementById('txDirectNprInput').value = suggested;
-        updateModalAmountPreview();
-      }
-    }
-
     function openOfficePayModal() {
       openTxModal('Expense');
       const catSel = document.getElementById('txCategorySelect');
       if (catSel) catSel.value = OFFICE_PAID_CATEGORY;
-      document.getElementById('txDescInput').value = 'Office Payable Settlement';
-      const netDue = computeOfficePayableSummary().netOfficePayable;
+      const scSel = document.getElementById('txScopeSelect');
+      if (scSel) scSel.value = 'COMPANY_PAID';
+      document.getElementById('txDescInput').value = 'Company Payable Settlement';
+      const netDue = computeReconciliationSummary().netPayableToCompany;
       if (netDue > 0) {
-        document.getElementById('txDirectNprInput').value = netDue;
+        document.getElementById('txDirectNprInput').value = Number(netDue.toFixed(2));
         updateModalAmountPreview();
       }
     }
@@ -2225,7 +2608,7 @@
       document.getElementById('officeDueAmount').value = '';
       saveState();
       renderAll();
-      showToast('Added office payable item.');
+      showToast('Added manual office payable item.');
     }
 
     function settleOfficeDueNow(dueId) {
@@ -2243,7 +2626,8 @@
         directNprAmount: Number(item.amount) || 0,
         account: item.bank || appState.accounts[0] || 'Muktinath Bank',
         status: 'Cleared',
-        notes: 'Settled from Office Payables Ledger',
+        notes: 'Settled from Manual Office Payables',
+        reconScope: 'PERSONAL_OUT',
         isSample: false
       });
       saveState();
@@ -2412,8 +2796,47 @@
     }
 
     // ============================================================================
-    // 5. TRANSACTION MODAL (SINGLE ACTIVE CURRENCY ADD / EDIT / DELETE)
+    // 5. TRANSACTION MODAL (ADD / EDIT / DELETE + OPTIONAL TALLY CLASSIFICATION)
     // ============================================================================
+    function populateModalScopeOptions(type, selectedScope = '') {
+      const wrap = document.getElementById('txScopeWrap');
+      const sel = document.getElementById('txScopeSelect');
+      if (!wrap || !sel) return;
+
+      if (type === 'Transfer') {
+        wrap.classList.add('hidden');
+        sel.innerHTML = `<option value="">Not Applicable</option>`;
+        return;
+      }
+      wrap.classList.remove('hidden');
+
+      if (type === 'Income') {
+        sel.innerHTML = `
+          <option value="">Leave Unreviewed (Tag 1-by-1 Later)</option>
+          <option value="COMPANY_IN">Company Money (Received from Company / Clients)</option>
+          <option value="PERSONAL_IN">My Own Money (Personal Income / Non-Company)</option>
+        `;
+      } else {
+        sel.innerHTML = `
+          <option value="">Leave Unreviewed (Tag 1-by-1 Later)</option>
+          <option value="SALARY_USED">Money I Used (Counts Against My Earned Salary)</option>
+          <option value="COMPANY_PAID">Paid for Company (Company Expense / Sent to Office)</option>
+          <option value="PERSONAL_OUT">From My Own Money (Spent From My Separate Pocket)</option>
+        `;
+      }
+      sel.value = selectedScope || '';
+    }
+
+    function autoSuggestModalScope() {
+      const type = document.getElementById('txTypeInput')?.value || 'Expense';
+      const cat = document.getElementById('txCategorySelect')?.value || '';
+      const sel = document.getElementById('txScopeSelect');
+      if (!sel) return;
+      if (type === 'Income' && cat === OFFICE_IN_CATEGORY) sel.value = 'COMPANY_IN';
+      else if (type === 'Expense' && cat === SALARY_CATEGORY) sel.value = 'SALARY_USED';
+      else if (type === 'Expense' && cat === OFFICE_PAID_CATEGORY) sel.value = 'COMPANY_PAID';
+    }
+
     function openTxModal(type = 'Expense', editTx = null) {
       const modal = document.getElementById('txModal');
       if (!modal) return;
@@ -2425,7 +2848,7 @@
       if (editTx) {
         setText('txModalTitle', 'Edit Transaction');
         document.getElementById('txIdInput').value = editTx.id;
-        setModalTxType(editTx.type || 'Expense');
+        setModalTxType(editTx.type || 'Expense', editTx.reconScope || '');
         document.getElementById('txDateInput').value = editTx.date || new Date().toISOString().slice(0, 10);
         document.getElementById('txAccountSelect').value = editTx.account || appState.accounts[0];
         if (editTx.toAccount) document.getElementById('txToAccountSelect').value = editTx.toAccount;
@@ -2439,7 +2862,7 @@
       } else {
         setText('txModalTitle', `Add ${type}`);
         document.getElementById('txIdInput').value = '';
-        setModalTxType(type);
+        setModalTxType(type, '');
         document.getElementById('txDateInput').value = new Date().toISOString().slice(0, 10);
         document.getElementById('txAccountSelect').value = selectedStatementBank || appState.accounts[0] || 'Muktinath Bank';
         const secondBank = appState.accounts.find(a => a !== document.getElementById('txAccountSelect').value) || appState.accounts[0];
@@ -2448,6 +2871,7 @@
         document.getElementById('txDescInput').value = '';
         document.getElementById('txDirectNprInput').value = '';
         document.getElementById('txNotesInput').value = '';
+        autoSuggestModalScope();
         setText('txComputedPreview', fmtNPR(0));
       }
     }
@@ -2456,7 +2880,7 @@
       document.getElementById('txModal')?.classList.add('hidden');
     }
 
-    function setModalTxType(type) {
+    function setModalTxType(type, preserveScope = '') {
       document.getElementById('txTypeInput').value = type;
       const bInc = document.getElementById('typeBtnIncome');
       const bExp = document.getElementById('typeBtnExpense');
@@ -2476,6 +2900,8 @@
         const cats = type === 'Income' ? appState.incomeCategories : appState.expenseCategories;
         catSelect.innerHTML = cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
       }
+
+      populateModalScopeOptions(type, preserveScope);
     }
 
     function updateModalAmountPreview() {
@@ -2492,6 +2918,7 @@
       const toAccount = type === 'Transfer' ? document.getElementById('txToAccountSelect').value : '';
       const category = type === 'Transfer' ? 'Bank Transfer' : document.getElementById('txCategorySelect').value;
       const status = type === 'Transfer' ? 'Cleared' : document.getElementById('txStatusSelect').value;
+      const reconScope = type === 'Transfer' ? '' : (document.getElementById('txScopeSelect')?.value || '');
       const description = document.getElementById('txDescInput').value.trim();
       const directNprAmount = Number(document.getElementById('txDirectNprInput').value) || 0;
       const notes = document.getElementById('txNotesInput').value.trim();
@@ -2518,6 +2945,7 @@
         toAccount,
         status,
         notes,
+        reconScope,
         isSample: false
       };
 
@@ -2540,7 +2968,7 @@
     }
 
     function deleteTransaction(id) {
-      if (!confirm('Delete this transaction? The bank balance will immediately recalculate.')) return;
+      if (!confirm('Delete this transaction? The bank balance and reconciliation tally will immediately recalculate.')) return;
       appState.transactions = appState.transactions.filter(t => t.id !== id);
       saveState();
       renderAll();
@@ -2657,11 +3085,15 @@
       if (typeof src.currency === 'string' && src.currency.trim()) {
         appState.currency = src.currency.trim().toUpperCase();
       }
+      if (Number(src.monthlySalaryTarget) > 0 && Number(appState.monthlySalaryTarget) === 0) {
+        appState.monthlySalaryTarget = Number(src.monthlySalaryTarget);
+      }
 
       const mergedDeleted = {
         accounts: [...new Set([...(appState.deletedLists.accounts || []), ...(src.deletedLists?.accounts || [])])],
         incomeCategories: [...new Set([...(appState.deletedLists.incomeCategories || []), ...(src.deletedLists?.incomeCategories || [])])],
-        expenseCategories: [...new Set([...(appState.deletedLists.expenseCategories || []), ...(src.deletedLists?.expenseCategories || [])])]
+        expenseCategories: [...new Set([...(appState.deletedLists.expenseCategories || []), ...(src.deletedLists?.expenseCategories || [])])],
+        salaryPeriods: [...new Set([...(appState.deletedLists.salaryPeriods || []), ...(src.deletedLists?.salaryPeriods || [])])]
       };
       appState.deletedLists = mergedDeleted;
 
@@ -2685,8 +3117,8 @@
         });
       }
 
-      const existingIds = new Set(appState.transactions.map(t => t.id));
-      const existingPrints = new Set(appState.transactions.map(t => buildTxFingerprint(t)));
+      const byIdMap = new Map(appState.transactions.map(t => [t.id, t]));
+      const byPrintMap = new Map(appState.transactions.map(t => [buildTxFingerprint(t), t]));
       let addedCount = 0;
 
       (src.transactions || []).forEach(rawTx => {
@@ -2696,14 +3128,28 @@
           ...rawTx,
           directNprAmount: resolvedAmount,
           account: normalizeAccountName(rawTx.account, shouldNormalize),
-          toAccount: rawTx.toAccount ? normalizeAccountName(rawTx.toAccount, shouldNormalize) : ''
+          toAccount: rawTx.toAccount ? normalizeAccountName(rawTx.toAccount, shouldNormalize) : '',
+          reconScope: inferLegacyReconScope(rawTx)
         };
         const fp = buildTxFingerprint(tx);
-        if (!existingIds.has(tx.id) && !existingPrints.has(fp)) {
+        const existingMatch = byIdMap.get(tx.id) || byPrintMap.get(fp);
+        if (!existingMatch) {
           appState.transactions.push(tx);
-          existingIds.add(tx.id);
-          existingPrints.add(fp);
+          byIdMap.set(tx.id, tx);
+          byPrintMap.set(fp, tx);
           addedCount++;
+        } else if (!existingMatch.reconScope && tx.reconScope) {
+          // Sync 1-by-1 tally tags across devices when pulling from Gist or backup
+          existingMatch.reconScope = tx.reconScope;
+        }
+      });
+
+      // Merge exact-date salaryPeriods without resurrecting deleted ones
+      const existingPeriodIds = new Set(appState.salaryPeriods.map(p => p.id));
+      (src.salaryPeriods || []).forEach(sp => {
+        if (sp && sp.id && !existingPeriodIds.has(sp.id) && !mergedDeleted.salaryPeriods.includes(sp.id)) {
+          appState.salaryPeriods.push(sp);
+          existingPeriodIds.add(sp.id);
         }
       });
 
@@ -2748,7 +3194,8 @@
                 ...t,
                 directNprAmount: getTxAmount(t),
                 account: normalizeAccountName(t.account, shouldNormalize),
-                toAccount: t.toAccount ? normalizeAccountName(t.toAccount, shouldNormalize) : ''
+                toAccount: t.toAccount ? normalizeAccountName(t.toAccount, shouldNormalize) : '',
+                reconScope: inferLegacyReconScope(t)
               }));
             }
             if (shouldNormalize) {
@@ -2800,8 +3247,8 @@
     function exportFullJSON() {
       const payload = {
         exportedAt: new Date().toISOString(),
-        app: 'DhanSetu Multi-Currency Ledger',
-        version: '1.5.0',
+        app: 'DhanSetu Multi-Currency & Reconciliation Ledger',
+        version: '1.6.0',
         data: appState
       };
       downloadFile(
@@ -2812,21 +3259,20 @@
     }
 
     function confirmResetAllData() {
-      if (!confirm('Reset all local transactions, balances, and categories back to clean defaults? Export a JSON backup first if needed.')) return;
+      if (!confirm('Reset all local transactions, salary cycles, balances, and categories back to clean zero defaults? Export a JSON backup first if needed.')) return;
       const keepCurrency = appState.currency || 'NPR';
       appState = createFreshDefaultState();
       appState.currency = keepCurrency;
-      appState.transactions = [];
       saveState();
       renderAll();
       showToast('All data reset to clean state.');
     }
 
-    // -------------------- CSV EXPORTS (DYNAMIC ACTIVE CURRENCY) --------------------
+    // -------------------- CSV EXPORTS (DYNAMIC ACTIVE CURRENCY + RECONCILIATION TALLY) --------------------
     function exportFilteredTransactionsCSV() {
       const cur = getActiveCurrency();
       const rows = getFilteredTransactions();
-      const header = ['Date', 'Type', 'Bank_Account', 'To_Account', 'Category', 'Description', `Amount_${cur}`, 'Status', 'Notes'];
+      const header = ['Date', 'Type', 'Bank_Account', 'To_Account', 'Category', 'Tally_Classification', 'Description', `Amount_${cur}`, 'Status', 'Notes'];
       const lines = [header.join(',')];
       rows.forEach(tx => {
         lines.push([
@@ -2835,6 +3281,7 @@
           csvCell(tx.account),
           csvCell(tx.toAccount),
           csvCell(tx.category),
+          csvCell(SCOPE_LABELS[getTxScope(tx)] || 'Unreviewed'),
           csvCell(tx.description),
           getTxAmount(tx).toFixed(2),
           tx.status || 'Cleared',
@@ -2867,34 +3314,74 @@
 
     function exportSalaryOfficeSheetCSV() {
       const cur = getActiveCurrency();
-      const monthFilter = document.getElementById('salarySheetMonth')?.value || '';
+      const fromDate = document.getElementById('reconFromDate')?.value || '';
+      const toDate = document.getElementById('reconToDate')?.value || '';
       const bankFilter = document.getElementById('salarySheetBank')?.value || 'ALL';
-      const rows = [...appState.transactions]
-        .filter(tx => tx.type !== 'Transfer' && (!monthFilter || (tx.date || '').startsWith(monthFilter)) && (bankFilter === 'ALL' || tx.account === bankFilter))
-        .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+      const recon = computeReconciliationSummary(fromDate, toDate, bankFilter);
 
-      const lines = [`Date,Bank_Account,Category,Description,Incoming_${cur},My_Salary_${cur},Paid_To_Office_${cur},Other_Expense_${cur},Running_Net_${cur}`];
-      let running = 0;
-      rows.forEach(tx => {
-        const amt = getTxAmount(tx);
-        let cIn = 0, cSal = 0, cOff = 0, cOth = 0;
-        if (tx.type === 'Income') { cIn = amt; running += amt; }
-        else if (isSalaryTx(tx)) { cSal = amt; running -= amt; }
-        else if (isOfficePaidTx(tx)) { cOff = amt; running -= amt; }
-        else { cOth = amt; running -= amt; }
+      const lines = [
+        `Section,Date_Or_From,To_Date,Bank_Account,Description,Classification,Company_In_${cur},Earned_Salary_${cur},Money_I_Used_${cur},Paid_For_Company_${cur},My_Own_Net_${cur}`
+      ];
+
+      appState.salaryPeriods.forEach(sp => {
+        const refDate = sp.toDate || sp.entryDate || sp.fromDate || '';
+        if (!inDateWindow(refDate, fromDate, toDate)) return;
         lines.push([
-          tx.date || '',
-          csvCell(tx.account),
-          csvCell(tx.category),
-          csvCell(tx.description),
-          cIn.toFixed(2),
-          cSal.toFixed(2),
-          cOff.toFixed(2),
-          cOth.toFixed(2),
-          running.toFixed(2)
+          'Salary_Cycle',
+          sp.fromDate || '',
+          sp.toDate || '',
+          'Tally_Entitlement',
+          csvCell(sp.title),
+          'Earned Salary Entitlement',
+          '0.00',
+          (Number(sp.amount) || 0).toFixed(2),
+          '0.00',
+          '0.00',
+          '0.00'
         ].join(','));
       });
-      downloadFile(`DhanSetu_Salary_Office_Sheet_${cur}_${new Date().toISOString().slice(0, 10)}.csv`, lines.join('\n'), 'text/csv');
+
+      const rows = [...appState.transactions]
+        .filter(tx => tx.type !== 'Transfer' && (bankFilter === 'ALL' || tx.account === bankFilter) && inDateWindow(tx.date || '', fromDate, toDate))
+        .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+
+      rows.forEach(tx => {
+        const amt = getTxAmount(tx);
+        const sc = getTxScope(tx);
+        const cCompIn = sc === 'COMPANY_IN' ? amt : 0;
+        const cUsed = sc === 'SALARY_USED' ? amt : 0;
+        const cCompPaid = sc === 'COMPANY_PAID' ? amt : 0;
+        const cOwnNet = sc === 'PERSONAL_IN' ? amt : (sc === 'PERSONAL_OUT' ? -amt : 0);
+        lines.push([
+          'Transaction',
+          tx.date || '',
+          '',
+          csvCell(tx.account),
+          csvCell(tx.description),
+          csvCell(SCOPE_LABELS[sc] || 'Unreviewed'),
+          cCompIn.toFixed(2),
+          '0.00',
+          cUsed.toFixed(2),
+          cCompPaid.toFixed(2),
+          cOwnNet.toFixed(2)
+        ].join(','));
+      });
+
+      lines.push([
+        'SUMMARY_TOTALS',
+        fromDate || 'START',
+        toDate || 'END',
+        csvCell(bankFilter),
+        csvCell(`Salary Net: ${recon.salaryNet.toFixed(2)} | Payable To Company: ${recon.netPayableToCompany.toFixed(2)} | Bank Cash: ${recon.actualBankCash.toFixed(2)}`),
+        'Final Tally',
+        recon.companyIn.toFixed(2),
+        recon.earnedSalary.toFixed(2),
+        recon.salaryUsed.toFixed(2),
+        recon.companyPaid.toFixed(2),
+        recon.ownMoneyNet.toFixed(2)
+      ].join(','));
+
+      downloadFile(`DhanSetu_Reconciliation_Tally_${cur}_${new Date().toISOString().slice(0, 10)}.csv`, lines.join('\n'), 'text/csv');
     }
 
     // -------------------- GITHUB SECRET GIST CLOUD SYNC --------------------
@@ -2958,7 +3445,7 @@
           public: false,
           files: {
             'dhansetu_cloud_backup.json': {
-              content: JSON.stringify({ exportedAt: new Date().toISOString(), version: '1.5.0', data: appState }, null, 2)
+              content: JSON.stringify({ exportedAt: new Date().toISOString(), version: '1.6.0', data: appState }, null, 2)
             }
           }
         })
@@ -2989,7 +3476,7 @@
           body: JSON.stringify({
             files: {
               'dhansetu_cloud_backup.json': {
-                content: JSON.stringify({ exportedAt: new Date().toISOString(), version: '1.5.0', data: appState }, null, 2)
+                content: JSON.stringify({ exportedAt: new Date().toISOString(), version: '1.6.0', data: appState }, null, 2)
               }
             }
           })
@@ -2998,7 +3485,7 @@
         updateSyncIndicator('synced');
         setText('lastSyncTimestamp', 'Last pushed: ' + new Date().toLocaleString());
         renderSettingsTab();
-        showToast('Pushed latest ledger to GitHub Secret Gist.');
+        showToast('Pushed latest ledger & tally tags to GitHub Secret Gist.');
       } catch (err) {
         updateSyncIndicator('ready');
         showToast('Cloud push error: ' + err.message);
