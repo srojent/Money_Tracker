@@ -842,13 +842,13 @@
 
   </main>
 
-  <!-- MOBILE BOTTOM NAVIGATION -->
-  <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 grid grid-cols-5 text-[10px] font-semibold text-slate-600">
-    <button onclick="switchTab('dashboard')" class="py-2.5 flex flex-col items-center"><span>Home</span></button>
-    <button onclick="switchTab('transactions')" class="py-2.5 flex flex-col items-center"><span>In / Out</span></button>
-    <button onclick="switchTab('banks')" class="py-2.5 flex flex-col items-center"><span>Banks</span></button>
-    <button onclick="switchTab('salary')" class="py-2.5 flex flex-col items-center"><span>Salary/Office</span></button>
-    <button onclick="switchTab('settings')" class="py-2.5 flex flex-col items-center"><span>Settings</span></button>
+<!-- MOBILE BOTTOM NAVIGATION -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t-2 border-slate-200 shadow-[0_-4px_12px_rgba(15,23,42,0.08)] z-30 grid grid-cols-5 text-xs sm:text-sm font-bold text-slate-700 pb-[env(safe-area-inset-bottom)]">
+    <button data-tab="dashboard" onclick="switchTab('dashboard')" class="tab-btn active py-3.5 px-1 flex flex-col items-center justify-center rounded-none"><span>Home</span></button>
+    <button data-tab="transactions" onclick="switchTab('transactions')" class="tab-btn py-3.5 px-1 flex flex-col items-center justify-center rounded-none"><span>In / Out</span></button>
+    <button data-tab="banks" onclick="switchTab('banks')" class="tab-btn py-3.5 px-1 flex flex-col items-center justify-center rounded-none"><span>Banks</span></button>
+    <button data-tab="salary" onclick="switchTab('salary')" class="tab-btn py-3.5 px-1 flex flex-col items-center justify-center rounded-none"><span>Salary</span></button>
+    <button data-tab="settings" onclick="switchTab('settings')" class="tab-btn py-3.5 px-1 flex flex-col items-center justify-center rounded-none"><span>Settings</span></button>
   </nav>
 
   <!-- ADD / EDIT TRANSACTION MODAL -->
