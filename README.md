@@ -1,6 +1,6 @@
 # DhanSetu — Multi-Bank Statements, Salary & Company Reconciliation Ledger
 
-![Version](https://img.shields.io/badge/version-v1.4.0-1B365D?style=flat-square)
+![Version](https://img.shields.io/badge/version-v1.5.0-1B365D?style=flat-square)
 ![Architecture](https://img.shields.io/badge/architecture-Single--File_HTML-059669?style=flat-square)
 ![Currency](https://img.shields.io/badge/currency-All_World_Currencies_(ISO_4217)-D97706?style=flat-square)
 ![Cloud Sync](https://img.shields.io/badge/sync-GitHub_Secret_Gist-335C67?style=flat-square)
