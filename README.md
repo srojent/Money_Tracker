@@ -6,13 +6,13 @@
 ![Cloud Sync](https://img.shields.io/badge/sync-GitHub_Secret_Gist-335C67?style=flat-square)
 ![Privacy](https://img.shields.io/badge/privacy-Local--First_%2B_SHA256_PIN-0F172A?style=flat-square)
 
-**DhanSetu** (`v1.5.0`) is a zero-backend, local-first personal finance, multi-bank passbook, and **custodian salary/company reconciliation** web application packaged inside a single self-contained `index.html` file.
+**DhanSetu** (`v1.6.0`) is a zero-backend, local-first personal finance, multi-bank passbook, and **custodian salary/company reconciliation** web application packaged inside a single self-contained `index.html` file.
 
 Built for professionals, remote consultants, and custodians who manage **personal expenses, backdated salaries, and company/office funds across multiple bank accounts**, DhanSetu keeps your real bank passbook balances 100% accurate while giving you a **zero double-counting reconciliation lens** to know exactly how much salary you earned, how much you used, and how much you owe the company.
 
 ---
 
-## What's New in v1.5.0
+## What's New in v1.6.0
 
 - **Flexible Multi-Part Transaction Splits (`tx.reconSplits`):** Break down past, settled, or new entries into 1, 2, 3, or more equal or uneven shares across **Money I Used (-)**, **Paid for Company (-)**, **From My Own Money (-)**, **Company Money (+)**, **My Own Money (+)**, or **Unreviewed Portion** with live exact-sum validation while keeping raw bank passbooks untouched.
 - **1-Click Take / Transfer My Earned Salary:** Auto-fills your remaining earned salary (`Can Still Take`) and supports one-click **Withdraw / Payout From Bank** or **Transfer to My Other Bank** (crediting your personal bank/cash account as `My Own Money (+)`).
