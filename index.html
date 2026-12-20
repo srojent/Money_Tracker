@@ -160,10 +160,65 @@
       border-bottom: 1px solid var(--ds-rail-border);
       box-shadow: 0 8px 24px -10px rgba(4, 15, 28, 0.45);
     }
+    #topAppHeader {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4rem;
+    }
     .ds-tab-rail {
       background: var(--ds-rail-bg);
       border-top: 1px solid rgba(255, 255, 255, 0.07);
       border-bottom: 1.5px solid var(--ds-rail-border);
+    }
+
+    /* Full-Height Flush Left Vertical Pill Sidebar (Tablet & Laptop >= 768px — Zero Dead Space on Scroll!) */
+    .ds-left-sidebar {
+      position: fixed;
+      top: 4rem;
+      bottom: 0;
+      left: 0;
+      background: var(--ds-rail-bg);
+      border-right: 1.5px solid var(--ds-rail-border);
+      box-shadow: 12px 0 32px -14px rgba(3, 14, 26, 0.45);
+    }
+    .ds-left-sidebar .tab-btn {
+      width: 100%;
+      justify-content: flex-start;
+      text-align: left;
+      border-radius: 0.95rem;
+      padding: 0.62rem 0.85rem;
+    }
+    .ds-left-sidebar .tab-btn.active {
+      transform: translateX(3px);
+    }
+
+    /* Custom Range Slider Styling for Investment Surplus Allocator */
+    input[type="range"].ds-alloc-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 9999px;
+      background: rgba(100, 145, 175, 0.35) !important;
+      border: none !important;
+      padding: 0 !important;
+      box-shadow: none !important;
+    }
+    input[type="range"].ds-alloc-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #0D9488;
+      border: 2px solid #EAF5FA;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+    html[data-theme="dusk"] input[type="range"].ds-alloc-slider::-webkit-slider-thumb {
+      background: #38BDF8;
+      border-color: #07131E;
     }
 
     /* High-Distinction Main Surface Cards (1.5px Border + Elevation Shadow) */
@@ -279,6 +334,10 @@
     .tab-btn[data-tab="lent"].active {
       background: linear-gradient(135deg, #065F46 0%, #10B981 100%) !important;
       box-shadow: 0 6px 18px -4px rgba(16, 185, 129, 0.45);
+    }
+    .tab-btn[data-tab="insights"].active {
+      background: linear-gradient(135deg, #0D9488 0%, #0284C7 100%) !important;
+      box-shadow: 0 6px 18px -4px rgba(13, 148, 136, 0.52);
     }
     .tab-btn[data-tab="settings"].active {
       background: linear-gradient(135deg, #1E3A5F 0%, #0F766E 100%) !important;
@@ -595,7 +654,7 @@
     }
   </style>
 </head>
-<body class="min-h-screen pb-28 md:pb-12">
+<body class="min-h-screen flex flex-col pt-16 pb-24 md:pb-0">
 
   <!-- STARTUP 4-DIGIT PIN LOCK OVERLAY -->
   <div id="pinLockOverlay" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
@@ -619,9 +678,9 @@
     </div>
   </div>
 
-  <!-- CLASSIC DHANSETU OCEAN-NAVY & FOREST-TEAL STICKY HEADER + DISTINCT TAB DOCK -->
-  <header class="ds-top-header text-white sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-3.5 sm:px-6 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-2.5">
+  <!-- LEAN SINGLE-ROW STICKY HEADER (SPANS FULL WIDTH ABOVE FLUSH LEFT SIDEBAR + WORKSPACE) -->
+  <header id="topAppHeader" class="ds-top-header text-white fixed top-0 inset-x-0 z-30 h-16 flex items-center">
+    <div class="w-full px-3.5 sm:px-6 flex items-center justify-between gap-2.5">
       <!-- Brand Identity -->
       <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-10 h-10 rounded-2xl bg-white/12 border border-sky-300/30 flex items-center justify-center shadow-inner shrink-0">
@@ -634,7 +693,7 @@
             <h1 class="font-extrabold text-base sm:text-lg text-white leading-none truncate">DhanSetu</h1>
             <span class="text-[10px] bg-amber-500/90 text-white font-extrabold px-2 py-0.5 rounded-full shadow-2xs">v1.5.0</span>
           </div>
-          <p class="text-[11px] text-sky-100/80 truncate mt-0.5 hidden sm:block">Passbooks • Backdated Salary Tally • Zero-Floor 0.00</p>
+          <p class="text-[11px] text-sky-100/80 truncate mt-0.5 hidden sm:block">Passbooks • Category &amp; Monthly Analytics • Savings &amp; Invest</p>
         </div>
       </div>
 
@@ -681,45 +740,11 @@
         </button>
       </div>
     </div>
-
-    <!-- DISTINCT HIGH-CONTRAST PILL TAB DOCK (NEVER BLENDS INTO BACKGROUND ON ANY DEVICE!) -->
-    <div class="ds-tab-rail">
-      <div class="max-w-7xl mx-auto px-3.5 sm:px-6 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar">
-        <button data-tab="dashboard" onclick="switchTab('dashboard')" class="tab-btn active whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-extrabold flex items-center gap-1.5 shrink-0">
-          <svg class="w-3.5 h-3.5 opacity-90" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
-          <span>Overview</span>
-        </button>
-        <button data-tab="transactions" onclick="switchTab('transactions')" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-extrabold flex items-center gap-1.5 shrink-0">
-          <svg class="w-3.5 h-3.5 opacity-90" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/></svg>
-          <span>Activity (In / Out)</span>
-        </button>
-        <button data-tab="banks" onclick="switchTab('banks')" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-extrabold flex items-center gap-1.5 shrink-0">
-          <svg class="w-3.5 h-3.5 opacity-90" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z"/></svg>
-          <span>Passbooks &amp; Bills</span>
-        </button>
-        <button data-tab="salary" onclick="switchTab('salary')" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-extrabold flex items-center gap-1.5 shrink-0">
-          <svg class="w-3.5 h-3.5 opacity-90" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
-          <span>Salary &amp; Tally</span>
-        </button>
-        <button data-tab="lent" onclick="switchTab('lent')" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-extrabold flex items-center gap-1.5 shrink-0">
-          <svg class="w-3.5 h-3.5 opacity-90" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
-          <span>Money Lent</span>
-        </button>
-        <button data-tab="debts" onclick="switchTab('debts')" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-extrabold flex items-center gap-1.5 shrink-0">
-          <svg class="w-3.5 h-3.5 opacity-90" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-          <span>Debts &amp; EMI</span>
-        </button>
-        <button data-tab="settings" onclick="switchTab('settings')" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-extrabold flex items-center gap-1.5 shrink-0">
-          <svg class="w-3.5 h-3.5 opacity-90" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-          <span>Account &amp; Sync</span>
-        </button>
-      </div>
-    </div>
   </header>
 
   <!-- SAMPLE DATA BANNER -->
-  <div id="sampleBanner" class="hidden bg-amber-100 border-b border-amber-300">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-950">
+  <div id="sampleBanner" class="hidden bg-amber-100 border-b border-amber-300 md:ml-56 lg:ml-64">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-950">
       <span><strong>Sample Data Active:</strong> You are viewing starter sample entries. Import your JSON backup in Settings or clear sample entries anytime.</span>
       <div class="flex items-center gap-2">
         <button onclick="switchTab('settings')" class="underline font-semibold hover:text-amber-700">Import Backup JSON</button>
@@ -728,13 +753,93 @@
     </div>
   </div>
 
-  <!-- MAIN RESPONSIVE WORKSPACE CONTAINER -->
-  <main class="max-w-7xl mx-auto px-3.5 sm:px-6 py-5 sm:py-6 space-y-6">
+  <!-- FULL-HEIGHT 2-COLUMN APP SHELL: FLUSH LEFT VERTICAL PILL SIDEBAR + CLEAN MAIN WORKSPACE -->
+  <div class="flex-1 w-full md:pl-56 lg:pl-64">
 
-    <!-- ==================== TAB 1: OVERVIEW / DASHBOARD ==================== -->
-    <section id="tab-dashboard" class="tab-panel space-y-6">
+    <!-- FULL-HEIGHT FIXED LEFT VERTICAL PILL SIDEBAR (TABLET & LAPTOP >= 768px — LOCKED IN PLACE!) -->
+    <aside class="ds-left-sidebar hidden md:flex md:flex-col md:justify-between w-56 lg:w-64 fixed top-16 bottom-0 left-0 z-20 p-3.5 text-white select-none overflow-y-auto no-scrollbar">
+      <!-- Top Navigation Pill Stack (Tight, Continuous & Clean) -->
+      <div class="space-y-2.5">
+        <div class="px-2.5 pt-1 pb-2 border-b border-sky-200/15 flex items-center justify-between">
+          <span class="text-[10px] font-extrabold uppercase tracking-widest text-sky-200/85">Workspace</span>
+          <span class="inline-flex items-center gap-1.5 text-[10px] font-bold text-emerald-300">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 live-status-dot"></span>
+            Live
+          </span>
+        </div>
 
-      <!-- Editorial Greeting Header + Distinct Framed Circular Tally Health Card -->
+        <nav class="flex flex-col gap-1.5">
+          <button data-tab="dashboard" onclick="switchTab('dashboard')" class="tab-btn active text-xs font-extrabold flex items-center gap-2.5">
+            <svg class="w-4 h-4 shrink-0 opacity-90" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+            <span class="truncate">Overview</span>
+          </button>
+
+          <button data-tab="insights" onclick="switchTab('insights')" class="tab-btn text-xs font-extrabold flex items-center justify-between gap-2">
+            <span class="flex items-center gap-2.5 min-w-0">
+              <svg class="w-4 h-4 shrink-0 opacity-90" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/><path stroke-linecap="round" stroke-linejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"/></svg>
+              <span class="truncate">Insights &amp; Invest</span>
+            </span>
+            <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded-md bg-emerald-400/20 text-emerald-200 border border-emerald-300/30 shrink-0">New</span>
+          </button>
+
+          <button data-tab="transactions" onclick="switchTab('transactions')" class="tab-btn text-xs font-extrabold flex items-center gap-2.5">
+            <svg class="w-4 h-4 shrink-0 opacity-90" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/></svg>
+            <span class="truncate">Activity (In / Out)</span>
+          </button>
+
+          <button data-tab="banks" onclick="switchTab('banks')" class="tab-btn text-xs font-extrabold flex items-center gap-2.5">
+            <svg class="w-4 h-4 shrink-0 opacity-90" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z"/></svg>
+            <span class="truncate">Passbooks &amp; Bills</span>
+          </button>
+
+          <button data-tab="salary" onclick="switchTab('salary')" class="tab-btn text-xs font-extrabold flex items-center gap-2.5">
+            <svg class="w-4 h-4 shrink-0 opacity-90" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+            <span class="truncate">Salary &amp; Tally</span>
+          </button>
+
+          <button data-tab="lent" onclick="switchTab('lent')" class="tab-btn text-xs font-extrabold flex items-center gap-2.5">
+            <svg class="w-4 h-4 shrink-0 opacity-90" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+            <span class="truncate">Money Lent</span>
+          </button>
+
+          <button data-tab="debts" onclick="switchTab('debts')" class="tab-btn text-xs font-extrabold flex items-center gap-2.5">
+            <svg class="w-4 h-4 shrink-0 opacity-90" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <span class="truncate">Debts &amp; EMI</span>
+          </button>
+
+          <button data-tab="settings" onclick="switchTab('settings')" class="tab-btn text-xs font-extrabold flex items-center gap-2.5">
+            <svg class="w-4 h-4 shrink-0 opacity-90" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            <span class="truncate">Account &amp; Sync</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Anchored Bottom Wealth Pulse Card Inside Full-Height Sidebar (Fills Bottom Cleanly!) -->
+      <div class="mt-4 pt-3 border-t border-sky-200/15 space-y-2.5">
+        <div onclick="switchTab('insights')" class="cursor-pointer rounded-2xl p-3 bg-white/[0.06] hover:bg-white/[0.11] border border-sky-200/20 space-y-2 transition">
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="text-sky-200/85 font-bold">Savings Rate</span>
+            <strong id="railSavingsRateVal" class="text-emerald-300 font-extrabold">0.0%</strong>
+          </div>
+          <div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
+            <div id="railSavingsRateBar" class="h-full bg-emerald-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+          <div class="flex items-center justify-between text-[10px] text-sky-200/75 pt-0.5">
+            <span>Invest Pool</span>
+            <span id="railInvestPoolVal" class="font-extrabold text-white truncate max-w-[115px]">NPR 0.00</span>
+          </div>
+        </div>
+        <p class="text-[10px] text-center text-sky-200/50 font-semibold">Zero-Floor 0.00 • Local-First</p>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT WORKSPACE -->
+    <main class="flex-1 min-w-0 w-full max-w-[1320px] mx-auto px-3.5 sm:px-6 lg:px-8 py-5 sm:py-6 md:pb-12 space-y-6">
+
+    <!-- ==================== TAB 1: LEAN EXECUTIVE OVERVIEW (ONLY ESSENTIAL DAILY SIGNALS) ==================== -->
+    <section id="tab-dashboard" class="tab-panel space-y-5">
+
+      <!-- 1. Clean Greeting Header + Tally Health Pill -->
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <div class="flex items-center gap-2 flex-wrap mb-1.5">
@@ -745,42 +850,48 @@
             <span id="dashHeroAccountCountBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ds-inset-box text-slate-800">3 Active Accounts</span>
             <span id="dashActiveCurBadge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-900 border border-sky-300/80 font-extrabold">NPR</span>
           </div>
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Financial Command Overview</h2>
-          <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Live Nepal bank passbooks, backdated salary tally, and company custody across all your devices.</p>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Executive Overview</h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Your essential daily balances, passbook liquidity, and custodian snapshot at a glance.</p>
         </div>
 
-        <!-- Animated Circular Tally Health Card -->
-        <button onclick="switchTab('salary')" class="spectre-action-btn self-start sm:self-auto ds-surface-card rounded-2xl px-4 py-2.5 flex items-center gap-3 text-left">
-          <div class="relative w-11 h-11 shrink-0">
-            <svg class="w-11 h-11 -rotate-90" viewBox="0 0 80 80">
-              <circle cx="40" cy="40" r="32" fill="none" stroke="rgba(100,145,175,0.28)" stroke-width="7"></circle>
-              <circle id="dashHeroRingCircle" class="dash-ring-progress" cx="40" cy="40" r="32" fill="none"
-                stroke="#10B981" stroke-width="7" stroke-linecap="round"
-                stroke-dasharray="201.06" stroke-dashoffset="201.06"></circle>
-            </svg>
-            <span id="dashHeroRingPct" class="absolute inset-0 flex items-center justify-center text-[10px] font-extrabold text-slate-900">100%</span>
-          </div>
-          <div>
-            <div class="flex items-center gap-1.5">
-              <span class="text-xs font-extrabold text-slate-900">Tally Health</span>
-              <span id="dashHeroHealthBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">100% Sorted</span>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <!-- Quick Jump Pill to Dedicated Insights & Invest Tab -->
+          <button onclick="switchTab('insights')" class="spectre-action-btn ds-surface-card rounded-2xl px-3.5 py-2.5 flex items-center gap-2 text-xs font-extrabold text-navy">
+            <svg class="w-4 h-4 text-teal-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/><path stroke-linecap="round" stroke-linejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"/></svg>
+            <span>Insights &amp; Invest →</span>
+          </button>
+
+          <!-- Animated Circular Tally Health Card -->
+          <button onclick="switchTab('salary')" class="spectre-action-btn ds-surface-card rounded-2xl px-3.5 py-2 flex items-center gap-2.5 text-left">
+            <div class="relative w-10 h-10 shrink-0">
+              <svg class="w-10 h-10 -rotate-90" viewBox="0 0 80 80">
+                <circle cx="40" cy="40" r="32" fill="none" stroke="rgba(100,145,175,0.28)" stroke-width="7"></circle>
+                <circle id="dashHeroRingCircle" class="dash-ring-progress" cx="40" cy="40" r="32" fill="none"
+                  stroke="#10B981" stroke-width="7" stroke-linecap="round"
+                  stroke-dasharray="201.06" stroke-dashoffset="201.06"></circle>
+              </svg>
+              <span id="dashHeroRingPct" class="absolute inset-0 flex items-center justify-center text-[10px] font-extrabold text-slate-900">100%</span>
             </div>
-            <p id="dashHeroRingSub" class="text-[11px] text-slate-600 mt-0.5">0 of 0 entries sorted →</p>
-          </div>
-        </button>
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-extrabold text-slate-900">Tally</span>
+                <span id="dashHeroHealthBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">100% Sorted</span>
+              </div>
+              <p id="dashHeroRingSub" class="text-[10px] text-slate-600 mt-0.5">0 of 0 sorted →</p>
+            </div>
+          </button>
+        </div>
       </div>
 
-      <!-- CENTERPIECE CARD-IN-CARD: TOTAL BALANCE + PILL CTAS + EMBEDDED TIDAL-GLASS PASSBOOK WALLETS -->
-      <div class="ds-surface-card p-5 sm:p-7 space-y-6">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-          <div class="space-y-2">
+      <!-- 2. CENTERPIECE BALANCE CARD + EMBEDDED PASSBOOK WALLETS -->
+      <div class="ds-surface-card p-5 sm:p-6 space-y-5">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="space-y-1.5">
             <div class="flex items-center gap-2">
               <span class="text-xs font-bold uppercase tracking-wider text-slate-600">Total Bank &amp; Cash Balance</span>
               <span id="dashTotalBalance" class="hidden">NPR 0.00</span>
             </div>
-            <div class="flex flex-wrap items-baseline gap-3">
-              <p id="dashHeroTotalCash" class="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight">NPR 0.00</p>
-            </div>
+            <p id="dashHeroTotalCash" class="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight">NPR 0.00</p>
             <div class="flex flex-wrap items-center gap-2 pt-0.5">
               <span class="inline-flex items-center gap-1 text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300/70">
                 <span>Free Surplus:</span>
@@ -790,21 +901,19 @@
             </div>
           </div>
 
-          <!-- Dual Tactile Pill Action Buttons (Transfer & 1-Click Salary Payout) -->
           <div class="grid grid-cols-2 sm:flex items-center gap-2.5 w-full lg:w-auto">
-            <button onclick="openTxModal('Transfer')" class="spectre-action-btn bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold px-5 sm:px-6 py-3 rounded-full shadow-sm flex items-center justify-center gap-2">
+            <button onclick="openTxModal('Transfer')" class="spectre-action-btn bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold px-5 py-3 rounded-full shadow-sm flex items-center justify-center gap-2">
               <svg class="w-4 h-4 text-emerald-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
               <span>Transfer</span>
             </button>
-            <button onclick="openSalaryClaimModal()" class="spectre-action-btn bg-teal-700 hover:bg-teal-800 text-white border border-teal-400/30 text-xs sm:text-sm font-bold px-5 sm:px-6 py-3 rounded-full shadow-sm flex items-center justify-center gap-2">
+            <button onclick="openSalaryClaimModal()" class="spectre-action-btn bg-teal-700 hover:bg-teal-800 text-white border border-teal-400/30 text-xs sm:text-sm font-bold px-5 py-3 rounded-full shadow-sm flex items-center justify-center gap-2">
               <svg class="w-4 h-4 text-amber-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
               <span>Take Salary</span>
             </button>
           </div>
         </div>
 
-        <!-- Embedded Wallets / Passbooks Strip Inside Main Balance Card -->
-        <div class="pt-5 border-t border-slate-300/60 space-y-3">
+        <div class="pt-4 border-t border-slate-300/60 space-y-3">
           <div class="flex items-center justify-between text-xs">
             <div class="flex items-center gap-1.5">
               <span class="font-extrabold text-slate-900">Passbooks &amp; Wallets</span>
@@ -816,9 +925,8 @@
         </div>
       </div>
 
-      <!-- 2x2 / 4-COL BENTO METRIC TILES (CLASSIC OCEAN-TEAL HERO + 3 DISTINCT SEA-GLASS TILES) -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <!-- Bento Tile 1: Total Incoming (Deep Ocean-Navy to Forest-Teal Gradient Card) -->
+      <!-- 3. 4 CORE KPI TILES (CLEAN & SCANNABLE) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <div onclick="jumpToFilteredTx('Income')" class="spectre-stat-tile cursor-pointer rounded-[1.55rem] p-5 text-white shadow-lg border border-sky-300/30 relative overflow-hidden" style="background: linear-gradient(135deg, #0D253F 0%, #164B60 54%, #0F766E 100%);">
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold text-sky-100">Total Incoming</span>
@@ -826,7 +934,7 @@
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg>
             </span>
           </div>
-          <p id="dashTotalIncome" class="text-2xl sm:text-[1.65rem] font-extrabold text-white mt-3">NPR 0.00</p>
+          <p id="dashTotalIncome" class="text-2xl font-extrabold text-white mt-3">NPR 0.00</p>
           <p id="dashTotalIncomeSub" class="text-[11px] text-sky-100/90 mt-1.5 truncate">Company In: 0 • My Own In: 0</p>
           <div class="mt-3.5 w-full h-1.5 bg-white/20 rounded-full overflow-hidden flex">
             <div id="dashKpiBarInCompany" class="h-full bg-amber-300 transition-all duration-500" style="width: 0%"></div>
@@ -834,7 +942,6 @@
           </div>
         </div>
 
-        <!-- Bento Tile 2: Total Outgoing -->
         <div onclick="jumpToFilteredTx('Expense')" class="spectre-stat-tile cursor-pointer ds-surface-card p-5">
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold text-slate-600">Total Outgoing</span>
@@ -842,7 +949,7 @@
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 10l7-7m0 0l7 7m-7-7v18"/></svg>
             </span>
           </div>
-          <p id="dashTotalExpense" class="text-2xl sm:text-[1.65rem] font-extrabold text-slate-900 mt-3">NPR 0.00</p>
+          <p id="dashTotalExpense" class="text-2xl font-extrabold text-slate-900 mt-3">NPR 0.00</p>
           <p id="dashTotalExpenseSub" class="text-[11px] text-slate-600 mt-1.5 truncate">Money I Used: 0 • Paid Co: 0</p>
           <div class="mt-3.5 w-full h-1.5 bg-slate-300/60 rounded-full overflow-hidden flex">
             <div id="dashKpiBarOutUsed" class="h-full bg-sky-600 transition-all duration-500" style="width: 0%"></div>
@@ -851,7 +958,6 @@
           </div>
         </div>
 
-        <!-- Bento Tile 3: Need to Pay -->
         <div onclick="switchTab('salary')" class="spectre-stat-tile cursor-pointer ds-surface-card p-5">
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold text-slate-600">Need to Pay</span>
@@ -859,7 +965,7 @@
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
             </span>
           </div>
-          <p id="dashNeedToPay" class="text-2xl sm:text-[1.65rem] font-extrabold text-amber-700 mt-3">NPR 0.00</p>
+          <p id="dashNeedToPay" class="text-2xl font-extrabold text-amber-700 mt-3">NPR 0.00</p>
           <p id="dashNeedToPaySub" class="text-[11px] text-slate-600 mt-1.5 truncate">Company Due: 0 • Bills/EMI: 0</p>
           <div class="mt-3.5 flex items-center justify-between gap-2">
             <div class="flex-1 h-1.5 bg-slate-300/60 rounded-full overflow-hidden flex">
@@ -871,7 +977,6 @@
           </div>
         </div>
 
-        <!-- Bento Tile 4: My Own Pocket & Receivables -->
         <div onclick="switchTab('lent')" class="spectre-stat-tile cursor-pointer ds-surface-card p-5">
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold text-slate-600">My Own Pocket</span>
@@ -879,7 +984,7 @@
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
             </span>
           </div>
-          <p id="dashHeroOwnPocket" class="text-2xl sm:text-[1.65rem] font-extrabold text-emerald-700 mt-3">NPR 0.00</p>
+          <p id="dashHeroOwnPocket" class="text-2xl font-extrabold text-emerald-700 mt-3">NPR 0.00</p>
           <p id="dashTotalBalanceSub" class="text-[11px] text-slate-600 mt-1.5 truncate">Receivable: <strong id="dashHeroReceivable" class="text-slate-900">NPR 0.00</strong></p>
           <div class="mt-3 pt-1 flex items-center justify-between text-[11px]">
             <span id="dashHeroBorrowersSub" class="font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full">0 active borrowers</span>
@@ -888,11 +993,10 @@
         </div>
       </div>
 
-      <!-- SALARY UTILIZATION METER + CHARTS BENTO ROW -->
+      <!-- 4. COMPACT DAILY SNAPSHOT ROW: CUSTODIAN TALLY + PASSBOOK LIQUIDITY + TALLY SPLIT -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <!-- Col 1: Salary & Custodian Snapshot Card -->
-        <div class="ds-surface-card p-5 sm:p-6 flex flex-col justify-between">
-          <div class="space-y-4">
+        <div class="ds-surface-card p-5 flex flex-col justify-between">
+          <div class="space-y-3.5">
             <div class="flex items-center justify-between">
               <div>
                 <h3 class="text-base font-extrabold text-slate-900">Salary &amp; Custody Limit</h3>
@@ -901,7 +1005,7 @@
               <button onclick="switchTab('salary')" class="text-xs font-extrabold text-navy hover:underline">Sort 1-by-1 →</button>
             </div>
 
-            <div class="ds-inset-box p-4 space-y-2.5">
+            <div class="ds-inset-box p-3.5 space-y-2">
               <div class="flex items-baseline justify-between gap-2">
                 <div>
                   <p id="dashSalaryPositionLabel" class="text-[11px] font-bold text-slate-600">Salary Left to Take</p>
@@ -912,7 +1016,7 @@
                   <p id="dashSalaryEarnedVsUsed" class="text-xs font-extrabold text-slate-800">0 / 0</p>
                 </div>
               </div>
-              <div class="w-full h-2.5 bg-slate-300/70 rounded-full overflow-hidden">
+              <div class="w-full h-2 bg-slate-300/70 rounded-full overflow-hidden">
                 <div id="dashSalaryUsageBar" class="h-full bg-teal-600 ds-stripe-bar rounded-full transition-all duration-500" style="width: 0%"></div>
               </div>
               <div class="flex items-center justify-between text-[11px] text-slate-600">
@@ -922,20 +1026,20 @@
             </div>
 
             <div class="grid grid-cols-2 gap-2.5 text-xs">
-              <div class="ds-inset-box p-3.5">
+              <div class="ds-inset-box p-3">
                 <span class="text-[11px] text-slate-600 font-semibold block">Company Payable</span>
                 <p id="dashOfficePayable" class="text-sm font-extrabold text-amber-700 mt-1">NPR 0.00</p>
                 <span id="dashUnreviewedCount" class="text-[10px] text-slate-500 font-bold mt-0.5 block">0 of 0 unreviewed</span>
               </div>
-              <div class="ds-inset-box p-3.5">
+              <div class="ds-inset-box p-3">
                 <span class="text-[11px] text-slate-600 font-semibold block">Loans Receivable</span>
                 <p id="dashLoansReceivable" class="text-sm font-extrabold text-emerald-700 mt-1">NPR 0.00</p>
-                <button onclick="switchTab('lent')" class="text-[10px] text-navy font-extrabold hover:underline mt-0.5 block">View borrowers →</button>
+                <button onclick="switchTab('lent')" class="text-[10px] text-navy font-extrabold hover:underline mt-0.5 block">Borrowers →</button>
               </div>
             </div>
           </div>
 
-          <div class="mt-5 pt-4 border-t border-slate-300/60 flex gap-2.5">
+          <div class="mt-4 pt-3.5 border-t border-slate-300/60 flex gap-2">
             <button onclick="switchTab('salary')" class="spectre-action-btn flex-1 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold py-2.5 rounded-full">
               Review &amp; Split
             </button>
@@ -945,30 +1049,28 @@
           </div>
         </div>
 
-        <!-- Col 2: Account Liquidity Bar Chart -->
-        <div class="ds-surface-card p-5 sm:p-6 flex flex-col justify-between">
-          <div class="flex items-center justify-between mb-3">
+        <div class="ds-surface-card p-5 flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-2">
             <div>
               <h3 class="text-base font-extrabold text-slate-900">Passbook Liquidity (<span class="cur-code">NPR</span>)</h3>
               <p class="text-xs text-slate-600">Live remaining cash per account</p>
             </div>
             <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full ds-inset-box text-slate-800">Live</span>
           </div>
-          <div class="h-60 relative">
+          <div class="h-56 relative">
             <canvas id="chartBankBalances"></canvas>
           </div>
         </div>
 
-        <!-- Col 3: Outgoing Tally Split Doughnut Chart -->
-        <div class="ds-surface-card p-5 sm:p-6 flex flex-col justify-between">
-          <div class="flex items-center justify-between mb-3">
+        <div class="ds-surface-card p-5 flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-2">
             <div>
-              <h3 class="text-base font-extrabold text-slate-900">Outgoing Tally Split</h3>
-              <p class="text-xs text-slate-600">Used vs. Company Paid vs. Personal</p>
+              <h3 class="text-base font-extrabold text-slate-900">Custodian Tally Split</h3>
+              <p class="text-xs text-slate-600">Salary Used vs. Company Paid vs. Own</p>
             </div>
-            <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-sky-100 text-sky-900">Breakdown</span>
+            <button onclick="switchTab('insights')" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-teal-100 text-teal-900 hover:underline">Category Pie →</button>
           </div>
-          <div class="h-60 relative flex items-center justify-center">
+          <div class="h-56 relative flex items-center justify-center">
             <canvas id="chartExpenseSplit"></canvas>
             <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center pb-7 text-center">
               <span id="dashDoughnutCenterLbl" class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Total Out</span>
@@ -978,9 +1080,9 @@
         </div>
       </div>
 
-      <!-- RECENT ACTIVITIES CARD -->
+      <!-- 5. RECENT ACTIVITIES CARD -->
       <div class="ds-surface-card overflow-hidden">
-        <div class="px-5 sm:px-6 py-4 border-b border-slate-300/60 flex flex-wrap items-center justify-between gap-2">
+        <div class="px-5 sm:px-6 py-3.5 border-b border-slate-300/60 flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2.5">
             <h3 class="text-base font-extrabold text-slate-900">Recent Activities</h3>
             <span id="dashRecentCountBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ds-inset-box text-slate-700">0 entries</span>
@@ -992,6 +1094,205 @@
           </div>
         </div>
         <div id="dashRecentActivityBody" class="divide-y divide-slate-100"></div>
+      </div>
+    </section>
+
+    <!-- ==================== DEDICATED NEW TAB: INSIGHTS & INVEST (CATEGORY PIE, MONTHLY TRENDS, SAVINGS & SURPLUS PLANNER) ==================== -->
+    <section id="tab-insights" class="tab-panel hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap mb-1.5">
+            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-900 border border-teal-300/80">Category &amp; Monthly Intelligence</span>
+            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300/80">50 / 30 / 20 &amp; Surplus Planner</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Insights, Savings Pattern &amp; Investment Planner</h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-0.5">See which categories and months consume your money, track your personal savings ratio, and allocate safe free surplus.</p>
+        </div>
+
+        <!-- Lens Toggle: Personal True Wealth vs. All Ledger Flows -->
+        <div class="flex items-center gap-1.5 p-1.5 ds-surface-card rounded-full text-xs font-extrabold self-start sm:self-auto">
+          <button type="button" id="trendScopePersonalBtn" onclick="setAnalyticsFlowLens('PERSONAL')"
+            class="px-3.5 py-1.5 rounded-full bg-teal-700 text-white shadow-2xs transition">
+            My Personal Wealth
+          </button>
+          <button type="button" id="trendScopeAllBtn" onclick="setAnalyticsFlowLens('ALL')"
+            class="px-3.5 py-1.5 rounded-full text-slate-700 hover:underline transition">
+            All Ledger Flows
+          </button>
+        </div>
+      </div>
+
+      <!-- ROW 1: MONTHLY EARNING VS SPENDING COMBO CHART + INTERACTIVE CATEGORY PIE & LEADERBOARD -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+        <!-- Left (7 cols): Month-by-Month Income vs. Spending & Net Savings Trend -->
+        <div class="xl:col-span-7 ds-surface-card p-5 sm:p-6 flex flex-col justify-between space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Monthly Pulse</span>
+                <span id="dashTrendPeakMonthBadge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full ds-inset-box text-slate-700">Peak Spend: —</span>
+              </div>
+              <h3 class="text-base sm:text-lg font-extrabold text-slate-900 mt-1.5">Monthly Earning vs. Spending &amp; Net Saved</h3>
+              <p id="dashTrendSubtitle" class="text-xs text-slate-600">Personal Earned Salary + Own Inflows vs. Personal Spending (excludes company pass-through funds)</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5 text-xs">
+            <div class="ds-inset-box p-3">
+              <span class="text-[10px] font-bold uppercase text-emerald-700 block">Avg Monthly In</span>
+              <p id="dashAvgMonthlyInVal" class="text-sm sm:text-base font-extrabold text-slate-900 mt-0.5">NPR 0.00</p>
+            </div>
+            <div class="ds-inset-box p-3">
+              <span class="text-[10px] font-bold uppercase text-rose-700 block">Avg Monthly Spend</span>
+              <p id="dashAvgMonthlyOutVal" class="text-sm sm:text-base font-extrabold text-slate-900 mt-0.5">NPR 0.00</p>
+            </div>
+            <div class="ds-inset-box p-3">
+              <span class="text-[10px] font-bold uppercase text-navy block">Avg Monthly Saved</span>
+              <p id="dashAvgMonthlySavedVal" class="text-sm sm:text-base font-extrabold text-emerald-700 mt-0.5">NPR 0.00</p>
+            </div>
+          </div>
+
+          <div class="h-64 sm:h-72 relative">
+            <canvas id="chartMonthlyTrend"></canvas>
+          </div>
+        </div>
+
+        <!-- Right (5 cols): Interactive Category Doughnut / Pie + Ranked Leaderboard -->
+        <div class="xl:col-span-5 ds-surface-card p-5 sm:p-6 flex flex-col justify-between space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-2.5">
+            <div>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-900">Category Breakdown</span>
+              <h3 id="dashCatChartTitle" class="text-base sm:text-lg font-extrabold text-slate-900 mt-1.5">Spending by Category</h3>
+            </div>
+            <div class="flex items-center gap-1 p-1 ds-inset-box rounded-full text-[11px] font-extrabold">
+              <button type="button" id="catModeExpenseBtn" onclick="setCategoryAnalyticsMode('EXPENSE')"
+                class="px-2.5 py-1 rounded-full bg-rose-600 text-white shadow-2xs transition">
+                Expenses
+              </button>
+              <button type="button" id="catModeIncomeBtn" onclick="setCategoryAnalyticsMode('INCOME')"
+                class="px-2.5 py-1 rounded-full text-slate-700 hover:underline transition">
+                Income
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <span class="text-[11px] font-bold text-slate-600">Inspect Period:</span>
+            <select id="dashCategoryMonthSelect" onchange="renderInsightsTab()" class="border rounded-xl px-2.5 py-1.5 text-xs font-bold">
+              <option value="ALL">All Months Combined</option>
+            </select>
+          </div>
+
+          <div class="h-52 relative flex items-center justify-center">
+            <canvas id="chartCategoryPie"></canvas>
+            <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center px-6">
+              <span id="dashCatPieCenterLbl" class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Top Category</span>
+              <span id="dashCatPieCenterVal" class="text-xs sm:text-sm font-extrabold text-slate-900 mt-0.5 truncate max-w-[140px]">NPR 0.00</span>
+            </div>
+          </div>
+
+          <div id="dashCategoryLeaderboard" class="space-y-2 max-h-52 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+
+      <!-- ROW 2: 50 / 30 / 20 SAVINGS PATTERN + SAFE INVESTABLE SURPLUS ALLOCATOR -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+        <!-- Left (5 cols): Personal Savings Pattern & 50 / 30 / 20 Balance Rule Check -->
+        <div class="xl:col-span-5 ds-surface-card p-5 sm:p-6 flex flex-col justify-between space-y-4">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-900">Savings Pattern</span>
+              <span id="dashSavingsHealthPill" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Balanced</span>
+            </div>
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900 mt-1.5">Earning vs. Spending Balance</h3>
+            <p class="text-xs text-slate-600 mt-0.5">Benchmarks your personal inflows against Essentials (~50%), Lifestyle (~30%), and Net Savings (~20%+ target).</p>
+          </div>
+
+          <div class="ds-inset-box p-4 flex items-center justify-between gap-3">
+            <div>
+              <span class="text-[11px] font-bold text-slate-600 block">Personal Savings Rate</span>
+              <p id="dashSavingsRatePct" class="text-2xl sm:text-3xl font-extrabold text-emerald-700 mt-0.5">0.0%</p>
+              <span id="dashSavingsNetAmtSub" class="text-[11px] text-slate-600 font-semibold">Net Saved: NPR 0.00</span>
+            </div>
+            <div class="text-right text-xs space-y-1">
+              <div><span class="text-slate-500">Earned + Own In:</span> <strong id="dashSavTotalPersonalIn" class="text-slate-900">NPR 0.00</strong></div>
+              <div><span class="text-slate-500">Personal Spend:</span> <strong id="dashSavTotalPersonalOut" class="text-rose-700">NPR 0.00</strong></div>
+            </div>
+          </div>
+
+          <div class="space-y-3 text-xs">
+            <div>
+              <div class="flex justify-between font-bold mb-1">
+                <span class="text-slate-800">1. Core Essentials <span class="text-[10px] text-slate-500 font-semibold">(Rent, Food, Utilities, Health, EMI • Target ≤50%)</span></span>
+                <span id="dashRuleNeedsTxt" class="text-slate-900">0%</span>
+              </div>
+              <div class="w-full h-2 bg-slate-300/60 rounded-full overflow-hidden">
+                <div id="dashRuleNeedsBar" class="h-full bg-sky-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between font-bold mb-1">
+                <span class="text-slate-800">2. Lifestyle &amp; Flexible <span class="text-[10px] text-slate-500 font-semibold">(Shopping, Family, Other • Target ≤30%)</span></span>
+                <span id="dashRuleWantsTxt" class="text-slate-900">0%</span>
+              </div>
+              <div class="w-full h-2 bg-slate-300/60 rounded-full overflow-hidden">
+                <div id="dashRuleWantsBar" class="h-full bg-amber-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between font-bold mb-1">
+                <span class="text-slate-800">3. Net Retained Savings <span class="text-[10px] text-slate-500 font-semibold">(Target ≥20% of personal inflow)</span></span>
+                <span id="dashRuleSavingsTxt" class="text-emerald-700">0%</span>
+              </div>
+              <div class="w-full h-2 bg-slate-300/60 rounded-full overflow-hidden">
+                <div id="dashRuleSavingsBar" class="h-full bg-emerald-600 ds-stripe-bar rounded-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <p id="dashBalanceActionTip" class="text-[11px] font-semibold text-slate-700 ds-inset-box p-3 leading-relaxed">
+            Log your salary cycles and categorized expenses to see personalized earning-vs-spending guidance.
+          </p>
+        </div>
+
+        <!-- Right (7 cols): Practical Investment & Safe Surplus Allocator (Interactive % Sliders) -->
+        <div class="xl:col-span-7 ds-surface-card p-5 sm:p-6 flex flex-col justify-between space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Where to Put Your Surplus</span>
+                <span class="text-[10px] font-bold text-slate-500">Illustrative Allocation Model • Adjustable %</span>
+              </div>
+              <h3 class="text-base sm:text-lg font-extrabold text-slate-900 mt-1.5">Safe Investable Surplus Planner</h3>
+              <p class="text-xs text-slate-600 mt-0.5">Allocates only your true free cash <em>after</em> reserving Company Payables, upcoming bills, and loan EMIs.</p>
+            </div>
+            <div class="ds-inset-box px-3.5 py-2 text-right">
+              <span class="text-[10px] font-bold uppercase text-slate-500 block">Safe Investable Pool</span>
+              <p id="dashInvestablePoolVal" class="text-lg font-extrabold text-emerald-700">NPR 0.00</p>
+            </div>
+          </div>
+
+          <div class="ds-inset-box p-3.5 space-y-1.5 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-bold text-slate-800">3-Month Emergency Cushion Benchmark: <strong id="dashEmergencyTargetVal" class="text-navy">NPR 0.00</strong></span>
+              <span id="dashEmergencyCoverageBadge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-sky-100 text-sky-900">Ready to build</span>
+            </div>
+            <div class="w-full h-2 bg-slate-300/60 rounded-full overflow-hidden">
+              <div id="dashEmergencyProgressBar" class="h-full bg-teal-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div id="dashInvestBucketsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs"></div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-slate-600">
+            <span id="dashInvestTotalPctLabel" class="font-bold text-slate-700">Total Allocation: 100%</span>
+            <button type="button" onclick="resetInvestmentMixDefaults()" class="font-extrabold text-navy hover:underline">
+              Reset 35 / 30 / 25 / 10 Default Mix
+            </button>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -1809,31 +2110,36 @@
       </div>
     </section>
 
-  </main>
+    </main>
+  </div>
 
-  <!-- DISTINCT DEEP OCEAN-GLASS FLOATING MOBILE BOTTOM DOCK -->
-  <nav class="ds-mobile-dock md:hidden fixed bottom-2.5 inset-x-2.5 rounded-3xl z-30 p-1.5 grid grid-cols-6 gap-1 text-[10px] font-extrabold pb-[calc(0.375rem+env(safe-area-inset-bottom))]">
-    <button data-tab="dashboard" onclick="switchTab('dashboard')" class="tab-btn mobile-nav-btn active py-2 px-1 flex flex-col items-center justify-center gap-0.5">
+  <!-- DISTINCT DEEP OCEAN-GLASS FLOATING MOBILE BOTTOM DOCK (INCLUDES INSIGHTS & INVEST!) -->
+  <nav class="ds-mobile-dock md:hidden fixed bottom-2.5 inset-x-2 rounded-3xl z-30 p-1.5 flex items-center gap-1 overflow-x-auto no-scrollbar text-[10px] font-extrabold pb-[calc(0.375rem+env(safe-area-inset-bottom))]">
+    <button data-tab="dashboard" onclick="switchTab('dashboard')" class="tab-btn mobile-nav-btn active flex-1 min-w-[54px] py-2 px-1 flex flex-col items-center justify-center gap-0.5 shrink-0">
       <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
       <span>Home</span>
     </button>
-    <button data-tab="transactions" onclick="switchTab('transactions')" class="tab-btn mobile-nav-btn py-2 px-1 flex flex-col items-center justify-center gap-0.5">
+    <button data-tab="insights" onclick="switchTab('insights')" class="tab-btn mobile-nav-btn flex-1 min-w-[56px] py-2 px-1 flex flex-col items-center justify-center gap-0.5 shrink-0">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/><path stroke-linecap="round" stroke-linejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"/></svg>
+      <span>Insights</span>
+    </button>
+    <button data-tab="transactions" onclick="switchTab('transactions')" class="tab-btn mobile-nav-btn flex-1 min-w-[54px] py-2 px-1 flex flex-col items-center justify-center gap-0.5 shrink-0">
       <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/></svg>
       <span>Activity</span>
     </button>
-    <button data-tab="banks" onclick="switchTab('banks')" class="tab-btn mobile-nav-btn py-2 px-1 flex flex-col items-center justify-center gap-0.5">
+    <button data-tab="banks" onclick="switchTab('banks')" class="tab-btn mobile-nav-btn flex-1 min-w-[52px] py-2 px-1 flex flex-col items-center justify-center gap-0.5 shrink-0">
       <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
       <span>Banks</span>
     </button>
-    <button data-tab="salary" onclick="switchTab('salary')" class="tab-btn mobile-nav-btn py-2 px-1 flex flex-col items-center justify-center gap-0.5">
+    <button data-tab="salary" onclick="switchTab('salary')" class="tab-btn mobile-nav-btn flex-1 min-w-[50px] py-2 px-1 flex flex-col items-center justify-center gap-0.5 shrink-0">
       <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
       <span>Tally</span>
     </button>
-    <button data-tab="lent" onclick="switchTab('lent')" class="tab-btn mobile-nav-btn py-2 px-1 flex flex-col items-center justify-center gap-0.5">
+    <button data-tab="lent" onclick="switchTab('lent')" class="tab-btn mobile-nav-btn flex-1 min-w-[52px] py-2 px-1 flex flex-col items-center justify-center gap-0.5 shrink-0">
       <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
       <span>Loans</span>
     </button>
-    <button data-tab="settings" onclick="switchTab('settings')" class="tab-btn mobile-nav-btn py-2 px-1 flex flex-col items-center justify-center gap-0.5">
+    <button data-tab="settings" onclick="switchTab('settings')" class="tab-btn mobile-nav-btn flex-1 min-w-[54px] py-2 px-1 flex flex-col items-center justify-center gap-0.5 shrink-0">
       <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
       <span>Account</span>
     </button>
@@ -2125,6 +2431,7 @@
       try { localStorage.setItem(THEME_STORAGE_KEY, next); } catch (_) {}
       applyVisualThemeUI(next);
       renderDashboardTab();
+      renderInsightsTab();
       showToast(next === 'dusk'
         ? '🌙 Switched to Forest-Ocean Dusk (Night Comfort)'
         : '☀️ Switched to Misty Sky & Sea-Glass (Zero White Glare)');
@@ -2237,6 +2544,17 @@
     let selectedStatementBank = 'Muktinath Bank';
     let bankChartInstance = null;
     let expenseChartInstance = null;
+    let monthlyTrendChartInstance = null;
+    let categoryPieChartInstance = null;
+    let activeAnalyticsFlowLens = 'PERSONAL';
+    let activeCategoryAnalyticsMode = 'EXPENSE';
+
+    const DEFAULT_INVEST_MIX = {
+      emergency: 35,
+      fixedDeposit: 30,
+      sipGrowth: 25,
+      opportunity: 10
+    };
 
     function createFreshDefaultState() {
       return {
@@ -2264,6 +2582,7 @@
         officeDues: [],
         debtsOwed: [],
         loansLent: [],
+        investmentMix: { ...DEFAULT_INVEST_MIX },
         lastUpdated: new Date().toISOString()
       };
     }
@@ -2432,6 +2751,14 @@
         officeDues: Array.isArray(raw.officeDues) ? raw.officeDues.map(d => ({ ...d, bank: mapLegacyAcc(d.bank) })) : [],
         debtsOwed: Array.isArray(raw.debtsOwed) ? raw.debtsOwed.map(d => ({ ...d, assignedBank: mapLegacyAcc(d.assignedBank) })) : [],
         loansLent: Array.isArray(raw.loansLent) ? raw.loansLent.map(l => ({ ...l, assignedBank: l.assignedBank ? mapLegacyAcc(l.assignedBank) : '' })) : [],
+        investmentMix: (raw.investmentMix && typeof raw.investmentMix === 'object')
+          ? {
+              emergency: Number(raw.investmentMix.emergency) >= 0 ? Number(raw.investmentMix.emergency) : DEFAULT_INVEST_MIX.emergency,
+              fixedDeposit: Number(raw.investmentMix.fixedDeposit) >= 0 ? Number(raw.investmentMix.fixedDeposit) : DEFAULT_INVEST_MIX.fixedDeposit,
+              sipGrowth: Number(raw.investmentMix.sipGrowth) >= 0 ? Number(raw.investmentMix.sipGrowth) : DEFAULT_INVEST_MIX.sipGrowth,
+              opportunity: Number(raw.investmentMix.opportunity) >= 0 ? Number(raw.investmentMix.opportunity) : DEFAULT_INVEST_MIX.opportunity
+            }
+          : { ...DEFAULT_INVEST_MIX },
         lastUpdated: raw.lastUpdated || new Date().toISOString()
       };
     }
@@ -3016,6 +3343,7 @@
       populateCurrencySelectors();
       populateSharedSelects();
       renderDashboardTab();
+      renderInsightsTab();
       renderTransactionsTab();
       renderBanksTab();
       renderSalaryOfficeTab();
@@ -3256,9 +3584,17 @@
       // 5. Recent Ledger Activity Feed (Bottom Strip)
       renderDashboardRecentActivity();
 
-      // 6. Refined Charts
+      // 6. Overview Charts (Passbook Liquidity & Custodian Tally Split)
       setText('dashDoughnutCenterVal', fmtNPR(totalOut));
       renderDashboardCharts(summaries, recon);
+    }
+
+    function renderInsightsTab() {
+      const accounts = getOrderedStatementAccounts();
+      const summaries = accounts.map(acc => computeBankSummary(acc));
+      const recon = computeReconciliationSummary();
+      const payables = computeDebtsAndPayables();
+      renderPersonalWealthAnalytics(summaries, recon, payables);
     }
 
     function renderDashboardRecentActivity() {
@@ -3457,6 +3793,592 @@
             }
           }
         });
+      }
+    }
+
+    // -------------------- MONTHLY, CATEGORY, SAVINGS PATTERN & INVESTMENT ANALYTICS --------------------
+    function setAnalyticsFlowLens(lens) {
+      activeAnalyticsFlowLens = lens === 'ALL' ? 'ALL' : 'PERSONAL';
+      const pBtn = document.getElementById('trendScopePersonalBtn');
+      const aBtn = document.getElementById('trendScopeAllBtn');
+      if (pBtn && aBtn) {
+        pBtn.className = activeAnalyticsFlowLens === 'PERSONAL'
+          ? 'px-3 py-1 rounded-full bg-teal-700 text-white shadow-2xs transition'
+          : 'px-3 py-1 rounded-full text-slate-700 hover:underline transition';
+        aBtn.className = activeAnalyticsFlowLens === 'ALL'
+          ? 'px-3 py-1 rounded-full bg-teal-700 text-white shadow-2xs transition'
+          : 'px-3 py-1 rounded-full text-slate-700 hover:underline transition';
+      }
+      renderInsightsTab();
+    }
+
+    function setCategoryAnalyticsMode(mode) {
+      activeCategoryAnalyticsMode = mode === 'INCOME' ? 'INCOME' : 'EXPENSE';
+      const eBtn = document.getElementById('catModeExpenseBtn');
+      const iBtn = document.getElementById('catModeIncomeBtn');
+      if (eBtn && iBtn) {
+        eBtn.className = activeCategoryAnalyticsMode === 'EXPENSE'
+          ? 'px-2.5 py-1 rounded-full bg-rose-600 text-white shadow-2xs transition'
+          : 'px-2.5 py-1 rounded-full text-slate-700 hover:underline transition';
+        iBtn.className = activeCategoryAnalyticsMode === 'INCOME'
+          ? 'px-2.5 py-1 rounded-full bg-emerald-600 text-white shadow-2xs transition'
+          : 'px-2.5 py-1 rounded-full text-slate-700 hover:underline transition';
+      }
+      setText('dashCatChartTitle', activeCategoryAnalyticsMode === 'INCOME' ? 'Income by Category' : 'Spending by Category');
+      renderInsightsTab();
+    }
+
+    function getPersonalTxShare(tx, mode) {
+      if (!tx || tx.type === 'Transfer') return 0;
+      const total = getTxAmount(tx);
+      if (mode === 'EXPENSE' && tx.type !== 'Expense') return 0;
+      if (mode === 'INCOME' && tx.type !== 'Income') return 0;
+
+      if (activeAnalyticsFlowLens === 'ALL') {
+        return total;
+      }
+
+      const allocs = getTxAllocations(tx);
+      if (mode === 'EXPENSE') {
+        if (tx.category === SALARY_CATEGORY && (tx.notes || '').includes('1-Click Salary Transfer')) {
+          return 0;
+        }
+        if (tx.category === 'Loan Given (Money Lent Out)') {
+          return 0;
+        }
+        let sum = 0;
+        for (const a of allocs) {
+          if (a.scope === 'COMPANY_PAID') continue;
+          if (!a.scope && tx.category === OFFICE_PAID_CATEGORY) continue;
+          sum += Number(a.amount) || 0;
+        }
+        return sum;
+      } else {
+        if (tx.category === 'Loan Repayment Received (From Borrower)') return 0;
+        if ((tx.notes || '').includes('1-Click Salary Received from')) return 0;
+        let sum = 0;
+        for (const a of allocs) {
+          if (a.scope === 'COMPANY_IN') continue;
+          if (!a.scope && tx.category === OFFICE_IN_CATEGORY) continue;
+          sum += Number(a.amount) || 0;
+        }
+        return sum;
+      }
+    }
+
+    function isEssentialCategory(catName) {
+      const c = (catName || '').toLowerCase();
+      return (
+        c.includes('rent') ||
+        c.includes('housing') ||
+        c.includes('grocer') ||
+        c.includes('dining') ||
+        c.includes('food') ||
+        c.includes('utilit') ||
+        c.includes('internet') ||
+        c.includes('transport') ||
+        c.includes('fuel') ||
+        c.includes('health') ||
+        c.includes('insur') ||
+        c.includes('emi') ||
+        c.includes('repayment')
+      );
+    }
+
+    function formatMonthLabel(ym) {
+      if (!ym || !/^\d{4}-\d{2}$/.test(ym)) return ym || 'Undated';
+      const [y, m] = ym.split('-').map(Number);
+      const names = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      return `${names[(m - 1) % 12]} '${String(y).slice(-2)}`;
+    }
+
+    function updateInvestmentMixBucket(key, rawVal) {
+      if (!appState.investmentMix) appState.investmentMix = { ...DEFAULT_INVEST_MIX };
+      const cleanVal = Math.max(0, Math.min(100, Math.round(Number(rawVal) || 0)));
+      appState.investmentMix[key] = cleanVal;
+      saveState();
+      renderInsightsTab();
+    }
+
+    function resetInvestmentMixDefaults() {
+      appState.investmentMix = { ...DEFAULT_INVEST_MIX };
+      saveState();
+      renderInsightsTab();
+      showToast('Reset surplus allocation to 35% Emergency / 30% FD / 25% SIP / 10% Goal.');
+    }
+
+    function renderPersonalWealthAnalytics(summaries, recon, payables) {
+      const isDusk = getActiveVisualTheme() === 'dusk';
+      const tickXColor = isDusk ? '#B8D2E6' : '#163650';
+      const tickYColor = isDusk ? '#84A7C2' : '#3A5F7D';
+      const gridColor = isDusk ? 'rgba(125, 211, 252, 0.12)' : 'rgba(27, 54, 93, 0.14)';
+      const doughnutBorder = isDusk ? '#102437' : '#D3E6F1';
+
+      setText(
+        'dashTrendSubtitle',
+        activeAnalyticsFlowLens === 'PERSONAL'
+          ? 'Personal Earned Salary + Own Inflows vs. Personal Spending (excludes company pass-through funds)'
+          : 'All Ledger Incoming Deposits vs. All Outgoing Expenses across accounts'
+      );
+
+      const monthMap = new Map();
+      const ensureMonth = (ym) => {
+        if (!ym) return null;
+        if (!monthMap.has(ym)) monthMap.set(ym, { inAmt: 0, outAmt: 0 });
+        return monthMap.get(ym);
+      };
+
+      const now = new Date();
+      for (let i = 5; i >= 0; i--) {
+        const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+        const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        ensureMonth(ym);
+      }
+
+      if (activeAnalyticsFlowLens === 'PERSONAL') {
+        for (const sp of appState.salaryPeriods) {
+          const refD = (sp.toDate || sp.entryDate || sp.fromDate || '').slice(0, 7);
+          const bucket = ensureMonth(refD);
+          if (bucket) bucket.inAmt += Number(sp.amount) || 0;
+        }
+      }
+
+      for (const tx of appState.transactions) {
+        if (tx.type === 'Transfer') continue;
+        const ym = (tx.date || '').slice(0, 7);
+        const bucket = ensureMonth(ym);
+        if (!bucket) continue;
+        if (tx.type === 'Income') {
+          bucket.inAmt += getPersonalTxShare(tx, 'INCOME');
+        } else if (tx.type === 'Expense') {
+          bucket.outAmt += getPersonalTxShare(tx, 'EXPENSE');
+        }
+      }
+
+      const allMonthsSorted = [...monthMap.keys()].sort();
+      const displayMonths = allMonthsSorted.slice(-8);
+
+      const monthSel = document.getElementById('dashCategoryMonthSelect');
+      let selectedCatMonth = monthSel?.value || 'ALL';
+      if (monthSel) {
+        const activeDataMonths = [...new Set(
+          appState.transactions
+            .filter(t => t.type !== 'Transfer' && t.date)
+            .map(t => t.date.slice(0, 7))
+        )].sort().reverse();
+        let optHtml = `<option value="ALL">All Months Combined</option>`;
+        activeDataMonths.forEach(ym => {
+          optHtml += `<option value="${ym}">${formatMonthLabel(ym)} (${ym})</option>`;
+        });
+        monthSel.innerHTML = optHtml;
+        if (selectedCatMonth !== 'ALL' && !activeDataMonths.includes(selectedCatMonth)) {
+          selectedCatMonth = 'ALL';
+        }
+        monthSel.value = selectedCatMonth;
+      }
+
+      const activeMonthsList = allMonthsSorted
+        .map(m => ({ ym: m, ...monthMap.get(m) }))
+        .filter(x => x.inAmt > 0 || x.outAmt > 0);
+
+      const denom = activeMonthsList.length > 0 ? activeMonthsList.length : 1;
+      const sumMonthlyIn = activeMonthsList.reduce((s, x) => s + x.inAmt, 0);
+      const sumMonthlyOut = activeMonthsList.reduce((s, x) => s + x.outAmt, 0);
+      const avgMonthlyIn = sumMonthlyIn / denom;
+      const avgMonthlyOut = sumMonthlyOut / denom;
+      const avgMonthlySaved = avgMonthlyIn - avgMonthlyOut;
+
+      setText('dashAvgMonthlyInVal', fmtNPR(avgMonthlyIn));
+      setText('dashAvgMonthlyOutVal', fmtNPR(avgMonthlyOut));
+      const avgSavedEl = document.getElementById('dashAvgMonthlySavedVal');
+      setText('dashAvgMonthlySavedVal', fmtNPR(avgMonthlySaved));
+      if (avgSavedEl) {
+        avgSavedEl.className = 'text-sm sm:text-base font-extrabold mt-0.5 ' + (avgMonthlySaved >= 0 ? 'text-emerald-700' : 'text-rose-600');
+      }
+
+      const peakOutObj = [...activeMonthsList].sort((a, b) => b.outAmt - a.outAmt)[0];
+      setText(
+        'dashTrendPeakMonthBadge',
+        peakOutObj && peakOutObj.outAmt > 0
+          ? `Peak Spend: ${formatMonthLabel(peakOutObj.ym)} (${fmtNPR(peakOutObj.outAmt)})`
+          : 'Peak Spend: None yet'
+      );
+
+      if (typeof Chart !== 'undefined') {
+        const ctxTrend = document.getElementById('chartMonthlyTrend');
+        if (ctxTrend) {
+          if (monthlyTrendChartInstance) monthlyTrendChartInstance.destroy();
+          const mLabels = displayMonths.map(formatMonthLabel);
+          const inSeries = displayMonths.map(m => Number((monthMap.get(m)?.inAmt || 0).toFixed(2)));
+          const outSeries = displayMonths.map(m => Number((monthMap.get(m)?.outAmt || 0).toFixed(2)));
+          const netSeries = displayMonths.map((_, i) => Number((inSeries[i] - outSeries[i]).toFixed(2)));
+
+          monthlyTrendChartInstance = new Chart(ctxTrend, {
+            type: 'bar',
+            data: {
+              labels: mLabels,
+              datasets: [
+                {
+                  type: 'line',
+                  label: 'Net Saved',
+                  data: netSeries,
+                  borderColor: isDusk ? '#38BDF8' : '#0284C7',
+                  backgroundColor: isDusk ? 'rgba(56, 189, 248, 0.18)' : 'rgba(2, 132, 199, 0.15)',
+                  borderWidth: 2.5,
+                  pointRadius: 3.5,
+                  pointBackgroundColor: isDusk ? '#38BDF8' : '#0284C7',
+                  tension: 0.32,
+                  order: 0
+                },
+                {
+                  type: 'bar',
+                  label: activeAnalyticsFlowLens === 'PERSONAL' ? 'Earned + Own In' : 'Total In',
+                  data: inSeries,
+                  backgroundColor: isDusk ? 'rgba(52, 211, 153, 0.85)' : 'rgba(5, 150, 105, 0.85)',
+                  borderRadius: 8,
+                  maxBarThickness: 26,
+                  order: 1
+                },
+                {
+                  type: 'bar',
+                  label: activeAnalyticsFlowLens === 'PERSONAL' ? 'Personal Spend' : 'Total Out',
+                  data: outSeries,
+                  backgroundColor: isDusk ? 'rgba(251, 113, 133, 0.85)' : 'rgba(225, 29, 72, 0.82)',
+                  borderRadius: 8,
+                  maxBarThickness: 26,
+                  order: 2
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              interaction: { mode: 'index', intersect: false },
+              plugins: {
+                legend: {
+                  position: 'bottom',
+                  labels: { color: tickXColor, usePointStyle: true, pointStyle: 'circle', boxWidth: 8, padding: 12, font: { size: 11, weight: '600' } }
+                },
+                tooltip: {
+                  backgroundColor: '#091B2E',
+                  titleColor: '#EAF5FA',
+                  bodyColor: '#BAE6FD',
+                  padding: 10,
+                  cornerRadius: 10,
+                  callbacks: {
+                    label: (ctx) => ` ${ctx.dataset.label}: ${fmtNPR(ctx.parsed.y)}`
+                  }
+                }
+              },
+              scales: {
+                x: {
+                  grid: { display: false },
+                  ticks: { font: { size: 11, weight: '600' }, color: tickXColor }
+                },
+                y: {
+                  beginAtZero: true,
+                  border: { display: false },
+                  grid: { color: gridColor },
+                  ticks: { font: { size: 10 }, color: tickYColor }
+                }
+              }
+            }
+          });
+        }
+      }
+
+      const catTotals = new Map();
+      if (activeCategoryAnalyticsMode === 'INCOME' && activeAnalyticsFlowLens === 'PERSONAL') {
+        for (const sp of appState.salaryPeriods) {
+          const ym = (sp.toDate || sp.entryDate || sp.fromDate || '').slice(0, 7);
+          if (selectedCatMonth !== 'ALL' && ym !== selectedCatMonth) continue;
+          const amt = Number(sp.amount) || 0;
+          if (amt > 0) {
+            catTotals.set('Earned Salary Entitlement', (catTotals.get('Earned Salary Entitlement') || 0) + amt);
+          }
+        }
+      }
+
+      for (const tx of appState.transactions) {
+        if (tx.type === 'Transfer') continue;
+        if (selectedCatMonth !== 'ALL' && !(tx.date || '').startsWith(selectedCatMonth)) continue;
+        const share = getPersonalTxShare(tx, activeCategoryAnalyticsMode);
+        if (share <= 0) continue;
+        const catName = (tx.category || (activeCategoryAnalyticsMode === 'INCOME' ? 'Other Income' : 'Other Expense')).trim();
+        catTotals.set(catName, (catTotals.get(catName) || 0) + share);
+      }
+
+      const sortedCats = [...catTotals.entries()]
+        .map(([name, amount]) => ({ name, amount: Number(amount.toFixed(2)) }))
+        .sort((a, b) => b.amount - a.amount);
+      const grandCatSum = sortedCats.reduce((s, c) => s + c.amount, 0);
+
+      const catPalette = isDusk
+        ? ['#38BDF8', '#34D399', '#FBBF24', '#FB7185', '#2DD4BF', '#818CF8', '#F472B6', '#94A3B8']
+        : ['#0284C7', '#059669', '#D97706', '#E11D48', '#0D9488', '#2563EB', '#BE185D', '#64748B'];
+
+      if (sortedCats.length > 0) {
+        setText('dashCatPieCenterLbl', sortedCats[0].name);
+        setText('dashCatPieCenterVal', fmtNPR(sortedCats[0].amount));
+      } else {
+        setText('dashCatPieCenterLbl', activeCategoryAnalyticsMode === 'INCOME' ? 'No Inflows' : 'No Spend');
+        setText('dashCatPieCenterVal', fmtNPR(0));
+      }
+
+      if (typeof Chart !== 'undefined') {
+        const ctxCat = document.getElementById('chartCategoryPie');
+        if (ctxCat) {
+          if (categoryPieChartInstance) categoryPieChartInstance.destroy();
+          const topSlices = sortedCats.slice(0, 7);
+          const restSum = sortedCats.slice(7).reduce((s, c) => s + c.amount, 0);
+          if (restSum > 0) topSlices.push({ name: 'Other Categories', amount: Number(restSum.toFixed(2)) });
+
+          categoryPieChartInstance = new Chart(ctxCat, {
+            type: 'doughnut',
+            data: {
+              labels: topSlices.length > 0 ? topSlices.map(c => c.name) : ['Clean 0.00'],
+              datasets: [{
+                data: topSlices.length > 0 ? topSlices.map(c => c.amount) : [1],
+                backgroundColor: topSlices.length > 0 ? topSlices.map((_, i) => catPalette[i % catPalette.length]) : [isDusk ? '#1D3C58' : '#A9C8DA'],
+                borderWidth: 2.5,
+                borderColor: doughnutBorder,
+                hoverOffset: 7
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              cutout: '66%',
+              plugins: {
+                legend: { display: false },
+                tooltip: {
+                  backgroundColor: '#091B2E',
+                  titleColor: '#EAF5FA',
+                  bodyColor: '#BAE6FD',
+                  padding: 10,
+                  cornerRadius: 10,
+                  callbacks: {
+                    label: (ctx) => {
+                      if (topSlices.length === 0) return ' No entries in period';
+                      const val = ctx.parsed;
+                      const pct = grandCatSum > 0 ? ((val / grandCatSum) * 100).toFixed(1) : '0.0';
+                      return ` ${ctx.label}: ${fmtNPR(val)} (${pct}%)`;
+                    }
+                  }
+                }
+              }
+            }
+          });
+        }
+      }
+
+      const lbEl = document.getElementById('dashCategoryLeaderboard');
+      if (lbEl) {
+        if (sortedCats.length === 0) {
+          lbEl.innerHTML = `<div class="ds-inset-box p-3.5 text-center text-xs text-slate-600">No ${activeCategoryAnalyticsMode === 'INCOME' ? 'income' : 'spending'} categories logged for this period yet.</div>`;
+        } else {
+          lbEl.innerHTML = sortedCats.map((c, idx) => {
+            const pct = grandCatSum > 0 ? ((c.amount / grandCatSum) * 100) : 0;
+            const swatch = catPalette[idx % catPalette.length];
+            return `
+              <div class="ds-inset-box px-3 py-2 space-y-1">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${swatch}"></span>
+                    <span class="font-bold text-slate-900 truncate">${escapeHtml(c.name)}</span>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <strong class="text-slate-900">${fmtNPR(c.amount)}</strong>
+                    <span class="text-[10px] font-extrabold text-slate-500 ml-1">(${pct.toFixed(1)}%)</span>
+                  </div>
+                </div>
+                <div class="w-full h-1.5 bg-slate-300/60 rounded-full overflow-hidden">
+                  <div class="h-full rounded-full transition-all duration-500" style="width:${Math.max(3, pct).toFixed(1)}%; background:${swatch}"></div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      const prevLens = activeAnalyticsFlowLens;
+      activeAnalyticsFlowLens = 'PERSONAL';
+      let truePersonalTxIn = 0;
+      let needsOut = 0;
+      let wantsOut = 0;
+      for (const tx of appState.transactions) {
+        if (tx.type === 'Income') {
+          truePersonalTxIn += getPersonalTxShare(tx, 'INCOME');
+        } else if (tx.type === 'Expense') {
+          const sh = getPersonalTxShare(tx, 'EXPENSE');
+          if (sh > 0) {
+            if (isEssentialCategory(tx.category)) needsOut += sh;
+            else wantsOut += sh;
+          }
+        }
+      }
+      activeAnalyticsFlowLens = prevLens;
+
+      const totalPersonalIn = recon.earnedSalary + truePersonalTxIn;
+      const totalPersonalOut = needsOut + wantsOut;
+      const netPersonalSaved = totalPersonalIn - totalPersonalOut;
+      const savingsRate = totalPersonalIn > 0 ? ((netPersonalSaved / totalPersonalIn) * 100) : 0;
+
+      const needsPct = totalPersonalIn > 0 ? ((needsOut / totalPersonalIn) * 100) : (totalPersonalOut > 0 ? ((needsOut / totalPersonalOut) * 100) : 0);
+      const wantsPct = totalPersonalIn > 0 ? ((wantsOut / totalPersonalIn) * 100) : (totalPersonalOut > 0 ? ((wantsOut / totalPersonalOut) * 100) : 0);
+      const savedClampedPct = Math.max(0, Math.min(100, savingsRate));
+
+      setText('dashSavTotalPersonalIn', fmtNPR(totalPersonalIn));
+      setText('dashSavTotalPersonalOut', fmtNPR(totalPersonalOut));
+      setText('dashSavingsRatePct', `${savingsRate.toFixed(1)}%`);
+      setText('dashSavingsNetAmtSub', `Net Retained: ${fmtNPR(netPersonalSaved)}`);
+
+      const savRateEl = document.getElementById('dashSavingsRatePct');
+      if (savRateEl) {
+        savRateEl.className = 'text-2xl sm:text-3xl font-extrabold mt-0.5 ' + (savingsRate >= 20 ? 'text-emerald-700' : (savingsRate >= 0 ? 'text-amber-700' : 'text-rose-600'));
+      }
+
+      setText('railSavingsRateVal', `${savingsRate.toFixed(1)}%`);
+      const railBar = document.getElementById('railSavingsRateBar');
+      if (railBar) railBar.style.width = `${savedClampedPct.toFixed(1)}%`;
+
+      setText('dashRuleNeedsTxt', `${fmtNPR(needsOut)} (${needsPct.toFixed(0)}%)`);
+      setText('dashRuleWantsTxt', `${fmtNPR(wantsOut)} (${wantsPct.toFixed(0)}%)`);
+      setText('dashRuleSavingsTxt', `${fmtNPR(Math.max(0, netPersonalSaved))} (${Math.max(0, savingsRate).toFixed(0)}%)`);
+
+      const setW = (id, v) => {
+        const el = document.getElementById(id);
+        if (el) el.style.width = `${Math.max(0, Math.min(100, v)).toFixed(1)}%`;
+      };
+      setW('dashRuleNeedsBar', needsPct);
+      setW('dashRuleWantsBar', wantsPct);
+      setW('dashRuleSavingsBar', savedClampedPct);
+
+      const healthPill = document.getElementById('dashSavingsHealthPill');
+      let tipMsg = '';
+      if (totalPersonalIn === 0 && totalPersonalOut === 0) {
+        if (healthPill) {
+          healthPill.textContent = 'Ready at 0.00';
+          healthPill.className = 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-900';
+        }
+        tipMsg = 'Add your Earned Salary Cycle (or personal income) and categorized expenses to track your 50/30/20 savings balance.';
+      } else if (totalPersonalIn === 0 && totalPersonalOut > 0) {
+        if (healthPill) {
+          healthPill.textContent = 'Add Salary Cycle';
+          healthPill.className = 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900';
+        }
+        tipMsg = `You have ${fmtNPR(totalPersonalOut)} in personal spending logged, but 0.00 in Earned Salary Cycles or My Own Money (+). Add your salary cycle in Salary & Tally to measure your real savings rate.`;
+      } else if (savingsRate >= 20) {
+        if (healthPill) {
+          healthPill.textContent = 'Strong Surplus ✓';
+          healthPill.className = 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+        }
+        tipMsg = `Healthy balance: You are retaining ${savingsRate.toFixed(1)}% (${fmtNPR(netPersonalSaved)}) of your personal earnings—meeting the 20%+ wealth-building target.`;
+      } else if (savingsRate >= 0) {
+        if (healthPill) {
+          healthPill.textContent = 'Thin Margin';
+          healthPill.className = 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900';
+        }
+        const topCatHint = sortedCats[0] ? ` Trimming "${sortedCats[0].name}" slightly can help lift your savings toward 20%.` : '';
+        tipMsg = `Positive but tight: You are saving ${savingsRate.toFixed(1)}% (${fmtNPR(netPersonalSaved)}).${topCatHint}`;
+      } else {
+        if (healthPill) {
+          healthPill.textContent = 'Overspending Alert';
+          healthPill.className = 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800';
+        }
+        tipMsg = `Personal spending exceeds earned inflows by ${fmtNPR(Math.abs(netPersonalSaved))}. Avoid dipping into company custody—review your top categories on the pie chart above.`;
+      }
+      setText('dashBalanceActionTip', tipMsg);
+
+      const combinedBankCash = summaries.reduce((s, b) => s + b.remainingBalance, 0);
+      const safeInvestablePool = Math.max(0, Number((combinedBankCash - payables.grandNeedToPay).toFixed(2)));
+      setText('dashInvestablePoolVal', fmtNPR(safeInvestablePool));
+      setText('railInvestPoolVal', fmtNPR(safeInvestablePool));
+
+      const monthlyPersonalOutEst = activeMonthsList.length > 0 ? (totalPersonalOut / activeMonthsList.length) : 0;
+      const emergencyTarget = Number((monthlyPersonalOutEst * 3).toFixed(2));
+      setText('dashEmergencyTargetVal', emergencyTarget > 0 ? fmtNPR(emergencyTarget) : `${fmtNPR(0)} (Log expenses to estimate 3x month cushion)`);
+
+      const mix = appState.investmentMix || DEFAULT_INVEST_MIX;
+      const totalMixWeight = (Number(mix.emergency) || 0) + (Number(mix.fixedDeposit) || 0) + (Number(mix.sipGrowth) || 0) + (Number(mix.opportunity) || 0);
+      const emCovPct = emergencyTarget > 0 ? Math.min(100, Math.round((safeInvestablePool / emergencyTarget) * 100)) : (safeInvestablePool > 0 ? 100 : 0);
+      setW('dashEmergencyProgressBar', emCovPct);
+      setText(
+        'dashEmergencyCoverageBadge',
+        emergencyTarget > 0
+          ? `${emCovPct}% of 3-Mo Cushion Covered`
+          : (safeInvestablePool > 0 ? 'Surplus Ready' : '0.00 Pool')
+      );
+
+      const bucketsMeta = [
+        {
+          key: 'emergency',
+          title: '1. Emergency Liquid Cushion',
+          vehicle: 'High-Interest Savings / Call Account',
+          purpose: 'Instant access for 3–6 months of core living costs',
+          pct: Number(mix.emergency) || 0,
+          badgeCls: 'bg-sky-100 text-sky-900'
+        },
+        {
+          key: 'fixedDeposit',
+          title: '2. Steady Yield Fixed Deposit',
+          vehicle: 'Nepal Bank FD / Digital FD (3–12 Mo)',
+          purpose: 'Locks in predictable interest on short/mid-term surplus',
+          pct: Number(mix.fixedDeposit) || 0,
+          badgeCls: 'bg-teal-100 text-teal-900'
+        },
+        {
+          key: 'sipGrowth',
+          title: '3. Systematic Long-Term Growth',
+          vehicle: 'Open-Ended Mutual Fund SIP / Primary IPOs',
+          purpose: 'Disciplined monthly compounding over multi-year horizons',
+          pct: Number(mix.sipGrowth) || 0,
+          badgeCls: 'bg-emerald-100 text-emerald-800'
+        },
+        {
+          key: 'opportunity',
+          title: '4. Goal / Gold & Skill Reserve',
+          vehicle: 'Dedicated Goal Sub-Account / Gold / Upskilling',
+          purpose: 'Flexible reserve for family goals, assets, or career growth',
+          pct: Number(mix.opportunity) || 0,
+          badgeCls: 'bg-amber-100 text-amber-900'
+        }
+      ];
+
+      const bucketsGrid = document.getElementById('dashInvestBucketsGrid');
+      if (bucketsGrid) {
+        bucketsGrid.innerHTML = bucketsMeta.map(b => {
+          const effectiveShare = totalMixWeight > 0 ? (b.pct / totalMixWeight) : 0;
+          const allocAmt = safeInvestablePool * effectiveShare;
+          return `
+            <div class="ds-inset-box p-3.5 space-y-2 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-1.5">
+                  <span class="font-extrabold text-slate-900 truncate">${escapeHtml(b.title)}</span>
+                  <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${b.badgeCls} shrink-0">${b.pct}%</span>
+                </div>
+                <p class="text-[11px] font-bold text-navy mt-0.5">${escapeHtml(b.vehicle)}</p>
+                <p class="text-[10px] text-slate-600 mt-0.5">${escapeHtml(b.purpose)}</p>
+              </div>
+              <div class="pt-1.5 border-t border-slate-300/50 space-y-1.5">
+                <div class="flex items-baseline justify-between">
+                  <span class="text-[10px] font-bold uppercase text-slate-500">Suggested Amount</span>
+                  <strong class="text-sm font-extrabold text-slate-900">${fmtNPR(allocAmt)}</strong>
+                </div>
+                <input type="range" min="0" max="100" step="5" value="${b.pct}"
+                  onchange="updateInvestmentMixBucket('${b.key}', this.value)"
+                  class="ds-alloc-slider w-full" title="Adjust ${escapeHtml(b.title)} weight" />
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const pctLbl = document.getElementById('dashInvestTotalPctLabel');
+      if (pctLbl) {
+        pctLbl.textContent = totalMixWeight === 100
+          ? 'Total Slider Weight: 100% (Exact 100% Split ✓)'
+          : `Total Slider Weight: ${totalMixWeight}% (Auto-normalized proportionally across ${fmtNPR(safeInvestablePool)})`;
       }
     }
 
@@ -6043,6 +6965,9 @@
       mergeByIdOrName(appState.loansLent, src.loansLent);
       mergeByIdOrName(appState.upcomingBills, src.upcomingBills);
       mergeByIdOrName(appState.officeDues, src.officeDues);
+      if (src.investmentMix && typeof src.investmentMix === 'object') {
+        appState.investmentMix = { ...DEFAULT_INVEST_MIX, ...src.investmentMix };
+      }
 
       appState = ensureStateIntegrity(appState);
       saveState();
