@@ -931,8 +931,8 @@
           </div>
         </div>
 
-        <!-- Card 2: Need to Pay Company -->
-        <div onclick="jumpToFilteredTx('OFFICE')" class="spectre-stat-tile cursor-pointer ds-surface-card p-5">
+        <!-- Card 2: Need to Pay Company (Shows Sitting in Bank vs. Used by Me / Owe Co.!) -->
+        <div onclick="switchTab('debts')" class="spectre-stat-tile cursor-pointer ds-surface-card p-5">
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold text-slate-600">Need to Pay Company</span>
             <span class="w-9 h-9 rounded-2xl bg-amber-100 text-amber-800 border border-amber-200 flex items-center justify-center">
@@ -940,10 +940,10 @@
             </span>
           </div>
           <p id="dashOfficePayable" class="text-2xl font-extrabold text-amber-700 mt-3">NPR 0.00</p>
-          <p id="dashCompanyFormulaMini" class="text-[11px] text-slate-600 mt-1.5 truncate">Co. In − Salary − Paid Co.</p>
+          <p id="dashCompanyFormulaMini" class="text-[11px] text-slate-600 mt-1.5 truncate">In Bank: NPR 0.00 • Used by Me: NPR 0.00</p>
           <div class="mt-3 pt-1 flex items-center justify-between text-[11px]">
             <span id="dashCompanyCustodyStatusPill" class="font-bold text-amber-900 bg-amber-100 px-2 py-0.5 rounded-full">Custody Tally</span>
-            <span class="font-extrabold text-navy">Company Entries →</span>
+            <span class="font-extrabold text-navy">View in Debts →</span>
           </div>
         </div>
 
@@ -1475,6 +1475,7 @@
               <button data-txview="Income" onclick="setTxViewFilter('Income')" class="subtab-btn whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">In (+)</button>
               <button data-txview="Expense" onclick="setTxViewFilter('Expense')" class="subtab-btn whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800">Out (-)</button>
               <button data-txview="SALARY" onclick="setTxViewFilter('SALARY')" class="subtab-btn whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">Salary Used</button>
+              <button data-txview="COMPANY_USED" onclick="setTxViewFilter('COMPANY_USED')" class="subtab-btn whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800">Used Co. (Owe)</button>
               <button data-txview="OFFICE" onclick="setTxViewFilter('OFFICE')" class="subtab-btn whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900">Company</button>
               <button data-txview="PERSONAL" onclick="setTxViewFilter('PERSONAL')" class="subtab-btn whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-bold bg-teal-100 text-teal-900">My Own</button>
               <button data-txview="SPLIT" onclick="setTxViewFilter('SPLIT')" class="subtab-btn whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-bold bg-purple-100 text-purple-900">Splits (⇄)</button>
@@ -1585,7 +1586,7 @@
           <span class="w-9 h-9 rounded-2xl bg-amber-100 text-amber-900 flex items-center justify-center font-extrabold text-sm">⇄</span>
         </div>
 
-        <div onclick="setLoansHubSubView('BILLS')" class="cursor-pointer ds-surface-card p-4 flex items-center justify-between">
+        <div onclick="setLoansHubSubView('DEBTS')" class="cursor-pointer ds-surface-card p-4 flex items-center justify-between">
           <div>
             <span class="text-[10px] uppercase font-extrabold text-rose-700 block">Debts &amp; Unpaid Bills I Owe</span>
             <p id="debtsTotalRemaining" class="text-xl font-extrabold text-rose-700 mt-1">NPR 0.00</p>
@@ -2316,12 +2317,13 @@
     };
 
     // Tally Scope Constants:
-    // '' (Unreviewed) | 'COMPANY_IN' | 'PERSONAL_IN' | 'SALARY_USED' | 'COMPANY_PAID' | 'PERSONAL_OUT'
+    // '' (Unreviewed) | 'COMPANY_IN' | 'PERSONAL_IN' | 'SALARY_USED' | 'COMPANY_USED_PERSONAL' | 'COMPANY_PAID' | 'PERSONAL_OUT'
     const SCOPE_LABELS = {
       '': 'Unreviewed',
       'COMPANY_IN': 'Company Money (+)',
       'PERSONAL_IN': 'My Own Money (+)',
       'SALARY_USED': 'Money I Used (-)',
+      'COMPANY_USED_PERSONAL': 'Used Co. Money (Owe Co.)',
       'COMPANY_PAID': 'Paid for Company (-)',
       'PERSONAL_OUT': 'From My Own Money (-)'
     };
@@ -2401,7 +2403,7 @@
 
     function getValidScopesForType(type) {
       if (type === 'Income') return ['COMPANY_IN', 'PERSONAL_IN', ''];
-      if (type === 'Expense') return ['SALARY_USED', 'COMPANY_PAID', 'PERSONAL_OUT', ''];
+      if (type === 'Expense') return ['SALARY_USED', 'COMPANY_USED_PERSONAL', 'COMPANY_PAID', 'PERSONAL_OUT', ''];
       return [''];
     }
 
@@ -2784,6 +2786,11 @@
       return getTxScopeShareAmount(tx, 'COMPANY_PAID') > 0;
     }
 
+    function isCompanyUsedPersonalTx(tx) {
+      if (!tx || tx.type !== 'Expense') return false;
+      return getTxScopeShareAmount(tx, 'COMPANY_USED_PERSONAL') > 0;
+    }
+
     function inDateWindow(dateStr, fromDate, toDate) {
       if (!dateStr) return true;
       if (fromDate && dateStr < fromDate) return false;
@@ -2945,6 +2952,8 @@
 
       let salaryUsed = 0;
       let salaryLoanGiven = 0;
+      let companyUsedExplicit = 0;
+      let companyUsedLoanGiven = 0;
       let companyPaid = 0;
       let companyLoanGiven = 0;
       let personalOut = 0;
@@ -2955,7 +2964,6 @@
       let reviewedCount = 0;
       let unreviewedCount = 0;
 
-      // Lookup linked loan scope so even if a repayment was recorded with a generic category, we know if it repays a Company Loan!
       const loanById = new Map((appState.loansLent || []).map(l => [l.id, l]));
 
       for (const tx of appState.transactions) {
@@ -2980,7 +2988,6 @@
           const sc = part.scope || '';
           if (tx.type === 'Income') {
             if (sc === 'COMPANY_IN') {
-              // Repayment of a company-funded loan restores bank cash without double-inflating Company Deposits In!
               if (isLoanIn) companyLoanRepaid += partAmt;
               else companyIn += partAmt;
             } else if (sc === 'PERSONAL_IN') {
@@ -2993,6 +3000,10 @@
             if (sc === 'SALARY_USED') {
               salaryUsed += partAmt;
               if (isLoanOut) salaryLoanGiven += partAmt;
+            } else if (sc === 'COMPANY_USED_PERSONAL') {
+              // Explicitly used company money for personal use -> leaves bank cash, stays owed to company (shows in Debts I Owe!)
+              companyUsedExplicit += partAmt;
+              if (isLoanOut) companyUsedLoanGiven += partAmt;
             } else if (sc === 'COMPANY_PAID') {
               if (isLoanOut) companyLoanGiven += partAmt;
               else companyPaid += partAmt;
@@ -3020,15 +3031,27 @@
       const salaryNet = earnedSalary - salaryUsed;
       const overusedSalary = Math.max(0, Number((salaryUsed - earnedSalary).toFixed(2)));
 
-      // 2. Company Custody Balance:
-      //    Net Unreturned Company Loans = max(0, companyLoanGiven - companyLoanRepaid).
-      //    Cash currently owed to Company from your bank accounts = (Company In - Earned Salary - Paid for Company) - Net Unreturned Company Loans + Extra Manual Office Dues
-      //    Wait: Total Custody Responsibility = (companyIn - earnedSalary - companyPaid) + unpaidOfficeDues.
-      //    Of that responsibility, `companyLoansNetPeriod` is temporarily out with borrowers; when they repay (`companyLoanRepaid`), bank cash comes back without adding a second time to `companyIn`!
-      //    And if a loan outflow was tagged `COMPANY_PAID`, deducting `companyLoansNetPeriod` from bank cash but NOT adding repayments into `companyIn` keeps Need to Pay Company exact and never double-counted!
+      // 2. Company Custody Balance (Single Source of Truth — Never Double-Counted!):
+      //    If company sent an advance (`companyIn`), total remaining custody owed = (companyIn - earnedSalary - companyPaid - companyLoansNetPeriod) + unpaidOfficeDues.
+      //    If user used company funds before/beyond any remaining advance pool, `companyMoneyUsedRaw` = overusedSalary + companyUsedExplicit.
       const companyLoansNetPeriod = Math.max(0, Number((companyLoanGiven - companyLoanRepaid).toFixed(2)));
-      const rawCompanyPayable = (companyIn - earnedSalary - companyPaid - companyLoansNetPeriod) + unpaidOfficeDues;
+      const custodyPoolRemaining = (companyIn - earnedSalary - companyPaid - companyLoansNetPeriod) + unpaidOfficeDues;
+      const companyMoneyUsedRaw = Number((overusedSalary + companyUsedExplicit).toFixed(2));
+
+      // When company advance sits in bank (`custodyPoolRemaining >= companyMoneyUsedRaw`), the `30,000` used by me is ALREADY part of `custodyPoolRemaining`!
+      // When no advance (or smaller advance) was recorded, `netPayableToCompany` still reflects at least the net unreturned company money used (`companyMoneyUsedRaw - max(0, companyPaid - max(0, companyIn - earnedSalary))`).
+      const unreturnedDirectUsed = Math.max(0, Number((companyMoneyUsedRaw - Math.max(0, companyPaid - Math.max(0, companyIn - earnedSalary))).toFixed(2)));
+      const rawCompanyPayable = custodyPoolRemaining >= 0
+        ? Math.max(custodyPoolRemaining, companyIn === 0 ? unreturnedDirectUsed : custodyPoolRemaining)
+        : (companyIn === 0 && companyMoneyUsedRaw > 0 ? unreturnedDirectUsed : custodyPoolRemaining);
+
       const netPayableToCompany = Math.max(0, Number(rawCompanyPayable.toFixed(2)));
+
+      // Exact split of `netPayableToCompany` into:
+      //   (A) `companyMoneyUsedByMe`: Office money I used personally (overused beyond salary + tagged `Used Co.`) that I owe back to the company (capped at netPayableToCompany if already repaid via Paid Co.!)
+      //   (B) `companySittingInBank`: Unspent office custody cash still sitting untouched in my bank/cash accounts
+      const companyMoneyUsedByMe = Math.min(netPayableToCompany, companyMoneyUsedRaw);
+      const companySittingInBank = Math.max(0, Number((netPayableToCompany - companyMoneyUsedByMe).toFixed(2)));
 
       // 3. My Own Separate Pocket = My Own Money In - From My Own Money Out
       const ownMoneyNet = personalIn - personalOut;
@@ -3046,6 +3069,8 @@
         unreviewedIn,
         salaryUsed,
         salaryLoanGiven,
+        companyUsedExplicit,
+        companyUsedLoanGiven,
         companyPaid,
         companyLoanGiven,
         companyLoansNetPeriod,
@@ -3060,6 +3085,9 @@
         unpaidOfficeDues,
         salaryNet,
         overusedSalary,
+        companyMoneyUsedRaw,
+        companyMoneyUsedByMe,
+        companySittingInBank,
         rawCompanyPayable,
         netPayableToCompany,
         ownMoneyNet,
@@ -3134,6 +3162,10 @@
         totalDebtRemaining: Number(totalDebtRemaining.toFixed(2)),
         debtDetails,
         officeNetPayable: recon.netPayableToCompany,
+        companyMoneyUsedByMe: recon.companyMoneyUsedByMe,
+        companySittingInBank: recon.companySittingInBank,
+        overusedSalary: recon.overusedSalary,
+        companyUsedExplicit: recon.companyUsedExplicit,
         grandNeedToPay
       };
     }
@@ -3503,17 +3535,20 @@
         salBarEl.className = 'h-full transition-all duration-500 ' + (recon.salaryNet >= 0 ? 'bg-emerald-300' : 'bg-rose-400');
       }
 
-      // Tile 2: Need to Pay Company (Pure Custody Balance — No Loan or Overuse Clutter!)
+      // Tile 2: Need to Pay Company (Splits Unspent Custody in Bank vs. Office Money Used by Me!)
       setText('dashOfficePayable', fmtNPR(recon.netPayableToCompany));
-      setText('dashCompanyFormulaMini', `In: ${fmtNPR(recon.companyIn)} − Paid Co: ${fmtNPR(recon.companyPaid)}`);
+      setText('dashCompanyFormulaMini', `Sitting in Bank: ${fmtNPR(recon.companySittingInBank)} • Used by Me: ${fmtNPR(recon.companyMoneyUsedByMe)}`);
       const custodyPill = document.getElementById('dashCompanyCustodyStatusPill');
       if (custodyPill) {
         if (recon.netPayableToCompany <= 0) {
           custodyPill.textContent = 'Settled ✓';
           custodyPill.className = 'font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full';
+        } else if (recon.companyMoneyUsedByMe > 0) {
+          custodyPill.textContent = `I Owe Back: ${fmtNPR(recon.companyMoneyUsedByMe)}`;
+          custodyPill.className = 'font-bold text-rose-800 bg-rose-100 px-2 py-0.5 rounded-full';
         } else {
-          custodyPill.textContent = 'Active Custody';
-          custodyPill.className = 'font-bold text-amber-900 bg-amber-100 px-2 py-0.5 rounded-full';
+          custodyPill.textContent = '100% Sitting in Bank';
+          custodyPill.className = 'font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full';
         }
       }
 
@@ -3744,6 +3779,12 @@
               res.salaryUsedShare += amt;
               res.personalShare += amt;
             }
+          } else if (sc === 'COMPANY_USED_PERSONAL') {
+            if (isLoanOut) res.personalLoanShare += amt;
+            else {
+              res.salaryUsedShare += amt;
+              res.personalShare += amt;
+            }
           } else if (sc === 'PERSONAL_OUT') {
             if (isLoanOut) res.personalLoanShare += amt;
             else {
@@ -3897,7 +3938,7 @@
 
       const truePersonalOwnIn = Math.max(0, periodRecon.personalIn - periodRecon.personalLoanRepaid);
       const myPeriodTotalIn = periodRecon.earnedSalary + truePersonalOwnIn;
-      const truePersonalSalaryUsed = Math.max(0, periodRecon.salaryUsed - periodRecon.salaryLoanGiven);
+      const truePersonalSalaryUsed = Math.max(0, (periodRecon.salaryUsed - periodRecon.salaryLoanGiven) + (periodRecon.companyUsedExplicit - periodRecon.companyUsedLoanGiven));
       const truePersonalOwnOut = Math.max(0, periodRecon.personalOut - periodRecon.personalLoanGiven);
       const myPersonalLoansPeriod = periodRecon.salaryLoanGiven + periodRecon.personalLoanGiven;
 
@@ -3908,12 +3949,12 @@
 
       const overuseBadge = document.getElementById('insOveruseStatusBadge');
       const overusedValEl = document.getElementById('insOverusedAmtVal');
-      if (periodRecon.overusedSalary > 0) {
-        setText('insOveruseRowLabel', 'Overused Beyond Salary (Dipped Into Co.):');
-        setText('insOverusedAmtVal', fmtNPR(periodRecon.overusedSalary));
+      if (periodRecon.companyMoneyUsedByMe > 0) {
+        setText('insOveruseRowLabel', 'Office Money Used by Me (Owe Co.):');
+        setText('insOverusedAmtVal', fmtNPR(periodRecon.companyMoneyUsedByMe));
         if (overusedValEl) overusedValEl.className = 'text-base font-extrabold text-rose-600';
         if (overuseBadge) {
-          overuseBadge.textContent = 'Overused Alert';
+          overuseBadge.textContent = 'I Owe Company';
           overuseBadge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800';
         }
       } else {
@@ -3927,8 +3968,8 @@
       }
 
       let custodyMsg = '';
-      if (globalRecon.overusedSalary > 0) {
-        custodyMsg = `Heads up: Overall across your ledger, "Money I Used" exceeds Earned Salary Cycles by ${fmtNPR(globalRecon.overusedSalary)}, meaning personal spending has dipped into Company Custody. Live Need to Pay Company is ${fmtNPR(globalRecon.netPayableToCompany)}${lent.companyReceivable > 0 ? ` (including ${fmtNPR(lent.companyReceivable)} lent out from company funds)` : ''}.`;
+      if (globalRecon.companyMoneyUsedByMe > 0) {
+        custodyMsg = `Office Money Used by You: You have used ${fmtNPR(globalRecon.companyMoneyUsedByMe)} of office money for personal spending (also shown live in Loans & Bills → Debts & EMI). Total Company Custody is ${fmtNPR(globalRecon.netPayableToCompany)} (${fmtNPR(globalRecon.companySittingInBank)} sitting in bank + ${fmtNPR(globalRecon.companyMoneyUsedByMe)} to replace).`;
       } else if (globalRecon.netPayableToCompany > 0) {
         custodyMsg = `Clean separation: Your personal spending is within your earned salary. You currently hold ${fmtNPR(globalRecon.netPayableToCompany)} in Company Custody${lent.companyReceivable > 0 ? ` (of which ${fmtNPR(lent.companyReceivable)} is Company Receivable with borrowers)` : ''}.`;
       } else {
@@ -4653,7 +4694,8 @@
       if (viewFilter === 'UNREVIEWED') return tx.type !== 'Transfer' && txMatchesScopeFilter(tx, 'UNREVIEWED');
       if (viewFilter === 'SPLIT') return hasActiveSplits(tx);
       if (viewFilter === 'SALARY') return isSalaryOrUsedTx(tx);
-      if (viewFilter === 'OFFICE') return isCompanyInTx(tx) || isCompanyPaidTx(tx);
+      if (viewFilter === 'COMPANY_USED') return isCompanyUsedPersonalTx(tx) || isSalaryOrUsedTx(tx);
+      if (viewFilter === 'OFFICE') return isCompanyInTx(tx) || isCompanyPaidTx(tx) || isCompanyUsedPersonalTx(tx);
       if (viewFilter === 'PERSONAL') {
         if (tx.type === 'Transfer') return false;
         return getTxScopeShareAmount(tx, 'PERSONAL_IN') > 0 || getTxScopeShareAmount(tx, 'PERSONAL_OUT') > 0;
@@ -4692,6 +4734,7 @@
         'COMPANY_IN': 'bg-amber-100 text-amber-900',
         'PERSONAL_IN': 'bg-emerald-100 text-emerald-800',
         'SALARY_USED': 'bg-indigo-100 text-indigo-800',
+        'COMPANY_USED_PERSONAL': 'bg-rose-100 text-rose-800',
         'COMPANY_PAID': 'bg-amber-100 text-amber-900',
         'PERSONAL_OUT': 'bg-teal-100 text-teal-800'
       };
@@ -4722,6 +4765,7 @@
         'COMPANY_IN': 'bg-amber-100 text-amber-900 border-amber-300',
         'PERSONAL_IN': 'bg-emerald-100 text-emerald-800 border-emerald-300',
         'SALARY_USED': 'bg-indigo-100 text-indigo-800 border-indigo-300',
+        'COMPANY_USED_PERSONAL': 'bg-rose-100 text-rose-800 border-rose-300',
         'COMPANY_PAID': 'bg-amber-100 text-amber-900 border-amber-300',
         'PERSONAL_OUT': 'bg-teal-100 text-teal-800 border-teal-300'
       };
@@ -4765,15 +4809,19 @@
       return `
         <div class="flex flex-wrap items-center gap-1">
           <button type="button" onclick="setTransactionReconScope('${escapeJs(tx.id)}', 'SALARY_USED')"
-            class="scope-btn px-2 py-0.5 rounded-lg text-[10px] font-bold border ${sc === 'SALARY_USED' ? 'bg-indigo-600 text-white border-indigo-600' : 'ds-inset-box text-slate-700'}">
+            class="scope-btn px-2 py-0.5 rounded-lg text-[10px] font-bold border ${sc === 'SALARY_USED' ? 'bg-indigo-600 text-white border-indigo-600' : 'ds-inset-box text-slate-700'}" title="Counts against my earned salary (any excess beyond salary auto-shows in Debts I Owe to Company)">
             Salary Used
           </button>
+          <button type="button" onclick="setTransactionReconScope('${escapeJs(tx.id)}', 'COMPANY_USED_PERSONAL')"
+            class="scope-btn px-2 py-0.5 rounded-lg text-[10px] font-bold border ${sc === 'COMPANY_USED_PERSONAL' ? 'bg-rose-600 text-white border-rose-600' : 'ds-inset-box text-slate-700'}" title="Used office money for myself — shows directly in Debts I Owe to Company without touching salary">
+            Used Co.
+          </button>
           <button type="button" onclick="setTransactionReconScope('${escapeJs(tx.id)}', 'COMPANY_PAID')"
-            class="scope-btn px-2 py-0.5 rounded-lg text-[10px] font-bold border ${sc === 'COMPANY_PAID' ? 'bg-amber-600 text-white border-amber-600' : 'ds-inset-box text-slate-700'}">
+            class="scope-btn px-2 py-0.5 rounded-lg text-[10px] font-bold border ${sc === 'COMPANY_PAID' ? 'bg-amber-600 text-white border-amber-600' : 'ds-inset-box text-slate-700'}" title="Paid an office bill or repaid money back to the company">
             Paid Co.
           </button>
           <button type="button" onclick="setTransactionReconScope('${escapeJs(tx.id)}', 'PERSONAL_OUT')"
-            class="scope-btn px-2 py-0.5 rounded-lg text-[10px] font-bold border ${sc === 'PERSONAL_OUT' ? 'bg-teal-700 text-white border-teal-700' : 'ds-inset-box text-slate-700'}">
+            class="scope-btn px-2 py-0.5 rounded-lg text-[10px] font-bold border ${sc === 'PERSONAL_OUT' ? 'bg-teal-700 text-white border-teal-700' : 'ds-inset-box text-slate-700'}" title="Spent from my own separate personal money">
             My Own
           </button>
           <button type="button" onclick="openReconSplitModal('${escapeJs(tx.id)}')"
@@ -4904,6 +4952,7 @@
         Income: 'Incoming Money Only (+)',
         Expense: 'Outgoing Expenses Only (-)',
         SALARY: 'Money I Used (Against Salary)',
+        COMPANY_USED: 'Office Money Used by Me (Owed to Company)',
         OFFICE: 'Company Custody Entries',
         PERSONAL: 'My Own Separate Money',
         SPLIT: 'Multi-Part Split Entries (⇄)',
@@ -5263,7 +5312,7 @@
       const rem = Math.max(0, Number((totalAmt - currentSum).toFixed(2)));
       const options = tx.type === 'Income'
         ? ['COMPANY_IN', 'PERSONAL_IN', '']
-        : ['SALARY_USED', 'COMPANY_PAID', 'PERSONAL_OUT', ''];
+        : ['SALARY_USED', 'COMPANY_USED_PERSONAL', 'COMPANY_PAID', 'PERSONAL_OUT', ''];
       const usedScopes = activeSplitDraftRows.map(r => r.scope);
       const nextScope = options.find(o => o && !usedScopes.includes(o)) || options[0];
 
@@ -5358,7 +5407,8 @@
             { value: '', label: 'Unreviewed Portion' }
           ]
         : [
-            { value: 'SALARY_USED', label: 'Money I Used (-)' },
+            { value: 'SALARY_USED', label: 'Salary Used (-)' },
+            { value: 'COMPANY_USED_PERSONAL', label: 'Used Co. Money (Owe Co.)' },
             { value: 'COMPANY_PAID', label: 'Paid for Company (-)' },
             { value: 'PERSONAL_OUT', label: 'From My Own Money (-)' },
             { value: '', label: 'Unreviewed Portion' }
@@ -5822,7 +5872,7 @@
         }
         setText('compNetPayableVal', fmtNPR(Math.abs(recon.rawCompanyPayable)));
       }
-      setText('compFormulaSub', `In: ${fmtNPR(recon.companyIn)} − Salary: ${fmtNPR(recon.earnedSalary)} − Paid Co: ${fmtNPR(recon.companyPaid)}`);
+      setText('compFormulaSub', `In Bank: ${fmtNPR(recon.companySittingInBank)} • Used by Me (Owe Co.): ${fmtNPR(recon.companyMoneyUsedByMe)}`);
 
       const spList = document.getElementById('salaryPeriodsList');
       if (spList) {
@@ -5870,16 +5920,19 @@
       }
     }
 
-    function openOfficePayModal() {
+    function openOfficePayModal(prefillAmount = null, customDesc = '') {
       openTxModal('Expense');
       const catSel = document.getElementById('txCategorySelect');
       if (catSel) catSel.value = OFFICE_PAID_CATEGORY;
       const scSel = document.getElementById('txScopeSelect');
       if (scSel) scSel.value = 'COMPANY_PAID';
-      document.getElementById('txDescInput').value = 'Company Payable Settlement';
-      const netDue = computeReconciliationSummary().netPayableToCompany;
-      if (netDue > 0) {
-        document.getElementById('txDirectNprInput').value = Number(netDue.toFixed(2));
+      document.getElementById('txDescInput').value = customDesc || 'Company Payable Settlement';
+      const recon = computeReconciliationSummary();
+      const targetAmt = (prefillAmount !== null && Number(prefillAmount) > 0)
+        ? Number(prefillAmount)
+        : recon.netPayableToCompany;
+      if (targetAmt > 0) {
+        document.getElementById('txDirectNprInput').value = Number(targetAmt.toFixed(2));
         updateModalAmountPreview();
       }
     }
@@ -6063,25 +6116,91 @@
     function renderDebtsTab() {
       setLoansHubSubView(activeLoansHubSubView);
       const payables = computeDebtsAndPayables();
-      const combinedOwed = Number((payables.totalDebtRemaining + payables.billsTotal).toFixed(2));
+      const officeUsedDebt = Number((payables.companyMoneyUsedByMe || 0).toFixed(2));
+      const combinedOwed = Number((officeUsedDebt + payables.totalDebtRemaining + payables.billsTotal).toFixed(2));
       setText('debtsTotalRemaining', fmtNPR(combinedOwed));
-      const activeDebtsCount = payables.debtDetails.filter(d => d.remaining > 0).length;
-      setText('loansHubDebtsCount', String(payables.debtDetails.length));
-      setText('debtsActiveCountSub', `Debts: ${fmtNPR(payables.totalDebtRemaining)} • Bills: ${fmtNPR(payables.billsTotal)}`);
+
+      const totalDebtCardCount = payables.debtDetails.length + (officeUsedDebt > 0 ? 1 : 0);
+      setText('loansHubDebtsCount', String(totalDebtCardCount));
+      setText(
+        'debtsActiveCountSub',
+        officeUsedDebt > 0
+          ? `Owe Co.: ${fmtNPR(officeUsedDebt)} • Debts: ${fmtNPR(payables.totalDebtRemaining)} • Bills: ${fmtNPR(payables.billsTotal)}`
+          : `Debts: ${fmtNPR(payables.totalDebtRemaining)} • Bills: ${fmtNPR(payables.billsTotal)}`
+      );
 
       const grid = document.getElementById('debtsCardsGrid');
       if (!grid) return;
 
-      if (payables.debtDetails.length === 0) {
+      // Live Single-Source Mirror Card: Office Money Used by Me (Zero Duplicate Transaction Storage!)
+      let liveCompanyDebtCardHtml = '';
+      if (officeUsedDebt > 0 || payables.officeNetPayable > 0) {
+        const partsNote = [];
+        if (payables.overusedSalary > 0) partsNote.push(`Overused Salary: ${fmtNPR(payables.overusedSalary)}`);
+        if (payables.companyUsedExplicit > 0) partsNote.push(`Tagged Used Co.: ${fmtNPR(payables.companyUsedExplicit)}`);
+        const breakdownSub = partsNote.length > 0
+          ? partsNote.join(' • ')
+          : '0.00 personal overuse — all remaining company custody is sitting safely in bank';
+
+        liveCompanyDebtCardHtml = `
+          <div class="col-span-1 md:col-span-2 p-4 sm:p-5 rounded-2xl ds-surface-card border-2 ${officeUsedDebt > 0 ? 'border-amber-500/60' : 'border-emerald-500/40'} space-y-3 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${officeUsedDebt > 0 ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800'}">
+                  ${officeUsedDebt > 0 ? '● Live From Ledger (Owed to Company)' : '✓ Within Salary Limit'}
+                </span>
+                <h4 class="font-extrabold text-sm sm:text-base text-slate-900">Office Money Used by Me (Need to Pay Company)</h4>
+              </div>
+              <button type="button" onclick="jumpToFilteredTx('COMPANY_USED')" class="text-navy hover:underline font-extrabold">
+                Inspect Ledger Entries →
+              </button>
+            </div>
+
+            <p class="text-slate-600">${escapeHtml(breakdownSub)} <span class="text-[11px] text-slate-500">(Live mirror of your Ledger — zero double-counting)</span></p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div class="p-3 rounded-xl ds-inset-box">
+                <span class="text-rose-700 text-[10px] font-extrabold uppercase block">1. Used by Me (Must Replace)</span>
+                <strong class="text-base font-extrabold ${officeUsedDebt > 0 ? 'text-rose-700' : 'text-emerald-700'}">${fmtNPR(officeUsedDebt)}</strong>
+              </div>
+              <div class="p-3 rounded-xl ds-inset-box">
+                <span class="text-slate-600 text-[10px] font-extrabold uppercase block">2. Custody Sitting in Bank</span>
+                <strong class="text-base font-extrabold text-slate-900">${fmtNPR(payables.companySittingInBank)}</strong>
+              </div>
+              <div class="p-3 rounded-xl ds-inset-box">
+                <span class="text-amber-800 text-[10px] font-extrabold uppercase block">Total Company Custody</span>
+                <strong class="text-base font-extrabold text-amber-700">${fmtNPR(payables.officeNetPayable)}</strong>
+              </div>
+            </div>
+
+            <div class="pt-1 flex flex-wrap gap-2">
+              ${officeUsedDebt > 0 ? `
+                <button type="button" onclick="openOfficePayModal(${Number(officeUsedDebt.toFixed(2))}, 'Repay Office Money Used by Me')"
+                  class="spectre-action-btn flex-1 bg-amber-600 hover:bg-amber-700 text-white font-bold py-2.5 px-4 rounded-xl shadow-xs">
+                  ✓ Pay Back Used Office Money (${fmtNPR(officeUsedDebt)})
+                </button>
+              ` : ''}
+              ${payables.officeNetPayable > 0 ? `
+                <button type="button" onclick="openOfficePayModal(${Number(payables.officeNetPayable.toFixed(2))}, 'Full Company Custody Settlement')"
+                  class="spectre-action-btn ds-inset-box text-slate-900 font-bold py-2.5 px-4 rounded-xl">
+                  Settle Full Custody (${fmtNPR(payables.officeNetPayable)})
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }
+
+      if (payables.debtDetails.length === 0 && !liveCompanyDebtCardHtml) {
         grid.innerHTML = `
           <div class="col-span-2 py-10 px-4 text-center flex flex-col items-center justify-center ds-inset-box">
-            <p class="text-xs font-extrabold text-slate-800">Zero Active Debts or EMIs</p>
-            <p class="text-[11px] text-slate-500 mt-0.5">Add a borrowing or EMI above—settling an EMI automatically deducts the bank and logs the expense in Activity (In / Out).</p>
+            <p class="text-xs font-extrabold text-slate-800">Zero Active Debts, EMIs, or Used Office Money</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">If you ever spend office money beyond your salary (or tag an expense "Used Co."), it will appear here automatically.</p>
           </div>`;
         return;
       }
 
-      grid.innerHTML = payables.debtDetails.map(d => {
+      const manualDebtCardsHtml = payables.debtDetails.map(d => {
         const borrowedAmt = d.totalBorrowed || 0;
         const paidPct = borrowedAmt > 0 ? Math.min(100, Math.round((d.totalRepaid / borrowedAmt) * 100)) : 0;
         return `
@@ -6119,6 +6238,8 @@
           </div>
         `;
       }).join('');
+
+      grid.innerHTML = liveCompanyDebtCardHtml + manualDebtCardsHtml;
     }
 
     function addDebtRecord() {
@@ -6848,7 +6969,8 @@
         sel.innerHTML = `
           ${splitOpt}
           <option value="">Leave Unreviewed (Tag or Split Later)</option>
-          <option value="SALARY_USED">Money I Used (Counts Against My Earned Salary)</option>
+          <option value="SALARY_USED">Salary Used (Counts Against Earned Salary; Excess Goes to Owe Co.)</option>
+          <option value="COMPANY_USED_PERSONAL">Used Company Money for Myself (Shows Directly in Debts I Owe Co.)</option>
           <option value="COMPANY_PAID">Paid for Company (Company Expense / Sent to Office)</option>
           <option value="PERSONAL_OUT">From My Own Money (Spent From My Separate Pocket)</option>
         `;
@@ -7612,7 +7734,7 @@
           const sc = a.scope || '';
           const partAmt = Number(a.amount) || 0;
           if (sc === 'COMPANY_IN') cCompIn += partAmt;
-          else if (sc === 'SALARY_USED') cUsed += partAmt;
+          else if (sc === 'SALARY_USED' || sc === 'COMPANY_USED_PERSONAL') cUsed += partAmt;
           else if (sc === 'COMPANY_PAID') cCompPaid += partAmt;
           else if (sc === 'PERSONAL_IN') cOwnNet += partAmt;
           else if (sc === 'PERSONAL_OUT') cOwnNet -= partAmt;
