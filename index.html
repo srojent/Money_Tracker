@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>DhanSetu v1.6.0 — Clean 5-Tab Passbooks, Tally, Loans, Insights &amp; Cloud Sync</title>
+  <title>DhanSetu — Personal, Salary &amp; Company Money Tracker</title>
   <meta id="metaThemeColor" name="theme-color" content="#0D2238" />
   <script>
     // Apply saved Sky-Glass (Sun) / Ocean-Dusk (Moon) theme before first paint (zero flash)
@@ -854,8 +854,8 @@
             <span id="dashHeroAccountCountBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ds-inset-box text-slate-800">3 Active Accounts</span>
             <span id="dashActiveCurBadge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-900 border border-sky-300/80 font-extrabold">NPR</span>
           </div>
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">My Money Snapshot</h2>
-          <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Your bank &amp; cash balances, what is yours vs. company custody, and recent entries.</p>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">My Money Overview</h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-0.5">See what is in your banks, your salary left or overused, and what belongs to the company.</p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2.5">
@@ -888,7 +888,7 @@
             <p id="dashHeroTotalCash" class="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight">NPR 0.00</p>
             <div class="flex flex-wrap items-center gap-2 pt-0.5">
               <span class="inline-flex items-center gap-1 text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300/70">
-                <span>My Free Cash Surplus:</span>
+                <span>My Free Cash:</span>
                 <strong id="dashHeroFreeSurplus">NPR 0.00</strong>
               </span>
               <span id="dashHeroFreeSurplusLbl" class="text-xs text-slate-600">after company custody, bills &amp; EMIs</span>
@@ -910,7 +910,7 @@
         <div class="pt-4 border-t border-slate-300/60 space-y-3">
           <div class="flex items-center justify-between text-xs">
             <div class="flex items-center gap-1.5">
-              <span class="font-extrabold text-slate-900">Passbooks &amp; Wallets</span>
+              <span class="font-extrabold text-slate-900">Banks, Wallets &amp; Payment Sources</span>
               <span id="dashWalletStripCount" class="text-slate-600 font-semibold">• 3 Accounts</span>
             </div>
             <button onclick="openBankStatement('ALL')" class="font-extrabold text-navy hover:underline">Open Unified Ledger →</button>
@@ -939,7 +939,7 @@
         <!-- Card 2: Need to Pay Company (Shows Sitting in Bank vs. Used by Me / Owe Co.!) -->
         <div onclick="switchTab('debts')" class="spectre-stat-tile cursor-pointer ds-surface-card p-5">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-slate-600">Need to Pay Company</span>
+            <span class="text-xs font-bold text-slate-600">Company Money (In Bank + Owed)</span>
             <span class="w-9 h-9 rounded-2xl bg-amber-100 text-amber-800 border border-amber-200 flex items-center justify-center">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
             </span>
@@ -995,8 +995,8 @@
             <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-900 border border-teal-300/80">Personal &amp; Company Custody Intelligence</span>
             <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300/80">Dynamic Salary 50 / 30 / 20 Model</span>
           </div>
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Insights, Custody Breakdown &amp; 50/30/20 Planner</h2>
-          <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Inspect any year and month (`Jan–Dec`), drill into every category's personal vs. company entries, and scale your 50/30/20 investment plan from your salary.</p>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Monthly Statement &amp; 50/30/20 Plan</h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Filter by year or month (Jan–Dec) to review company vs. personal cash flow, categories, and your 50/30/20 salary budget.</p>
         </div>
         <span id="insightsActivePeriodBadge" class="text-xs font-extrabold px-3.5 py-2 rounded-full ds-surface-card text-navy self-start sm:self-auto">Viewing: 2026 • All Months</span>
       </div>
@@ -1018,9 +1018,9 @@
         <div class="xl:col-span-8 ds-surface-card p-5 sm:p-6 flex flex-col justify-between space-y-4">
           <div class="flex flex-wrap items-start justify-between gap-2">
             <div>
-              <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900">Custody &amp; Overuse Diagnostic</span>
-              <h3 class="text-base sm:text-lg font-extrabold text-slate-900 mt-1.5">Company Money vs. My Money &amp; Overused Spend</h3>
-              <p id="insightsCustodyPeriodSub" class="text-xs text-slate-600">Shows how much company money came in, where company vs. personal cash went, and whether personal spending crossed your earned salary.</p>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900">Reconciliation Summary</span>
+              <h3 class="text-base sm:text-lg font-extrabold text-slate-900 mt-1.5">Company Money vs. My Salary &amp; Personal Spend</h3>
+              <p id="insightsCustodyPeriodSub" class="text-xs text-slate-600">Clear split between client/company funds, your earned salary, and any overused amount.</p>
             </div>
             <button onclick="openOfficePayModal()" class="spectre-action-btn bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3.5 py-2 rounded-full">
               + Settle Company Due
@@ -1272,8 +1272,8 @@
             <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-900 border border-sky-300/80">Passbooks + In/Out + 1-Tap Tally</span>
             <span id="reconProgressBadge" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300/80">0 / 0 Sorted</span>
           </div>
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Ledger, Passbooks &amp; Tally</h2>
-          <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Tap any bank below to inspect its running passbook &amp; opening balance, or tag entries <strong>Company / Salary / Mine / ⇄ Split</strong> right inline.</p>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Ledger &amp; Bank Statements</h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Tap any bank or wallet below for its passbook statement, or tag rows <strong>Salary / Used Co. / Paid Co. / My Own</strong> in one click.</p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
@@ -1546,15 +1546,15 @@
             <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300/80">1-to-1 Ledger Sync • Zero Double-Counting</span>
             <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-900 border border-sky-300/80">1-Click Auto-Settle</span>
           </div>
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Loans, Debts &amp; Scheduled Bills</h2>
-          <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Everyone who owes you and every EMI or recurring bill you need to pay—linked cleanly to your bank balances.</p>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Loans, Client Recoverables &amp; Debts</h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Track open friend loans, company money used on client work (recoverable when done), company debt, and bills.</p>
         </div>
 
         <!-- 4-Pill Sub-View Switcher (Money Lent | Debts & EMI | Scheduled Bills | All) -->
         <div class="flex flex-wrap items-center gap-1 p-1.5 ds-surface-card rounded-full text-xs font-extrabold self-start lg:self-auto">
           <button type="button" id="loansSubViewLentBtn" onclick="setLoansHubSubView('LENT')"
             class="px-3 py-1.5 rounded-full bg-teal-700 text-white shadow-2xs transition">
-            Money Lent (<span id="loansHubLentCount">0</span>)
+            Lent &amp; Client Work (<span id="loansHubLentCount">0</span>)
           </button>
           <button type="button" id="loansSubViewDebtsBtn" onclick="setLoansHubSubView('DEBTS')"
             class="px-3 py-1.5 rounded-full text-slate-700 hover:underline transition">
@@ -1575,7 +1575,7 @@
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div onclick="setLoansHubSubView('LENT')" class="cursor-pointer ds-surface-card p-4 flex items-center justify-between">
           <div>
-            <span class="text-[10px] uppercase font-extrabold text-emerald-700 block">My Personal Receivable</span>
+            <span class="text-[10px] uppercase font-extrabold text-emerald-700 block">Friend Loans (My Money)</span>
             <p id="lentPersonalReceivable" class="text-xl font-extrabold text-emerald-700 mt-1">NPR 0.00</p>
             <span id="lentPersonalCountSub" class="text-[11px] text-slate-600">Lent from my own / salary money</span>
           </div>
@@ -1584,9 +1584,9 @@
 
         <div onclick="setLoansHubSubView('LENT')" class="cursor-pointer ds-surface-card p-4 flex items-center justify-between">
           <div>
-            <span class="text-[10px] uppercase font-extrabold text-amber-800 block">Company Money Receivable</span>
+            <span class="text-[10px] uppercase font-extrabold text-amber-800 block">Client Work / Co. Recoverable</span>
             <p id="lentCompanyReceivable" class="text-xl font-extrabold text-amber-700 mt-1">NPR 0.00</p>
-            <span id="lentCompanyCountSub" class="text-[11px] text-slate-600">Lent from company custody funds</span>
+            <span id="lentCompanyCountSub" class="text-[11px] text-slate-600">Company money recoverable from clients</span>
           </div>
           <span class="w-9 h-9 rounded-2xl bg-amber-100 text-amber-900 flex items-center justify-center font-extrabold text-sm">⇄</span>
         </div>
@@ -1604,21 +1604,21 @@
       <!-- PANEL 1: MONEY LENT & BORROWERS -->
       <div id="loansHubLentPanel" class="ds-surface-card p-5 sm:p-6 space-y-5">
         <div>
-          <h3 class="text-base sm:text-lg font-extrabold text-slate-900">1. Money Lent Out (Borrowers &amp; Receivables)</h3>
-          <p class="text-xs text-slate-600">Deduct bank now, link an already-recorded entry (zero double-counting), or log a pre-ledger loan.</p>
+          <h3 class="text-base sm:text-lg font-extrabold text-slate-900">1. Friend Loans &amp; Client Work Recoverables</h3>
+          <p class="text-xs text-slate-600">Leave Return Date blank for open-ended friend loans or client work paid upon completion.</p>
         </div>
 
         <div class="ds-inset-box p-4 space-y-3">
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
             <input id="lentEditIdInput" type="hidden" />
-            <input id="lentNameInput" type="text" placeholder="Borrower Name" class="lg:col-span-2 border rounded-xl px-3 py-2 text-xs font-semibold" />
+            <input id="lentNameInput" type="text" placeholder="Friend or Client / Work Name" class="lg:col-span-2 border rounded-xl px-3 py-2 text-xs font-semibold" />
             <input id="lentAmountInput" type="number" step="0.01" min="0" oninput="updateLentBankAvailHint()" placeholder="Amount Lent" class="border rounded-xl px-3 py-2 text-xs font-bold" />
             <input id="lentRepaidInput" type="number" step="0.01" min="0" placeholder="Already Repaid (0)" class="border rounded-xl px-3 py-2 text-xs" />
             <select id="lentBankSelect" onchange="populateLinkableLoanTxSelects(); updateLentBankAvailHint();" class="border rounded-xl px-2.5 py-2 text-xs font-semibold"></select>
-            <select id="lentScopeSelect" class="border rounded-xl px-2.5 py-2 text-xs font-semibold" title="Whose money was lent out?">
-              <option value="PERSONAL_OUT">My Own Money (Personal)</option>
-              <option value="SALARY_USED">My Salary / Money I Used</option>
-              <option value="COMPANY_PAID">Company Money (Custody)</option>
+            <select id="lentScopeSelect" class="border rounded-xl px-2.5 py-2 text-xs font-semibold" title="Whose money was used or lent?">
+              <option value="PERSONAL_OUT">My Own Money (Friend Loan)</option>
+              <option value="SALARY_USED">My Salary (Friend Loan)</option>
+              <option value="COMPANY_PAID">Company Money / Client Work</option>
             </select>
           </div>
 
@@ -1643,9 +1643,9 @@
               Editing borrower profile &amp; pre-ledger amounts (linked Ledger transactions remain intact).
             </div>
             <div class="flex flex-wrap items-center gap-2 ml-auto">
-              <span class="text-[11px] font-bold text-slate-600">Return Date:</span>
+              <span class="text-[11px] font-bold text-slate-600">Return Date (Optional):</span>
               <input id="lentDueInput" type="date" class="border rounded-xl px-2.5 py-1.5 text-xs" />
-              <button id="lentSubmitBtn" onclick="addLentRecord()" class="spectre-action-btn bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-4 py-2 rounded-full whitespace-nowrap">+ Save Borrower</button>
+              <button id="lentSubmitBtn" onclick="addLentRecord()" class="spectre-action-btn bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-4 py-2 rounded-full whitespace-nowrap">+ Save Record</button>
               <button id="lentCancelBtn" type="button" onclick="cancelEditLentRecord()" class="hidden border ds-inset-box text-slate-700 text-xs font-semibold px-3 py-2 rounded-full">Cancel</button>
             </div>
           </div>
@@ -1724,8 +1724,8 @@
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full ds-inset-box text-slate-800 mb-1.5">Local-First • Zero Third-Party Servers</span>
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Account, Linked Banks &amp; Security</h2>
-          <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Your currency, Nepal banks, categories, SHA-256 PIN lock, and GitHub Secret Gist sync—all in one place.</p>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Accounts, Payment Sources &amp; Cloud Sync</h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Manage multiple banks &amp; wallets, GitHub Secret Gist sync, JSON backups, ISO currency, and 4-digit PIN lock.</p>
         </div>
         <button onclick="exportFullJSON()" class="spectre-action-btn self-start sm:self-auto bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-5 py-2.5 rounded-full shadow-sm">
           ⬇ Export JSON Backup
@@ -1868,8 +1868,8 @@
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
         <div class="ds-surface-card p-5 space-y-3.5">
           <div>
-            <h3 class="text-sm font-extrabold text-slate-900">Linked Banks &amp; Wallets</h3>
-            <p class="text-[11px] text-slate-600">Add 2, 3, 4+ Nepal banks or inline-rename any account without losing history.</p>
+            <h3 class="text-sm font-extrabold text-slate-900">Linked Banks &amp; Payment Sources</h3>
+            <p class="text-[11px] text-slate-600">Add multiple banks, eSewa/Khalti, or cash wallets; inline-rename anytime without losing history.</p>
           </div>
           <div class="flex gap-1.5">
             <select id="nepalBankQuickSelect" class="flex-1 border rounded-xl px-2.5 py-2 text-xs font-semibold">
@@ -2224,6 +2224,10 @@
           <div class="flex items-center justify-between text-[11px] pt-0.5">
             <span class="text-slate-600">Remaining Company Debt After Save:</span>
             <strong id="compPartialAfterPreview" class="font-extrabold text-emerald-700">NPR 0.00</strong>
+          </div>
+          <div id="compPartialSalaryAfterRow" class="flex items-center justify-between text-[11px] pt-1 border-t border-slate-300/50">
+            <span class="text-slate-600">My Salary Balance After Deduction:</span>
+            <strong id="compPartialSalaryAfterPreview" class="font-extrabold text-navy">NPR 0.00</strong>
           </div>
         </div>
 
@@ -3061,12 +3065,13 @@
       let personalLoanRepaid = 0;
       let unreviewedIn = 0;
 
-      let salaryUsed = 0;
+      let salaryUsedRegular = 0;
       let salaryLoanGiven = 0;
       let companyUsedExplicit = 0;
       let companyUsedLoanGiven = 0;
-      let companyPaid = 0;
-      let companyDebtRepaidExplicit = 0;
+      let companyPaidRegular = 0;
+      let companyDebtRepaidViaSalary = 0;
+      let companyDebtRepaidViaCashBank = 0;
       let companyLoanGiven = 0;
       let personalOut = 0;
       let personalLoanGiven = 0;
@@ -3080,6 +3085,7 @@
 
       for (const tx of appState.transactions) {
         if (tx.type === 'Transfer') continue;
+        // Include Salary Offset entries in global ('ALL') reconciliation even though their account label is virtual
         if (bankFilter !== 'ALL' && tx.account !== bankFilter) continue;
         if (!inDateWindow(tx.date || '', fromDate, toDate)) continue;
 
@@ -3110,7 +3116,7 @@
             }
           } else if (tx.type === 'Expense') {
             if (sc === 'SALARY_USED') {
-              salaryUsed += partAmt;
+              salaryUsedRegular += partAmt;
               if (isLoanOut) salaryLoanGiven += partAmt;
             } else if (sc === 'COMPANY_USED_PERSONAL') {
               companyUsedExplicit += partAmt;
@@ -3118,11 +3124,14 @@
             } else if (sc === 'COMPANY_PAID') {
               if (isLoanOut) {
                 companyLoanGiven += partAmt;
-              } else {
-                companyPaid += partAmt;
-                if (tx.isCompanyDebtRepayment) {
-                  companyDebtRepaidExplicit += partAmt;
+              } else if (tx.isCompanyDebtRepayment) {
+                if (tx.companyRepaySource === 'Salary') {
+                  companyDebtRepaidViaSalary += partAmt;
+                } else {
+                  companyDebtRepaidViaCashBank += partAmt;
                 }
+              } else {
+                companyPaidRegular += partAmt;
               }
             } else if (sc === 'PERSONAL_OUT') {
               personalOut += partAmt;
@@ -3144,34 +3153,43 @@
         .filter(d => !d.paid && (bankFilter === 'ALL' || d.bank === bankFilter) && inDateWindow(d.dueDate || '', fromDate, toDate))
         .reduce((s, d) => s + (Number(d.amount) || 0), 0);
 
-      // 1. Salary Net = Earned Salary - Money I Used
-      const salaryNet = earnedSalary - salaryUsed;
-      const overusedSalary = Math.max(0, Number((salaryUsed - earnedSalary).toFixed(2)));
+      // 1. Hybrid Salary Offset & Salary Balance:
+      //    - When you have untaken earned salary (`availUntakenBeforeOffset > 0`), paying Company Debt via Salary
+      //      deducts directly from `My Salary Balance` (`offsetFromUntakenSalary`) AND reduces Company Debt!
+      //    - Any extra Salary repayment beyond current untaken salary (`offsetFromExternalHrCut`) acts as an HR payroll cut.
+      const availUntakenBeforeOffset = Math.max(0, Number((earnedSalary - salaryUsedRegular).toFixed(2)));
+      const offsetFromUntakenSalary = Math.min(availUntakenBeforeOffset, companyDebtRepaidViaSalary);
+      const offsetFromExternalHrCut = Math.max(0, Number((companyDebtRepaidViaSalary - offsetFromUntakenSalary).toFixed(2)));
 
-      // 2. Live Company Debt (Total Used Co. - Paid Co. Repayments) & Total Company Custody (Zero Double-Counting!)
+      const salaryUsed = Number((salaryUsedRegular + offsetFromUntakenSalary).toFixed(2));
+      const salaryNet = Number((earnedSalary - salaryUsed).toFixed(2));
+      const overusedSalary = Math.max(0, Number((salaryUsedRegular - earnedSalary).toFixed(2)));
+
+      // 2. Company Custody & Pinned Company Debt:
+      //    `offsetFromUntakenSalary` uses `earnedSalary` (already deducted in `companyIn - earnedSalary`), so it is NOT subtracted twice from `companyIn`!
+      const companyPaid = Number((companyPaidRegular + companyDebtRepaidViaCashBank + offsetFromExternalHrCut).toFixed(2));
+      const companyDebtRepaidExplicit = Number((companyDebtRepaidViaSalary + companyDebtRepaidViaCashBank).toFixed(2));
+
       const companyLoansNetPeriod = Math.max(0, Number((companyLoanGiven - companyLoanRepaid).toFixed(2)));
       const companyMoneyUsedRaw = Number((overusedSalary + companyUsedExplicit).toFixed(2));
 
       const netAdvanceAfterSalary = Math.max(0, Number((companyIn - earnedSalary).toFixed(2)));
-      const unbackedUsedCo = Math.max(0, Number((companyMoneyUsedRaw - netAdvanceAfterSalary).toFixed(2)));
+      const remainingUsedAfterSalaryClaim = Math.max(0, Number((companyMoneyUsedRaw - offsetFromUntakenSalary).toFixed(2)));
+      const unbackedUsedCo = Math.max(0, Number((remainingUsedAfterSalaryClaim - netAdvanceAfterSalary).toFixed(2)));
 
       const rawCompanyPayable = Number(((companyIn - earnedSalary + unbackedUsedCo - companyPaid - companyLoansNetPeriod) + unpaidOfficeDues).toFixed(2));
       const netPayableToCompany = Math.max(0, rawCompanyPayable);
 
-      // Repayments toward personal Company Debt:
-      //  - Every Paid Co. installment/repayment (`companyDebtRepaidExplicit`) reduces `companyMoneyUsedRaw` 1-for-1 immediately!
-      //  - Plus any regular `Paid Co.` that exceeds the unspent advance pool also reduces `companyMoneyUsedRaw` (so pure Used Co. - Paid Co. ledgers & full custody settlements also drop to 0.00 automatically!).
-      const officeBillsOther = Math.max(0, Number((companyPaid - companyDebtRepaidExplicit).toFixed(2)));
-      const unspentAdvancePortion = Math.max(0, Number((netAdvanceAfterSalary - (companyMoneyUsedRaw - unbackedUsedCo) - companyLoansNetPeriod + unpaidOfficeDues).toFixed(2)));
-      const overflowPaidIntoDebt = Math.max(0, Number((officeBillsOther - unspentAdvancePortion).toFixed(2)));
+      const unspentAdvancePortion = Math.max(0, Number((netAdvanceAfterSalary - (remainingUsedAfterSalaryClaim - unbackedUsedCo) - companyLoansNetPeriod + unpaidOfficeDues).toFixed(2)));
+      const overflowPaidIntoDebt = Math.max(0, Number((companyPaidRegular - unspentAdvancePortion).toFixed(2)));
 
       const tentativeRepaid = Math.min(companyMoneyUsedRaw, Number((companyDebtRepaidExplicit + overflowPaidIntoDebt).toFixed(2)));
       const companyMoneyUsedByMe = Math.min(netPayableToCompany, Math.max(0, Number((companyMoneyUsedRaw - tentativeRepaid).toFixed(2))));
       const companyDebtRepaidApplied = Math.max(0, Number((companyMoneyUsedRaw - companyMoneyUsedByMe).toFixed(2)));
       const companySittingInBank = Math.max(0, Number((netPayableToCompany - companyMoneyUsedByMe).toFixed(2)));
 
-      // 3. My Own Separate Pocket = My Own Money In - From My Own Money Out
-      const ownMoneyNet = personalIn - personalOut;
+      // 3. My Personal Pocket (Non-Salary Personal In - Out)
+      const ownMoneyNet = Number((personalIn - personalOut).toFixed(2));
 
       // 4. Actual Bank Cash Remaining
       const accounts = bankFilter !== 'ALL' ? [bankFilter] : getOrderedStatementAccounts();
@@ -3185,6 +3203,8 @@
         personalLoanRepaid,
         unreviewedIn,
         salaryUsed,
+        salaryUsedRegular,
+        offsetFromUntakenSalary,
         salaryLoanGiven,
         companyUsedExplicit,
         companyUsedLoanGiven,
@@ -3677,8 +3697,6 @@
       // Tile 3: My Own Separate Pocket (Pure Personal Net — Loans Live Exclusively in Loans & Debts!)
       setText('dashHeroOwnPocket', fmtNPR(recon.ownMoneyNet));
       setText('dashOwnPocketFlowMini', `In: ${fmtNPR(recon.personalIn)} − Out: ${fmtNPR(recon.personalOut)}`);
-
-
 
       // 4. Latest 5 Activities Preview
       renderDashboardRecentActivity();
@@ -6330,10 +6348,16 @@
         }
       }
 
+      const salAfterRow = document.getElementById('compPartialSalaryAfterRow');
+      if (salAfterRow) salAfterRow.classList.toggle('hidden', !isSalaryOffset);
+
       if (bannerEl) {
+        const curSalNet = computeReconciliationSummary().salaryNet;
         if (isSalaryOffset) {
           bannerEl.className = 'px-3.5 py-2.5 rounded-2xl ds-inset-box text-[11px] font-semibold text-teal-900';
-          bannerEl.textContent = 'Salary offset does not change bank balances — it lowers your Company Debt against upcoming earned salary.';
+          bannerEl.textContent = curSalNet > 0
+            ? `Available Salary Balance: ${fmtNPR(curSalNet)} — deducts from My Salary Balance & lowers Company Debt (bank balances stay unchanged).`
+            : 'No untaken salary balance right now — logs as an HR payroll cut to lower Company Debt without changing bank balances.';
         } else if (cleanSrc === 'Cash') {
           bannerEl.className = 'px-3.5 py-2.5 rounded-2xl ds-inset-box text-[11px] font-semibold text-amber-900';
           bannerEl.textContent = 'Cash repayment deducts from your selected cash wallet and lowers Company Debt.';
@@ -6346,14 +6370,20 @@
     }
 
     function updateCompanyPartialPreview() {
-      const payables = computeDebtsAndPayables();
-      const remDebt = Number((payables.companyMoneyUsedByMe || 0).toFixed(2));
+      const recon = computeReconciliationSummary();
+      const remDebt = Number((recon.companyMoneyUsedByMe || 0).toFixed(2));
       const typed = Number(document.getElementById('compPartialAmtInput')?.value) || 0;
       const afterDebt = Math.max(0, Number((remDebt - typed).toFixed(2)));
       setText('compPartialAfterPreview', fmtNPR(afterDebt));
 
       const source = document.getElementById('compPartialSourceInput')?.value || 'Salary';
-      if (source === 'Salary') return;
+      if (source === 'Salary') {
+        const afterSal = recon.salaryNet > 0
+          ? Math.max(0, Number((recon.salaryNet - typed).toFixed(2)))
+          : Number(recon.salaryNet.toFixed(2));
+        setText('compPartialSalaryAfterPreview', fmtNPR(afterSal));
+        return;
+      }
 
       const acc = document.getElementById('compPartialBankSelect')?.value || appState.accounts[0];
       const hintEl = document.getElementById('compPartialAvailHint');
@@ -6420,10 +6450,10 @@
       saveState();
       renderAll();
 
-      const updatedDebt = computeDebtsAndPayables().companyMoneyUsedByMe;
+      const updatedRecon = computeReconciliationSummary();
       showToast(isSalaryOffset
-        ? `Recorded ${fmtNPR(amount)} salary offset (bank balances unchanged). Remaining Company Debt: ${fmtNPR(updatedDebt)}.`
-        : `Saved ${fmtNPR(amount)} Paid Co. repayment via ${source} (${account}). Remaining Company Debt: ${fmtNPR(updatedDebt)}.`);
+        ? `Paid ${fmtNPR(amount)} from Salary → Salary Balance: ${fmtNPR(updatedRecon.salaryNet)} • Company Debt: ${fmtNPR(updatedRecon.companyMoneyUsedByMe)} (Banks unchanged).`
+        : `Saved ${fmtNPR(amount)} Paid Co. repayment via ${source} (${account}). Remaining Company Debt: ${fmtNPR(updatedRecon.companyMoneyUsedByMe)}.`);
     }
 
     function renderDebtsTab() {
@@ -6554,12 +6584,15 @@
               <div class="p-2.5 rounded-xl ds-inset-box"><span class="text-rose-700 text-[10px] font-bold uppercase block">Remaining</span><strong class="text-rose-700">${fmtNPR(d.remaining)}</strong></div>
             </div>
             ${d.remaining > 0 ? `
-              <div class="pt-1 flex flex-wrap gap-2">
-                <button onclick="autoSettleDebtNow('${escapeJs(d.id)}', ${Number(d.nextDue.toFixed(2))})" class="flex-1 bg-teal-700 hover:bg-teal-800 text-white font-bold py-2 px-3 rounded-xl shadow-xs transition">
-                  ✓ Auto-Pay ${d.nextDue < d.remaining ? 'EMI' : 'Full'} (${fmtNPR(d.nextDue)})
+              <div class="pt-1 flex flex-wrap gap-1.5">
+                <button onclick="autoSettleDebtNow('${escapeJs(d.id)}', ${Number(d.nextDue.toFixed(2))}, false)" class="flex-1 bg-teal-700 hover:bg-teal-800 text-white font-bold py-2 px-2.5 rounded-xl shadow-xs transition" title="Deducts ${escapeHtml(d.assignedBank)} as My Own Money">
+                  ✓ Pay (${fmtNPR(d.nextDue)})
                 </button>
-                <button onclick="quickRecordDebtRepayment('${escapeJs(d.id)}')" class="ds-inset-box text-navy font-bold py-2 px-3 rounded-xl transition">
-                  Custom Pay
+                <button onclick="autoSettleDebtNow('${escapeJs(d.id)}', ${Number(d.nextDue.toFixed(2))}, true)" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-2.5 rounded-xl shadow-xs transition" title="Deducts ${escapeHtml(d.assignedBank)} AND deducts from My Salary Balance">
+                  Pay via Salary
+                </button>
+                <button onclick="quickRecordDebtRepayment('${escapeJs(d.id)}')" class="ds-inset-box text-navy font-bold py-2 px-2.5 rounded-xl transition">
+                  Custom
                 </button>
               </div>
             ` : ''}
@@ -6705,7 +6738,7 @@
       showToast(`Added ${name} (${fmtNPR(inputBorrowed)}) to Debts & EMI.`);
     }
 
-    function autoSettleDebtNow(debtId, payAmount) {
+    function autoSettleDebtNow(debtId, payAmount, useSalary = false) {
       const payables = computeDebtsAndPayables();
       const d = payables.debtDetails.find(x => x.id === debtId);
       if (!d || d.remaining <= 0) return;
@@ -6721,22 +6754,24 @@
         date: new Date().toISOString().slice(0, 10),
         type: 'Expense',
         category: 'Loan & EMI Repayment',
-        description: `Loan Repayment - ${d.name}`,
+        description: `Loan Repayment - ${d.name}${useSalary ? ' (From Salary)' : ''}`,
         audAmount: 0,
         actualRate: 1,
         directNprAmount: Number(amt.toFixed(2)),
         account: targetBank,
         toAccount: '',
         status: 'Cleared',
-        notes: `Auto-settled EMI/Debt from Loans & Debts`,
-        reconScope: 'PERSONAL_OUT',
+        notes: useSalary ? 'Paid from Bank & deducted from My Salary Balance' : 'Auto-settled EMI/Debt from Loans & Bills',
+        reconScope: useSalary ? 'SALARY_USED' : 'PERSONAL_OUT',
         reconSplits: [],
         linkedDebtId: d.id,
         isSample: false
       });
       saveState();
       renderAll();
-      showToast(`Paid ${fmtNPR(amt)} toward ${d.name} from ${targetBank} — Activity (In/Out) & debt balance auto-updated!`);
+      showToast(useSalary
+        ? `Paid ${fmtNPR(amt)} toward ${d.name} from ${targetBank} & deducted from My Salary Balance!`
+        : `Paid ${fmtNPR(amt)} toward ${d.name} from ${targetBank}!`);
     }
 
     function editDebtRecord(debtId) {
@@ -6866,10 +6901,10 @@
       }
 
       const scopeBadgeMap = {
-        'PERSONAL_OUT': { text: 'My Own Money', cls: 'bg-teal-100 text-teal-800' },
-        'SALARY_USED': { text: 'My Salary Money', cls: 'bg-indigo-100 text-indigo-800' },
-        'COMPANY_PAID': { text: 'Company Custody Money', cls: 'bg-amber-100 text-amber-900' },
-        '': { text: 'Personal', cls: 'bg-slate-100 text-slate-700' }
+        'PERSONAL_OUT': { text: 'Friend Loan (My Money)', cls: 'bg-teal-100 text-teal-800' },
+        'SALARY_USED': { text: 'Friend Loan (My Salary)', cls: 'bg-indigo-100 text-indigo-800' },
+        'COMPANY_PAID': { text: 'Client Work / Co. Money', cls: 'bg-amber-100 text-amber-900' },
+        '': { text: 'Friend Loan', cls: 'bg-slate-100 text-slate-700' }
       };
 
       grid.innerHTML = lent.list.map(l => {
@@ -6891,7 +6926,7 @@
             </div>
             <p class="text-slate-600">
               Bank: <strong class="text-slate-900">${escapeHtml(l.assignedBank)}</strong>
-              • Return Date: <span>${escapeHtml(l.dueDate || 'Open')}</span>
+              • Return: <span>${escapeHtml(l.dueDate || 'Open (When Ready / Work Done)')}</span>
               • <span class="text-[11px] text-slate-500">${l.linkedTxCount} linked In/Out</span>
             </p>
             <div class="w-full h-1.5 bg-slate-300/60 rounded-full overflow-hidden">
@@ -6905,7 +6940,7 @@
             <div class="pt-1 flex flex-wrap gap-2">
               ${l.remaining > 0 ? `
                 <button onclick="autoSettleLentNow('${escapeJs(l.id)}')" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-3 rounded-xl shadow-xs transition" title="1-click credits ${escapeHtml(l.assignedBank)} in Activity (In/Out) and settles ${escapeHtml(l.name)}">
-                  ✓ Auto-Settle Full (${fmtNPR(l.remaining)})
+                  ✓ Recover Full (${fmtNPR(l.remaining)})
                 </button>
                 <button onclick="quickRecordLentRepayment('${escapeJs(l.id)}')" class="ds-inset-box text-navy font-bold py-2 px-3 rounded-xl transition" title="Record partial or custom repayment">
                   Partial
@@ -7189,7 +7224,7 @@
       document.getElementById('lentExistingTxWrap')?.classList.add('hidden');
       document.getElementById('lentDeductWrap')?.classList.remove('hidden');
       document.getElementById('lentEditHistoryNote')?.classList.add('hidden');
-      setText('lentSubmitBtn', '+ Save Borrower');
+      setText('lentSubmitBtn', '+ Save Record');
       document.getElementById('lentCancelBtn')?.classList.add('hidden');
       onLentLedgerModeChange();
     }
