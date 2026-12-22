@@ -2247,19 +2247,23 @@
           <input id="compPartialSourceInput" type="hidden" value="Bank Transfer" />
         </div>
 
-        <!-- Date & Deduct From Account -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
+        <!-- Date & Deduct From Account (Bank picker hidden automatically when Salary Offset is selected!) -->
+        <div id="compPartialScheduleRow" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div id="compPartialDateCol" class="sm:col-span-2">
             <label for="compPartialDateInput" class="block font-bold text-slate-700 mb-1">Repayment Date</label>
             <input id="compPartialDateInput" type="date" required class="w-full border rounded-xl px-3 py-2" />
           </div>
-          <div>
+          <div id="compPartialBankCol" class="hidden">
             <div class="flex items-center justify-between gap-1 mb-1">
               <label for="compPartialBankSelect" id="compPartialBankLabel" class="block font-bold text-slate-700">Pay From Account</label>
               <span id="compPartialAvailHint" class="text-[10px] font-bold text-navy">Avail: NPR 0.00</span>
             </div>
-            <select id="compPartialBankSelect" onchange="updateCompanyPartialPreview()" required class="w-full border rounded-xl px-3 py-2 font-semibold"></select>
+            <select id="compPartialBankSelect" onchange="updateCompanyPartialPreview()" class="w-full border rounded-xl px-3 py-2 font-semibold"></select>
           </div>
+        </div>
+
+        <div id="compPartialModeInfoBanner" class="px-3.5 py-2.5 rounded-2xl ds-inset-box text-[11px] font-semibold text-teal-900">
+          Salary offset does not change bank balances — it lowers your Company Debt against upcoming earned salary.
         </div>
 
         <!-- Optional Note -->
@@ -2941,6 +2945,7 @@
         let touches = false;
         let flowLabel = tx.category || tx.type;
 
+        if (tx.noBankDeduction) continue;
         if (tx.type === 'Income' && tx.account === accountName) {
           credit = amt;
           touches = true;
@@ -2995,6 +3000,7 @@
       let running = opening;
       for (const tx of (txList || [])) {
         const amt = getTxAmount(tx);
+        if (tx.noBankDeduction) continue;
         if (tx.type === 'Income' && tx.account === accountName) {
           running += amt;
         } else if (tx.type === 'Expense' && tx.account === accountName) {
@@ -6257,7 +6263,7 @@
         amtInput.value = remDebt > 0 ? remDebt : '';
       }
 
-      setCompanyPartialSource('Bank Transfer');
+      setCompanyPartialSource('Salary');
       updateCompanyPartialPreview();
       modal.classList.remove('hidden');
 
@@ -6284,7 +6290,7 @@
     }
 
     function setCompanyPartialSource(sourceName) {
-      const cleanSrc = ['Salary', 'Cash', 'Bank Transfer'].includes(sourceName) ? sourceName : 'Bank Transfer';
+      const cleanSrc = ['Salary', 'Cash', 'Bank Transfer'].includes(sourceName) ? sourceName : 'Salary';
       const srcInp = document.getElementById('compPartialSourceInput');
       if (srcInp) srcInp.value = cleanSrc;
 
@@ -6301,22 +6307,39 @@
           (isAct ? 'bg-teal-700 text-white border-teal-600 shadow-2xs' : 'ds-surface-card text-slate-700 border-slate-300');
       });
 
-      // Smart-pick matching default account for Cash vs Bank Transfer / Salary
+      const isSalaryOffset = cleanSrc === 'Salary';
+      const dateCol = document.getElementById('compPartialDateCol');
+      const bankCol = document.getElementById('compPartialBankCol');
       const bankSel = document.getElementById('compPartialBankSelect');
+      const bannerEl = document.getElementById('compPartialModeInfoBanner');
+
+      if (dateCol) dateCol.className = isSalaryOffset ? 'sm:col-span-2' : '';
+      if (bankCol) bankCol.classList.toggle('hidden', isSalaryOffset);
+      if (bankSel) bankSel.required = !isSalaryOffset;
+
       const accounts = getOrderedStatementAccounts();
-      if (bankSel && accounts.length > 0) {
+      if (bankSel && accounts.length > 0 && !isSalaryOffset) {
         if (cleanSrc === 'Cash') {
           const cashAcc = accounts.find(a => a.toLowerCase().includes('cash')) || accounts[0];
           bankSel.value = cashAcc;
           setText('compPartialBankLabel', 'Pay From Cash Wallet');
-        } else if (cleanSrc === 'Salary') {
-          const nonCash = accounts.find(a => !a.toLowerCase().includes('cash')) || accounts[0];
-          if ((bankSel.value || '').toLowerCase().includes('cash') && nonCash) bankSel.value = nonCash;
-          setText('compPartialBankLabel', 'Deduct From Salary Account');
         } else {
           const nonCash = accounts.find(a => !a.toLowerCase().includes('cash')) || accounts[0];
           if ((bankSel.value || '').toLowerCase().includes('cash') && nonCash) bankSel.value = nonCash;
           setText('compPartialBankLabel', 'Transfer From Bank');
+        }
+      }
+
+      if (bannerEl) {
+        if (isSalaryOffset) {
+          bannerEl.className = 'px-3.5 py-2.5 rounded-2xl ds-inset-box text-[11px] font-semibold text-teal-900';
+          bannerEl.textContent = 'Salary offset does not change bank balances — it lowers your Company Debt against upcoming earned salary.';
+        } else if (cleanSrc === 'Cash') {
+          bannerEl.className = 'px-3.5 py-2.5 rounded-2xl ds-inset-box text-[11px] font-semibold text-amber-900';
+          bannerEl.textContent = 'Cash repayment deducts from your selected cash wallet and lowers Company Debt.';
+        } else {
+          bannerEl.className = 'px-3.5 py-2.5 rounded-2xl ds-inset-box text-[11px] font-semibold text-slate-800';
+          bannerEl.textContent = 'Bank transfer deducts from your chosen bank passbook and lowers Company Debt.';
         }
       }
       updateCompanyPartialPreview();
@@ -6328,6 +6351,9 @@
       const typed = Number(document.getElementById('compPartialAmtInput')?.value) || 0;
       const afterDebt = Math.max(0, Number((remDebt - typed).toFixed(2)));
       setText('compPartialAfterPreview', fmtNPR(afterDebt));
+
+      const source = document.getElementById('compPartialSourceInput')?.value || 'Salary';
+      if (source === 'Salary') return;
 
       const acc = document.getElementById('compPartialBankSelect')?.value || appState.accounts[0];
       const hintEl = document.getElementById('compPartialAvailHint');
@@ -6346,9 +6372,12 @@
     function submitCompanyPartialPayModal(e) {
       e.preventDefault();
       const amount = Number(document.getElementById('compPartialAmtInput')?.value) || 0;
-      const source = document.getElementById('compPartialSourceInput')?.value || 'Bank Transfer';
+      const source = document.getElementById('compPartialSourceInput')?.value || 'Salary';
       const date = document.getElementById('compPartialDateInput')?.value || new Date().toISOString().slice(0, 10);
-      const account = document.getElementById('compPartialBankSelect')?.value || appState.accounts[0] || 'Muktinath Bank';
+      const isSalaryOffset = source === 'Salary';
+      const account = isSalaryOffset
+        ? 'Salary Offset (No Bank Deduction)'
+        : (document.getElementById('compPartialBankSelect')?.value || appState.accounts[0] || 'Muktinath Bank');
       const rawNote = (document.getElementById('compPartialNoteInput')?.value || '').trim();
 
       if (amount <= 0) {
@@ -6356,10 +6385,12 @@
         return;
       }
 
-      const check = canDeductFromAccount(account, amount);
-      if (!check.ok) {
-        showToast(`Insufficient balance in ${account} (Available: ${fmtNPR(check.available)}). Account balance cannot drop below 0.00.`);
-        return;
+      if (!isSalaryOffset) {
+        const check = canDeductFromAccount(account, amount);
+        if (!check.ok) {
+          showToast(`Insufficient balance in ${account} (Available: ${fmtNPR(check.available)}). Account balance cannot drop below 0.00.`);
+          return;
+        }
       }
 
       appState.transactions.push({
@@ -6367,18 +6398,21 @@
         date,
         type: 'Expense',
         category: OFFICE_PAID_CATEGORY,
-        description: `Company Debt Repayment (${source})`,
+        description: isSalaryOffset ? 'Company Debt Salary Offset' : `Company Debt Repayment (${source})`,
         audAmount: 0,
         actualRate: 1,
         directNprAmount: Number(amount.toFixed(2)),
         account,
         toAccount: '',
         status: 'Cleared',
-        notes: rawNote ? `${rawNote} • Paid via ${source}` : `Company debt installment paid via ${source}`,
+        notes: rawNote
+          ? `${rawNote} • ${isSalaryOffset ? 'Salary offset (bank unchanged)' : 'Paid via ' + source}`
+          : (isSalaryOffset ? 'Salary offset against upcoming earned salary (bank unchanged)' : `Company debt installment paid via ${source}`),
         reconScope: 'COMPANY_PAID',
         reconSplits: [],
         isCompanyDebtRepayment: true,
         companyRepaySource: source,
+        noBankDeduction: isSalaryOffset,
         isSample: false
       });
 
@@ -6387,7 +6421,9 @@
       renderAll();
 
       const updatedDebt = computeDebtsAndPayables().companyMoneyUsedByMe;
-      showToast(`Saved ${fmtNPR(amount)} Paid Co. repayment via ${source} (${account}). Remaining Company Debt: ${fmtNPR(updatedDebt)}.`);
+      showToast(isSalaryOffset
+        ? `Recorded ${fmtNPR(amount)} salary offset (bank balances unchanged). Remaining Company Debt: ${fmtNPR(updatedDebt)}.`
+        : `Saved ${fmtNPR(amount)} Paid Co. repayment via ${source} (${account}). Remaining Company Debt: ${fmtNPR(updatedDebt)}.`);
     }
 
     function renderDebtsTab() {
@@ -7822,6 +7858,7 @@
           if (tx.isCompanyDebtRepayment) {
             existingMatch.isCompanyDebtRepayment = true;
             if (tx.companyRepaySource) existingMatch.companyRepaySource = tx.companyRepaySource;
+            if (tx.noBankDeduction) existingMatch.noBankDeduction = true;
           }
         }
       });
